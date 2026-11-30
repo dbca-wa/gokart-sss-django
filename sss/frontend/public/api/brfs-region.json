@@ -1,0 +1,154 @@
+[
+  {
+    "districts": [
+      {
+        "district": "Goldfields Region",
+        "id": 1
+      }
+    ],
+    "region": "Goldfields",
+    "region_id": 1
+  },
+  {
+    "districts": [
+      {
+        "district": "East Kimberley",
+        "id": 2
+      },
+      {
+        "district": "West Kimberley",
+        "id": 3
+      }
+    ],
+    "region": "Kimberley",
+    "region_id": 2
+  },
+  {
+    "districts": [
+      {
+        "district": "Gascoyne",
+        "id": 22
+      },
+      {
+        "district": "Geraldton (Archived)",
+        "id": 4
+      },
+      {
+        "district": "Moora (Archived)",
+        "id": 5
+      },
+      {
+        "district": "Murchison",
+        "id": 21
+      },
+      {
+        "district": "Shark Bay (Archived)",
+        "id": 6
+      },
+      {
+        "district": "Turquoise Coast",
+        "id": 23
+      }
+    ],
+    "region": "Midwest",
+    "region_id": 3
+  },
+  {
+    "districts": [],
+    "region": "Northern Territory",
+    "region_id": 10
+  },
+  {
+    "districts": [
+      {
+        "district": "Exmouth",
+        "id": 7
+      },
+      {
+        "district": "Pilbara Region",
+        "id": 8
+      }
+    ],
+    "region": "Pilbara",
+    "region_id": 4
+  },
+  {
+    "districts": [],
+    "region": "South Australia",
+    "region_id": 11
+  },
+  {
+    "districts": [
+      {
+        "district": "Albany",
+        "id": 9
+      },
+      {
+        "district": "Esperance",
+        "id": 10
+      }
+    ],
+    "region": "South Coast",
+    "region_id": 5
+  },
+  {
+    "districts": [
+      {
+        "district": "Blackwood",
+        "id": 11
+      },
+      {
+        "district": "Wellington",
+        "id": 12
+      }
+    ],
+    "region": "South West",
+    "region_id": 6
+  },
+  {
+    "districts": [
+      {
+        "district": "Perth Hills",
+        "id": 13
+      },
+      {
+        "district": "Swan Coastal",
+        "id": 14
+      }
+    ],
+    "region": "Swan",
+    "region_id": 7
+  },
+  {
+    "districts": [
+      {
+        "district": "Donnelly",
+        "id": 15
+      },
+      {
+        "district": "Frankland",
+        "id": 16
+      }
+    ],
+    "region": "Warren",
+    "region_id": 8
+  },
+  {
+    "districts": [
+      {
+        "district": "Ctrl Whtbelt (Archived)",
+        "id": 17
+      },
+      {
+        "district": "Sthn Whtbelt (Archived)",
+        "id": 18
+      },
+      {
+        "district": "Wheatbelt Region",
+        "id": 19
+      }
+    ],
+    "region": "Wheatbelt",
+    "region_id": 9
+  }
+]

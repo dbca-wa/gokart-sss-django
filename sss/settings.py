@@ -9,17 +9,17 @@ https://docs.djangoproject.com/en/4.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
+
 # Standard
+import datetime
+import json
 import os
 import pathlib
-import platform
-import json 
-import datetime
-import pytz
 
 # Third-Party
 import decouple
 import dj_database_url
+import pytz
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
@@ -36,89 +36,92 @@ MAPBOX_ACCESS_TOKEN = decouple.config("MAPBOX_ACCESS_TOKEN", default="default")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = decouple.config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS=[""]
+ALLOWED_HOSTS = [""]
 if DEBUG is True:
-    ALLOWED_HOSTS=["*"]
-else: 
+    ALLOWED_HOSTS = ["*"]
+else:
     ALLOWED_HOSTS_STRING = decouple.config("ALLOWED_HOSTS", default='[""]')
     ALLOWED_HOSTS = json.loads(ALLOWED_HOSTS_STRING)
 
-GIT_COMMIT_HASH = ''
-GIT_COMMIT_DATE = ''
-if  os.path.isdir(str(BASE_DIR)+'/.git/') is True:
-    GIT_COMMIT_DATE = os.popen('cd '+str(BASE_DIR)+' ; git log -1 --format=%cd').read()
-    GIT_COMMIT_HASH = os.popen('cd  '+str(BASE_DIR)+' ; git log -1 --format=%H').read()
+GIT_COMMIT_HASH = ""
+GIT_COMMIT_DATE = ""
+if os.path.isdir(str(BASE_DIR) + "/.git/") is True:
+    GIT_COMMIT_DATE = os.popen(
+        "cd " + str(BASE_DIR) + " ; git log -1 --format=%cd"
+    ).read()
+    GIT_COMMIT_HASH = os.popen(
+        "cd  " + str(BASE_DIR) + " ; git log -1 --format=%H"
+    ).read()
 if len(GIT_COMMIT_HASH) == 0:
-    GIT_COMMIT_HASH = os.popen('cat /app/git_hash').read()
+    GIT_COMMIT_HASH = os.popen("cat /app/git_hash").read()
     if len(GIT_COMMIT_HASH) == 0:
-       print ("ERROR: No git hash provided")
+        print("ERROR: No git hash provided")
 
 VERSION_NO = "2.01"
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django_jinja',
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'sss.apps.SssConfig',
-    'rest_framework',
-    'django_cron',
-    'appmonitor_client'
+    "django_jinja",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "sss.apps.SssConfig",
+    "rest_framework",
+    "django_cron",
+    "appmonitor_client",
 ]
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'dbca_utils.middleware.SSOLoginMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
-   
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "dbca_utils.middleware.SSOLoginMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
 
 CRON_CLASSES = [
-    'sss.cron.PurgeSpatialCache',
+    "sss.cron.PurgeSpatialCache",
     "sss.cron.FetchCatalogueDataCronJob",
     "sss.cron.FetchBfrsRegionDataCronJob",
     "sss.cron.SyncBOMDataCronJob",
     "sss.cron.SyncCatalogueCSWDataCronJob",
     "sss.cron.SpatialDataCalculationJob",
-    'appmonitor_client.cron.CronJobAppMonitorClient'
+    "appmonitor_client.cron.CronJobAppMonitorClient",
 ]
 
-ROOT_URLCONF = 'sss.urls'
+ROOT_URLCONF = "sss.urls"
 
 JINJA2_BASE_TEMPLATE = BASE_DIR / "sss/jinjatemplates"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [
             BASE_DIR / "sss/templates",
         ],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'sss.context_processors.variables'
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "sss.context_processors.variables",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'sss.wsgi.application'
+WSGI_APPLICATION = "sss.wsgi.application"
 
 
 # Database
@@ -131,9 +134,10 @@ WSGI_APPLICATION = 'sss.wsgi.application'
 #     }
 # }
 DATABASES = {
-    "default": decouple.config("DATABASE_URL", cast=dj_database_url.parse, default="sqlite://db/db.sqlite3"),
+    "default": decouple.config(
+        "DATABASE_URL", cast=dj_database_url.parse, default="sqlite://db/db.sqlite3"
+    ),
 }
-
 
 
 # Password validation
@@ -141,16 +145,16 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -158,9 +162,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -170,91 +174,187 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
-STATIC_URL = '/static/'
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [
     BASE_DIR / "sss/static",  # Look for static files in the frontend
-    BASE_DIR / "sss/frontend/node_modules"  # node modules that are collected and used in the frontend
 ]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-KMI_URL=decouple.config("KMI_URL", default="https://kmi.dbca.wa.gov.au")
-KMI_API_URL=decouple.config("KMI_API_URL", default=decouple.config("KMI_URL", default="https://kmi-api.dbca.wa.gov.au"))
-KB_API_URL=decouple.config("KB_URL", default="https://kb-api.dbca.wa.gov.au")
-HOTSPOT_API_URL=decouple.config("HOTSPOT_URL", default="https://hotspots.dbca.wa.gov.au")
-CATALOGUE_URL=decouple.config("CATALOGUE_URL", default="https://csw-uat.dbca.wa.gov.au")
-BFRS_URL=decouple.config("BFRS_URL", default="https://bfrs-uat.dbca.wa.gov.au")
-BFRS_PROXY_URL=decouple.config("BFRS_PROXY_URL", default="")
-HOTSPOT_URL=decouple.config("HOTSPOT_URL", default="https://hotspots.dbca.wa.gov.au/geoserver/hotspots/ows")
-AUTH2_BASIC_AUTH_USER=decouple.config("AUTH2_BASIC_AUTH_USER", default="admin")
-AUTH2_BASIC_AUTH_PASSWORD=decouple.config("AUTH2_BASIC_AUTH_PASSWORD", default="nopassword")
-KMI_AUTH2_BASIC_AUTH_USER=decouple.config("KMI_AUTH2_BASIC_AUTH_USER", default="admin")
-KMI_AUTH2_BASIC_AUTH_PASSWORD=decouple.config("KMI_AUTH2_BASIC_AUTH_PASSWORD", default="nopassword")
-KB_AUTH2_BASIC_AUTH_USER=decouple.config("KB_AUTH2_BASIC_AUTH_USER", default="admin")
-KB_AUTH2_BASIC_AUTH_PASSWORD=decouple.config("KB_AUTH2_BASIC_AUTH_PASSWORD", default="nopassword")
-HOTSPOT_AUTH2_BASIC_AUTH_USER=decouple.config("HOTSPOT_AUTH2_BASIC_AUTH_USER", default=None)
-HOTSPOT_AUTH2_BASIC_AUTH_PASSWORD=decouple.config("HOTSPOT_AUTH2_BASIC_AUTH_PASSWORD", default=None)
-AUTH2_SSS_MAP_USER=decouple.config("AUTH2_SSS_MAP_USER", default=None)
-AUTH2_SSS_MAP_PASSWORD=decouple.config("AUTH2_SSS_MAP_PASSWORD", default=None)
-WEATHERFORECAST_URL=decouple.config("WEATHERFORECAST_URL", default="https://incidentweatherforecast.service.bom.gov.au")
-WEATHERFORECAST_USER=decouple.config("WEATHERFORECAST_USER", default="")
-WEATHERFORECAST_PASSWORD=decouple.config("WEATHERFORECAST_PASSWORD", default="")
+KMI_URL = decouple.config("KMI_URL", default="https://kmi.dbca.wa.gov.au")
+KMI_API_URL = decouple.config(
+    "KMI_API_URL",
+    default=decouple.config("KMI_URL", default="https://kmi-api.dbca.wa.gov.au"),
+)
+KB_API_URL = decouple.config("KB_URL", default="https://kb-api.dbca.wa.gov.au")
+HOTSPOT_API_URL = decouple.config(
+    "HOTSPOT_URL", default="https://hotspots.dbca.wa.gov.au"
+)
+CATALOGUE_URL = decouple.config(
+    "CATALOGUE_URL", default="https://csw-uat.dbca.wa.gov.au"
+)
+BFRS_URL = decouple.config("BFRS_URL", default="https://bfrs-uat.dbca.wa.gov.au")
+BFRS_PROXY_URL = decouple.config("BFRS_PROXY_URL", default="")
+HOTSPOT_URL = decouple.config(
+    "HOTSPOT_URL", default="https://hotspots.dbca.wa.gov.au/geoserver/hotspots/ows"
+)
+AUTH2_BASIC_AUTH_USER = decouple.config("AUTH2_BASIC_AUTH_USER", default="admin")
+AUTH2_BASIC_AUTH_PASSWORD = decouple.config(
+    "AUTH2_BASIC_AUTH_PASSWORD", default="nopassword"
+)
+KMI_AUTH2_BASIC_AUTH_USER = decouple.config(
+    "KMI_AUTH2_BASIC_AUTH_USER", default="admin"
+)
+KMI_AUTH2_BASIC_AUTH_PASSWORD = decouple.config(
+    "KMI_AUTH2_BASIC_AUTH_PASSWORD", default="nopassword"
+)
+KB_AUTH2_BASIC_AUTH_USER = decouple.config("KB_AUTH2_BASIC_AUTH_USER", default="admin")
+KB_AUTH2_BASIC_AUTH_PASSWORD = decouple.config(
+    "KB_AUTH2_BASIC_AUTH_PASSWORD", default="nopassword"
+)
+HOTSPOT_AUTH2_BASIC_AUTH_USER = decouple.config(
+    "HOTSPOT_AUTH2_BASIC_AUTH_USER", default=None
+)
+HOTSPOT_AUTH2_BASIC_AUTH_PASSWORD = decouple.config(
+    "HOTSPOT_AUTH2_BASIC_AUTH_PASSWORD", default=None
+)
+AUTH2_SSS_MAP_USER = decouple.config("AUTH2_SSS_MAP_USER", default=None)
+AUTH2_SSS_MAP_PASSWORD = decouple.config("AUTH2_SSS_MAP_PASSWORD", default=None)
+WEATHERFORECAST_URL = decouple.config(
+    "WEATHERFORECAST_URL", default="https://incidentweatherforecast.service.bom.gov.au"
+)
+WEATHERFORECAST_USER = decouple.config("WEATHERFORECAST_USER", default="")
+WEATHERFORECAST_PASSWORD = decouple.config("WEATHERFORECAST_PASSWORD", default="")
 
-CSW_SERVICE_URL=decouple.config("CSW_SERVICE_URL", default="/api/catalogue.json")
-SSS_SERVICE_URL=decouple.config("SSS_SERVICE_URL", default="https://sss-uat.dbca.wa.gov.au")
-RESOURCE_TRACKING_SERVICE_URL=decouple.config("RESOURCE_TRACKING_SERVICE_URL", default="https://resourcetracking.dbca.wa.gov.au")
-FIREWATCH_SERVICE=decouple.config("FIREWATCH_SERVICE", default="/geoproxy/firewatch/wxs/westernpower-himawari8.php")
-FIREWATCH_HTTPS_VERIFY=decouple.config("FIREWATCH_HTTPS_VERIFY", default=False)
-BFRS_SERVICE_URL=decouple.config("BFRS_SERVICE_URL", default="https://bfrs-uat.dbca.wa.gov.au")
-DBCA_STATIC_URL=decouple.config("DBCA_STATIC_URL", default="https://static.dbca.wa.gov.au")
-MAPBOX_URL=decouple.config("MAPBOX_URL", default="https://api.mapbox.com")
-OVERVIEW_LAYER=decouple.config("OVERVIEW_LAYER", default="kaartdijin-boodja-public:mapbox-streets-public")
-ACCOUNT_DETAILS_URL=decouple.config("ACCOUNT_DETAILS_URL", default="/api/account.json")
-BOM_HOME=decouple.config("BOM_HOME", default="/var/www/bom_data/.data/")
-ENV_DOMAIN="dbca"
-CSRF_TRUSTED_ORIGINS_STRING = decouple.config("CSRF_TRUSTED_ORIGINS", default='[]')
+CSW_SERVICE_URL = decouple.config("CSW_SERVICE_URL", default="/api/catalogue.json")
+SSS_SERVICE_URL = decouple.config(
+    "SSS_SERVICE_URL", default="https://sss-uat.dbca.wa.gov.au"
+)
+RESOURCE_TRACKING_SERVICE_URL = decouple.config(
+    "RESOURCE_TRACKING_SERVICE_URL", default="https://resourcetracking.dbca.wa.gov.au"
+)
+FIREWATCH_SERVICE = decouple.config(
+    "FIREWATCH_SERVICE", default="/geoproxy/firewatch/wxs/westernpower-himawari8.php"
+)
+FIREWATCH_HTTPS_VERIFY = decouple.config("FIREWATCH_HTTPS_VERIFY", default=False)
+BFRS_SERVICE_URL = decouple.config(
+    "BFRS_SERVICE_URL", default="https://bfrs-uat.dbca.wa.gov.au"
+)
+DBCA_STATIC_URL = decouple.config(
+    "DBCA_STATIC_URL", default="https://static.dbca.wa.gov.au"
+)
+MAPBOX_URL = decouple.config("MAPBOX_URL", default="https://api.mapbox.com")
+OVERVIEW_LAYER = decouple.config(
+    "OVERVIEW_LAYER", default="kaartdijin-boodja-public:mapbox-streets-public"
+)
+ACCOUNT_DETAILS_URL = decouple.config(
+    "ACCOUNT_DETAILS_URL", default="/api/account.json"
+)
+BOM_HOME = decouple.config("BOM_HOME", default="/var/www/bom_data/.data/")
+ENV_DOMAIN = "dbca"
+CSRF_TRUSTED_ORIGINS_STRING = decouple.config("CSRF_TRUSTED_ORIGINS", default="[]")
 CSRF_TRUSTED_ORIGINS = json.loads(str(CSRF_TRUSTED_ORIGINS_STRING))
-SESSION_COOKIE_AGE = decouple.config('SESSION_COOKIE_AGE', default=3600*4, cast=int)
+SESSION_COOKIE_AGE = decouple.config("SESSION_COOKIE_AGE", default=3600 * 4, cast=int)
 
-BUSHFIRELIST_LATEST_LAYER=decouple.config("BUSHFIRELIST_LATEST_LAYER", default="dpaw:bushfirelist_latest")
-BUSHFIRE_LATEST_LAYER=decouple.config("BUSHFIRE_LATEST_LAYER", default="dpaw:bushfire_latest")
-BUSHFIRE_FINAL_FIREBOUNDARY_LATEST_LAYER=decouple.config("BUSHFIRE_FINAL_FIREBOUNDARY_LATEST_LAYER", default="dpaw:bushfire_final_fireboundary_latest")
-BUSHFIRE_FIREBOUNDARY_LATEST_LAYER=decouple.config("BUSHFIRE_FIREBOUNDARY_LATEST_LAYER", default="dpaw:bushfire_fireboundary_latest")
-BUSHFIRE_LAYER=decouple.config("BUSHFIRE_LAYER", default="dpaw:bushfire")
-BUSHFIRE_FIREBOUNDARY_LAYER=decouple.config("BUSHFIRE_FIREBOUNDARY_LAYER", default="dpaw:bushfire_fireboundary")
-STATEMAP_LAYER=decouple.config("STATEMAP_LAYER", default="cddp:state_map_base")
-REGION_LAYER=decouple.config("REGION_LAYER", default="kaartdijin-boodja-public:CPT_DBCA_REGIONS")
-DISTRICT_LAYER=decouple.config("DISTRICT_LAYER", default="kaartdijin-boodja-public:CPT_DBCA_DISTRICTS")
-RESOURCE_TRACKING_LIVE_LAYER=decouple.config("RESOURCE_TRACKING_LIVE_LAYER", default="kaartdijin-boodja-private:resource_tracking_live")
-RESOURCE_TRACKING_HISTORY_LAYER=decouple.config("RESOURCE_TRACKING_HISTORY_LAYER", default="kaartdijin-boodja-private:resource_tracking_history")
-LEGISLATED_LANDS_AND_WATERS_LAYER=decouple.config("LEGISLATED_LANDS_AND_WATERS_LAYER", default="kaartdijin-boodja-public:CPT_DBCA_LEGISLATED_TENURE")
-STATE_FOREST_PLANTATION_DISTRIBUTION_LAYER=decouple.config("STATE_FOREST_PLANTATION_DISTRIBUTION_LAYER", default="kaartdijin-boodja-private:CPT_FMS_PLANTNS_ANNUAL_RPT")
-DEPT_INTEREST_LANDS_AND_WATERS_LAYER=decouple.config("DEPT_INTEREST_LANDS_AND_WATERS_LAYER", default="kaartdijin-boodja-private:CPT_DBCA_LANDS_OF_INTEREST")
-OTHER_TENURES_LAYER=decouple.config("OTHER_TENURES_LAYER", default="kaartdijin-boodja-private:CPT_CADASTRE_BUSHFIRE_RPT")
-SA_NT_STATE_POLYGONS_BURNTAREA_LAYER=decouple.config("SA_NT_STATE_POLYGONS_BURNTAREA_LAYER", default="kaartdijin-boodja-private:SA_NT_State_polygons_BFArea_WGS84")
-PLANTATION_ANNUAL_REPORT_LAYER=decouple.config("PLANTATION_ANNUAL_REPORT_LAYER", default="kaartdijin-boodja-private:CPT_FPC_ANNUAL_REPORT_VW")
-FD_GRID_POINTS_LAYER=decouple.config("FD_GRID_POINTS_LAYER", default="kaartdijin-boodja-private:fd_grid_points")
-PILBARA_GRID_1KM_LAYER=decouple.config("PILBARA_GRID_1KM_LAYER", default="kaartdijin-boodja-private:pilbara_grid_1km")
-FD_GRID_POINTS_MAPPING_LAYER=decouple.config("FD_GRID_POINTS_MAPPING_LAYER", default="kaartdijin-boodja-private:FD_Grid_Points_mapping")
-PILBARA_GRID_10KM_MAPPING_LAYER=decouple.config("PILBARA_GRID_10KM_MAPPING_LAYER", default="kaartdijin-boodja-private:pilbara_grid_10km")
-TOWNSITE_POINTS_LAYER=decouple.config("TOWNSITE_POINTS_LAYER", default="kaartdijin-boodja-public:Townsites_point")
+BUSHFIRELIST_LATEST_LAYER = decouple.config(
+    "BUSHFIRELIST_LATEST_LAYER", default="dpaw:bushfirelist_latest"
+)
+BUSHFIRE_LATEST_LAYER = decouple.config(
+    "BUSHFIRE_LATEST_LAYER", default="dpaw:bushfire_latest"
+)
+BUSHFIRE_FINAL_FIREBOUNDARY_LATEST_LAYER = decouple.config(
+    "BUSHFIRE_FINAL_FIREBOUNDARY_LATEST_LAYER",
+    default="dpaw:bushfire_final_fireboundary_latest",
+)
+BUSHFIRE_FIREBOUNDARY_LATEST_LAYER = decouple.config(
+    "BUSHFIRE_FIREBOUNDARY_LATEST_LAYER", default="dpaw:bushfire_fireboundary_latest"
+)
+BUSHFIRE_LAYER = decouple.config("BUSHFIRE_LAYER", default="dpaw:bushfire")
+BUSHFIRE_FIREBOUNDARY_LAYER = decouple.config(
+    "BUSHFIRE_FIREBOUNDARY_LAYER", default="dpaw:bushfire_fireboundary"
+)
+STATEMAP_LAYER = decouple.config("STATEMAP_LAYER", default="cddp:state_map_base")
+REGION_LAYER = decouple.config(
+    "REGION_LAYER", default="kaartdijin-boodja-public:CPT_DBCA_REGIONS"
+)
+DISTRICT_LAYER = decouple.config(
+    "DISTRICT_LAYER", default="kaartdijin-boodja-public:CPT_DBCA_DISTRICTS"
+)
+RESOURCE_TRACKING_LIVE_LAYER = decouple.config(
+    "RESOURCE_TRACKING_LIVE_LAYER",
+    default="kaartdijin-boodja-private:resource_tracking_live",
+)
+RESOURCE_TRACKING_HISTORY_LAYER = decouple.config(
+    "RESOURCE_TRACKING_HISTORY_LAYER",
+    default="kaartdijin-boodja-private:resource_tracking_history",
+)
+LEGISLATED_LANDS_AND_WATERS_LAYER = decouple.config(
+    "LEGISLATED_LANDS_AND_WATERS_LAYER",
+    default="kaartdijin-boodja-public:CPT_DBCA_LEGISLATED_TENURE",
+)
+STATE_FOREST_PLANTATION_DISTRIBUTION_LAYER = decouple.config(
+    "STATE_FOREST_PLANTATION_DISTRIBUTION_LAYER",
+    default="kaartdijin-boodja-private:CPT_FMS_PLANTNS_ANNUAL_RPT",
+)
+DEPT_INTEREST_LANDS_AND_WATERS_LAYER = decouple.config(
+    "DEPT_INTEREST_LANDS_AND_WATERS_LAYER",
+    default="kaartdijin-boodja-private:CPT_DBCA_LANDS_OF_INTEREST",
+)
+OTHER_TENURES_LAYER = decouple.config(
+    "OTHER_TENURES_LAYER", default="kaartdijin-boodja-private:CPT_CADASTRE_BUSHFIRE_RPT"
+)
+SA_NT_STATE_POLYGONS_BURNTAREA_LAYER = decouple.config(
+    "SA_NT_STATE_POLYGONS_BURNTAREA_LAYER",
+    default="kaartdijin-boodja-private:SA_NT_State_polygons_BFArea_WGS84",
+)
+PLANTATION_ANNUAL_REPORT_LAYER = decouple.config(
+    "PLANTATION_ANNUAL_REPORT_LAYER",
+    default="kaartdijin-boodja-private:CPT_FPC_ANNUAL_REPORT_VW",
+)
+FD_GRID_POINTS_LAYER = decouple.config(
+    "FD_GRID_POINTS_LAYER", default="kaartdijin-boodja-private:fd_grid_points"
+)
+PILBARA_GRID_1KM_LAYER = decouple.config(
+    "PILBARA_GRID_1KM_LAYER", default="kaartdijin-boodja-private:pilbara_grid_1km"
+)
+FD_GRID_POINTS_MAPPING_LAYER = decouple.config(
+    "FD_GRID_POINTS_MAPPING_LAYER",
+    default="kaartdijin-boodja-private:FD_Grid_Points_mapping",
+)
+PILBARA_GRID_10KM_MAPPING_LAYER = decouple.config(
+    "PILBARA_GRID_10KM_MAPPING_LAYER",
+    default="kaartdijin-boodja-private:pilbara_grid_10km",
+)
+TOWNSITE_POINTS_LAYER = decouple.config(
+    "TOWNSITE_POINTS_LAYER", default="kaartdijin-boodja-public:Townsites_point"
+)
 
 EMAIL_INSTANCE = decouple.config("EMAIL_INSTANCE", default="PROD")
 NON_PROD_EMAIL = decouple.config("NON_PROD_EMAIL", default="")
-PRODUCTION_EMAIL= decouple.config("PRODUCTION_EMAIL", default=False, cast=bool)
+PRODUCTION_EMAIL = decouple.config("PRODUCTION_EMAIL", default=False, cast=bool)
 EMAIL_DELIVERY = decouple.config("EMAIL_DELIVERY", default="on")
 EMAIL_BACKEND = "wagov_utils.components.utils.email_backend.EmailBackend"
 DEFAULT_FROM_EMAIL = decouple.config("DEFAULT_FROM_EMAIL", default="")
 EMAIL_FROM = DEFAULT_FROM_EMAIL
 EMAIL_HOST = decouple.config("EMAIL_HOST", default="")
-SSS_FILE_URL = decouple.config("SSS_FILE_URL", default="https://sss-maps-uat.dbca.wa.gov.au")
-CALCULATE_AREA_IN_SEPARATE_PROCESS  = decouple.config("CALCULATE_AREA_IN_SEPARATE_PROCESS", default=False, cast=bool)
-DATA_UPLOAD_MAX_MEMORY_SIZE = decouple.config("DATA_UPLOAD_MAX_MEMORY_SIZE", default=51200000)
-EXPORT_CALCULATE_AREA_FILES_4_DEBUG = decouple.config("EXPORT_CALCULATE_AREA_FILES_4_DEBUG", default="true")
-CHECK_OVERLAP_IF_CALCULATE_AREA_FAILED = decouple.config("CHECK_OVERLAP_IF_CALCULATE_AREA_FAILED", default=False)
+SSS_FILE_URL = decouple.config(
+    "SSS_FILE_URL", default="https://sss-maps-uat.dbca.wa.gov.au"
+)
+CALCULATE_AREA_IN_SEPARATE_PROCESS = decouple.config(
+    "CALCULATE_AREA_IN_SEPARATE_PROCESS", default=False, cast=bool
+)
+DATA_UPLOAD_MAX_MEMORY_SIZE = decouple.config(
+    "DATA_UPLOAD_MAX_MEMORY_SIZE", default=51200000
+)
+EXPORT_CALCULATE_AREA_FILES_4_DEBUG = decouple.config(
+    "EXPORT_CALCULATE_AREA_FILES_4_DEBUG", default="true"
+)
+CHECK_OVERLAP_IF_CALCULATE_AREA_FAILED = decouple.config(
+    "CHECK_OVERLAP_IF_CALCULATE_AREA_FAILED", default=False
+)
 
 # BOM FTP Login Details
 BOM_FTP_SERVER = decouple.config("BOM_FTP_SERVER", default="")
@@ -265,37 +365,37 @@ BOM_SYNC_FOLDER = decouple.config("BOM_FTP_DIRECTORY", default="/tmp/sss_bom_syn
 
 TEMP_DIR = decouple.config("TEMP_DIR", default="tmp")
 
-PERTH_TIMEZONE = datetime.datetime.now(pytz.timezone('Australia/Perth')).tzinfo
-SPATIAL_TILE_CACHE_DIR = decouple.config("SPATIAL_TILE_CACHE_DIR", default="./spatial_tile_cache")
-PRIVATE_MEDIA_DIR_NAME = decouple.config('PRIVATE_MEDIA_DIR_NAME', 'private-media')
+PERTH_TIMEZONE = datetime.datetime.now(pytz.timezone("Australia/Perth")).tzinfo
+SPATIAL_TILE_CACHE_DIR = decouple.config(
+    "SPATIAL_TILE_CACHE_DIR", default="./spatial_tile_cache"
+)
+PRIVATE_MEDIA_DIR_NAME = decouple.config("PRIVATE_MEDIA_DIR_NAME", "private-media")
 PRIVATE_MEDIA_STORAGE_LOCATION = os.path.join(BASE_DIR, PRIVATE_MEDIA_DIR_NAME)
-PRIVATE_MEDIA_BASE_URL = f'/{PRIVATE_MEDIA_DIR_NAME}/'
+PRIVATE_MEDIA_BASE_URL = f"/{PRIVATE_MEDIA_DIR_NAME}/"
 # Django Timezone
-TIME_ZONE = 'Australia/Perth'
+TIME_ZONE = "Australia/Perth"
 USE_TZ = True
 
 CORS_ALLOW_ALL_ORIGINS = True
 
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
-        'LOCATION': os.path.join(BASE_DIR, 'sss', 'cache'),
-        "OPTIONS": {"MAX_ENTRIES": 50000,
-                   'CULL_FREQUENCY': 3
-                   },
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.path.join(BASE_DIR, "sss", "cache"),
+        "OPTIONS": {"MAX_ENTRIES": 50000, "CULL_FREQUENCY": 3},
     }
 }
-ENV_TYPE=decouple.config("ENV_TYPE", default="DEV")
-ENABLE_AUTH2_GROUPS=True
+ENV_TYPE = decouple.config("ENV_TYPE", default="DEV")
+ENABLE_AUTH2_GROUPS = True
 FILE_UPLOAD_PERMISSIONS = None
-SESSION_ENGINE = 'django.contrib.sessions.backends.file'
-SESSION_FILE_PATH = decouple.config('SESSION_FILE_PATH', default='/app/session_store/')
+SESSION_ENGINE = "django.contrib.sessions.backends.file"
+SESSION_FILE_PATH = decouple.config("SESSION_FILE_PATH", default="/app/session_store/")
 
-PATH_TO_LOGS = os.path.join(BASE_DIR, 'logs')
+PATH_TO_LOGS = os.path.join(BASE_DIR, "logs")
 if not os.path.exists(PATH_TO_LOGS):
     os.mkdir(PATH_TO_LOGS)
-LOG_FILE_NAME = 'kaartdijin_boodja.log'
-LOG_FILE_PATH = os.path.join(BASE_DIR, 'logs', LOG_FILE_NAME)
+LOG_FILE_NAME = "kaartdijin_boodja.log"
+LOG_FILE_PATH = os.path.join(BASE_DIR, "logs", LOG_FILE_NAME)
 
 # Logging Configuration
 LOGGING = {
@@ -348,6 +448,6 @@ LOGGING = {
             "level": "INFO",
             "propagate": False,
         },
-       },
+    },
 }
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
