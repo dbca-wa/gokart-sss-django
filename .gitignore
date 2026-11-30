@@ -1,108 +1,31 @@
-.python-version
-.settings/
-.env
-venv/
-.venv/
-node_modules/
-.ropeproject/
-.mypy_cache/
-.pytest_cache/
-cache/
-session_store/
-spatial_tile_cache/
-
-# Byte-compiled / optimized / DLL files
+# Python & Virtual Environments
 __pycache__/
 *.py[cod]
 *$py.class
-*.pyc
-
-# C extensions
 *.so
-
-# Distribution / packaging
-.Python
+.venv/
+venv/
 env/
-develop-eggs/
-devdata/
-#dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-*.egg-info/
-.installed.cfg
-*.egg
-*.bak
 
-# PyInstaller
-#  Usually these files are written by a python script from a template
-#  before PyInstaller builds the exe, so as to inject date/other infos into it.
-*.manifest
-*.spec
+# Environment & Secrets
+.env
+.env.*
+!.env.example
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.coverage
-.coverage*
-.cache
-nosetests.xml
-coverage.xml
-*,cover
-.hypothesis/
-
-# Translations
-*.mo
-*.pot
-
-# Django stuff:
+# Django Artifacts & Local Uploads
 *.log
 staticfiles/
-staticfiles*
-
-# vim
-*.swp
-
-# Sphinx documentation
-docs/_build/
-
-# PyBuilder
-target/
-.idea/
-
-# Eclipse project files
-/.pydevproject
-/.project
-
-*.map
-
-# media
 media/
-
-# Database/fixture dumps
-*.pgdump
-*.dump
-*.db
 *.sqlite3
+*.db
+*.dump
 
-#local uwsgi.ini files
-uwsgi*.ini
-*.djcache
+# Cache & Local State (Keep these explicit and root-relative)
+/cache/
+/spatial_tile_cache/
+/session_store/
+/bom_data/
 
-git_history_recent
-
-*.csv
-
-# BoM data files (downloaded at runtime)
-bom_data/
-adfd/
-*.xls*
+# OS-specific Junk
+.DS_Store
+Thumbs.db
