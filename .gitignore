@@ -96,10 +96,6 @@ media/
 *.db
 *.sqlite3
 
-#parkstay import ignores
-import/
-importo.py
-
 #local uwsgi.ini files
 uwsgi*.ini
 *.djcache
