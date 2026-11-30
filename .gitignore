@@ -104,9 +104,6 @@ importo.py
 uwsgi*.ini
 *.djcache
 
-npm locks
-*-lock.json
-
 git_history_recent
 
 *.csv
