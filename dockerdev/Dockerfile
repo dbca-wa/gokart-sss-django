@@ -84,10 +84,7 @@ RUN groupadd -g 20000 container 2>/dev/null || true && \
     chown -R container:container /home/container
 
 # Ensure non-root users can write to /app, install pip packages into venv, and write to /tmp
-RUN chown -R oim:oim /app && \
-    chmod -R 775 /app && \
-    chmod -R 775 /app/venv && \
-    chmod 1777 /tmp /app/tmp
+RUN chmod 1777 /tmp /app/tmp
 
 WORKDIR /app
 USER oim
