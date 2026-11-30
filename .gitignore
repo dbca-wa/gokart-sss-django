@@ -8,7 +8,6 @@ node_modules/
 .mypy_cache/
 .pytest_cache/
 cache/
-data/
 session_store/
 spatial_tile_cache/
 
@@ -84,7 +83,6 @@ target/
 /.pydevproject
 /.project
 
-**/local/
 *.map
 
 # media
