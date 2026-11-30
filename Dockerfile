@@ -48,20 +48,21 @@ COPY --chown=oim:oim requirements.txt ./
 RUN python3 -m venv $VIRTUAL_ENV && \
     uv pip install --no-cache -r requirements.txt
 
-# 2) Node frontend dependencies with npm ci (cached until package*.json changes)
-COPY --chown=oim:oim package.json package-lock.json ./
-RUN npm ci
+# 2) Frontend dependencies (cached until package*.json changes)
+COPY --chown=oim:oim sss/frontend/package.json sss/frontend/package-lock.json ./sss/frontend/
+RUN cd /app/sss/frontend && npm ci
 
-# 3) Build frontend assets
-COPY --chown=oim:oim src ./src
-RUN npm run build && \
-    npm cache clean --force
-
-# 4) Copy application source code
+# 3) Copy remaining application & frontend source code
 COPY --chown=oim:oim manage.py gunicorn.ini uwsgi_prod.ini profile.py python-cron ./
-COPY --chown=oim:oim sss ./sss
 COPY --chown=oim:oim packages ./packages
 COPY --chown=oim:oim .git ./.git
+COPY --chown=oim:oim sss ./sss
+
+# 4) Build frontend assets and discard node_modules
+RUN cd /app/sss/frontend && \
+    npm run build && \
+    rm -rf node_modules && \
+    npm cache clean --force
 
 # 5) Collect static files
 RUN touch /app/.env /app/rand_hash && \
@@ -112,7 +113,7 @@ RUN wget -q https://raw.githubusercontent.com/dbca-wa/wagov_utils/main/wagov_uti
     /tmp/default_script_installer.sh && \
     rm -f /tmp/default_script_installer.sh
 
-# Setup non-root user, timezone, directories, and startup scripts
+# Setup non-root user, timezone, and directories
 RUN groupadd -g 5000 oim && \
     useradd -g 5000 -u 5000 oim -s /bin/bash -d /app && \
     mkdir -p /app/tmp /app/logs /container-config && \
@@ -120,8 +121,11 @@ RUN groupadd -g 5000 oim && \
     chown -R oim:oim /app /container-config && \
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-COPY startup.sh pre_startup.sh /
-RUN chmod 755 /startup.sh /pre_startup.sh
+# Copy startup scripts to /app and symlink to / so either path works
+COPY startup.sh pre_startup.sh /app/
+RUN chmod 755 /app/startup.sh /app/pre_startup.sh && \
+    ln -sf /app/startup.sh /startup.sh && \
+    ln -sf /app/pre_startup.sh /pre_startup.sh
 
 USER oim
 WORKDIR /app
@@ -139,7 +143,6 @@ COPY --from=builder --chown=oim:oim /app/profile.py /app/profile.py
 COPY --from=builder --chown=oim:oim /app/python-cron /app/python-cron
 COPY --from=builder --chown=oim:oim /app/sss /app/sss
 COPY --from=builder --chown=oim:oim /app/packages /app/packages
-COPY --from=builder --chown=oim:oim /app/src /app/src
 COPY --from=builder --chown=oim:oim /app/.env /app/.env
 COPY --from=builder --chown=oim:oim /app/rand_hash /app/rand_hash
 
@@ -153,4 +156,4 @@ USER oim
 
 EXPOSE 8080
 HEALTHCHECK --interval=1m --timeout=5s --start-period=10s --retries=3 CMD ["wget", "-q", "-O", "-", "http://localhost:8080/"]
-CMD ["/startup.sh"]
+CMD ["/app/startup.sh"]
