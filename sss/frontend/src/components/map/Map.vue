@@ -184,9 +184,6 @@ export default {
     measure: function () {
       return useMeasureStore();
     },
-    viewState() {
-      return;
-    },
     // because the viewport size changes when the tab pane opens, don't cache the map width and height
     width: {
       cache: false,

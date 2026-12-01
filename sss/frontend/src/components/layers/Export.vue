@@ -281,23 +281,26 @@
         </div>
         <div class="small-9 columns">
           <div
-            v-for="(state, index) in states"
+            v-for="(_state, index) in states"
             :key="index"
             class="feature-row"
             style="overflow: hidden"
           >
             <div class="float-right button-group small">
-              <a class="button" title="Open view" @click="open(state)"
+              <a class="button" title="Open view" @click="open(_state)"
                 ><i class="fa fa-folder-open"></i
               ></a>
-              <a class="button" title="Download view" @click="download(state)"
+              <a class="button" title="Download view" @click="download(_state)"
                 ><i class="fa fa-download"></i
               ></a>
-              <a class="button alert" title="Delete view" @click="remove(state)"
+              <a
+                class="button alert"
+                title="Delete view"
+                @click="remove(_state)"
                 >✕</a
               >
             </div>
-            {{ state }}
+            {{ _state }}
           </div>
           <div v-if="states.length == 0" class="feature-row">
             No saved views yet

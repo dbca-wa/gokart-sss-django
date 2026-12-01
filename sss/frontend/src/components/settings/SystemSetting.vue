@@ -277,7 +277,6 @@
 
 <script>
 import { debounce } from 'lodash-es';
-import localforage from 'localforage';
 
 import aboutSvg from '@/assets/images/about.svg';
 
