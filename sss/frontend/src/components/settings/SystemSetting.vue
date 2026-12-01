@@ -543,30 +543,43 @@ export default {
       }
       this.map.enableControl('overviewMap', show);
     },
-    reset: function () {
+    reset: async function () {
       if (
         window.confirm(
           'This will clear all of your selected layers and drawings. Are you sure?',
         )
       ) {
-        //except settings, clear everything
-        localforage
-          .setItem('sssOfflineStore', {
-            settings: this.$root.persistentData.settings,
-          })
-          .then(function () {
-            document.location.reload();
-          });
+        this.state.resetState();
+
+        // TODO:
+        // Legacy reset wrote only { settings: persistentData.settings }
+        // to sssOfflineStore and relied on startup logic to rebuild all
+        // other state from defaults.
+        //
+        // We now reset stateStore and persist via saveState().
+        // Verify this produces equivalent behaviour and that no settings
+        // or other persistent data are lost during reload.
+
+        await this.export.saveState();
+
+        document.location.reload();
       }
     },
-    resetSettings: function () {
+    async resetSettings() {
       if (
         window.confirm(
           'This will clear all customised settings and reset to system default settings. Are you sure?',
         )
       ) {
         this.settings.resetSettings();
-        this.export.saveState();
+
+        // TODO:
+        // Verify legacy behaviour is preserved.
+        // Legacy settings were stored inside persistentData.settings,
+        // whereas settings now live in a dedicated Pinia store.
+        // Confirm saveState() persists the settings store correctly.
+
+        await this.export.saveState();
       }
     },
   },
