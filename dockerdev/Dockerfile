@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:1
 
-ARG BASE_IMAGE=ghcr.io/dbca-wa/gokart-sss-django:latest
+ARG BASE_IMAGE=ghcr.io/dbca-wa/gokart-sss-django:latest_frontend
 FROM ${BASE_IMAGE}
 
 LABEL maintainer="asi@dbca.wa.gov.au"
@@ -9,7 +9,8 @@ LABEL org.opencontainers.image.source="https://github.com/dbca-wa/gokart-sss-dja
 USER root
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    TZ=Australia/Perth
+    TZ=Australia/Perth \
+    NVM_DIR=/usr/local/nvm
 
 # ------------------------------------------------------------------------------
 # 1. Handy Dev Packages (no sudo, no secondary APT Python versions)
@@ -27,6 +28,7 @@ RUN apt-get update && \
         # Database tools
         postgresql-client \
         # Network diagnostics
+        ca-certificates \
         curl \
         dnsutils \
         iputils-ping \
@@ -67,7 +69,20 @@ RUN uv pip install --no-cache \
     debugpy
 
 # ------------------------------------------------------------------------------
-# 3. Dev Shell Prompt
+# 3. Node Version Manager (nvm)
+# ------------------------------------------------------------------------------
+RUN mkdir -p "$NVM_DIR" && \
+    export NVM_DIR="$NVM_DIR" && \
+    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash && \
+    chmod -R a+rX "$NVM_DIR" && \
+    printf '%s\n' \
+        'export NVM_DIR="/usr/local/nvm"' \
+        '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' \
+        '[ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"' \
+        >> /etc/bash.bashrc
+
+# ------------------------------------------------------------------------------
+# 4. Dev Shell Prompt
 # ------------------------------------------------------------------------------
 # Set developer prompt (red "dev:" tag with path)
 RUN printf '%s\n' \
@@ -75,7 +90,7 @@ RUN printf '%s\n' \
     >> /etc/bash.bashrc
 
 # ------------------------------------------------------------------------------
-# 4. Dev Users & Non-Root Permissions
+# 5. Dev Users & Non-Root Permissions
 # ------------------------------------------------------------------------------
 # Set up Linux container user (UID: 200000, GID: 20000)
 RUN groupadd -g 20000 container 2>/dev/null || true && \
