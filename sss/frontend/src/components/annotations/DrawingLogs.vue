@@ -33,6 +33,7 @@ import { useStateStore } from '@/stores/state';
 import { useLoadingStore } from '@/stores/loading';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useSystemSettingStore } from '@/stores/systemSetting';
+import { useSettingsStore } from '@/stores/settings';
 import { useMapStore } from '@/stores/map';
 
 export default {
@@ -61,6 +62,12 @@ export default {
     map: function () {
       return useMapStore().component;
     },
+    settingsReady() {
+      return useSettingsStore().ready;
+    },
+    settings: function () {
+      return useSettingsStore().component;
+    },
     loading: function () {
       return useLoadingStore();
     },
@@ -71,7 +78,7 @@ export default {
       return useSystemSettingStore().component;
     },
     drawingLogsReady() {
-      return this.mapReady && this.annotationsReady;
+      return this.mapReady && this.annotationsReady && this.settingsReady;
     },
     drawingLogs() {
       return useStateStore().drawingLogs;

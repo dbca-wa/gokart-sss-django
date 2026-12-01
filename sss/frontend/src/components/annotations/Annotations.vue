@@ -348,6 +348,7 @@ import { useExportStore } from '@/stores/export';
 import { useMeasureStore } from '@/stores/measure';
 import { useStateStore } from '@/stores/state';
 import { useSearchStore } from '@/stores/search';
+import { useCatalogueStore } from '@/stores/catalogue';
 
 export default {
   store: {
@@ -431,6 +432,15 @@ export default {
     map() {
       return this.mapReady ? useMapStore().component : null;
     },
+    catalogueReady() {
+      return useCatalogueStore().ready;
+    },
+    catalogue() {
+      return useCatalogueStore().component;
+    },
+    mapAndCatalogueReady() {
+      return this.mapReady && this.catalogueReady;
+    },
     export: function () {
       return useExportStore().component;
     },
@@ -448,6 +458,9 @@ export default {
     },
     drawinglogs: function () {
       return this.$refs.drawinglogs;
+    },
+    state() {
+      return useStateStore();
     },
     activeModule: function () {
       return useStateStore().activeModule;
@@ -550,7 +563,7 @@ export default {
     },
   },
   watch: {
-    mapReady: {
+    mapAndCatalogueReady: {
       immediate: true,
       handler(ready) {
         if (ready) {
@@ -2994,7 +3007,7 @@ export default {
         10,
         'Load saved features',
       );
-      var savedFeatures = geojson.readFeatures(this.$root.store.annotations);
+      var savedFeatures = geojson.readFeatures(this.state.annotations);
       this.annotationStatus.phaseEnd('load_features');
 
       this.annotationStatus.phaseBegin(
