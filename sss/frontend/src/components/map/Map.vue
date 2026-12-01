@@ -11,8 +11,10 @@
 </template>
 
 <script>
+import OlMap from 'ol/Map';
+
 import Feature from 'ol/Feature';
-import View from 'ol/View';
+import OlView from 'ol/View';
 
 import Point from 'ol/geom/Point';
 import MultiPoint from 'ol/geom/MultiPoint';
@@ -3001,18 +3003,20 @@ export default {
         $('#map-search-button').addClass('noFullScreen');
       }
 
-      this.olMap = new Map({
+      this.view = new OlView({
+        projection: 'EPSG:4326',
+        center: useStateStore().view.center,
+        // center: [118, -33],
+        zoom: 6,
+        maxZoom: 21,
+        minZoom: 5,
+      });
+
+      this.olMap = new OlMap({
         logo: false,
         renderer: 'canvas',
         target: 'map',
-        view: new View({
-          projection: 'EPSG:4326',
-          center: useStateStore().view.center,
-          // center: [118, -33],
-          zoom: 6,
-          maxZoom: 21,
-          minZoom: 5,
-        }),
+        view: this.view,
         controls: [],
         interactions: defaultInteractions({
           altShiftDragRotate: false,
@@ -3253,7 +3257,7 @@ export default {
             collapseLabel: '\u00BB',
             label: '\u00AB',
             collapsed: false,
-            view: new View({
+            view: new OlView({
               projection: 'EPSG:4326',
             }),
           }),
