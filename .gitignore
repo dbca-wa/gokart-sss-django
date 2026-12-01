@@ -19,6 +19,7 @@ media/
 *.sqlite3
 *.db
 *.dump
+*.djcache
 
 # Cache & Local State (Keep these explicit and root-relative)
 /cache/
