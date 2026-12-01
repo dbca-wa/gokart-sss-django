@@ -567,7 +567,7 @@ export default {
       return useAnnotationsStore().ready;
     },
     annotations: function () {
-      return useAnnotationsStore();
+      return useAnnotationsStore().component;
     },
     dailyDatasources: function () {
       return (
