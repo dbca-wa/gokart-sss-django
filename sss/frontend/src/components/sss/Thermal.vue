@@ -737,8 +737,6 @@ export default {
   },
   methods: {
     initialiseThermal() {
-      console.log('init', this.thermalStatus);
-
       const vm = this;
 
       this._thermalInitialised = true;
