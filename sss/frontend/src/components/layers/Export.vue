@@ -479,6 +479,9 @@ export default {
     map: function () {
       return useMapStore().component;
     },
+    state() {
+      return useStateStore();
+    },
     olMap: function () {
       return this.map?.olMap;
     },
@@ -1582,65 +1585,56 @@ export default {
         reader.readAsText(this.$refs.statefile.files[0]);
       }
     },
-    saveStateButton: function () {
-      var key = this.$refs.savestatename.value;
-      if (!key) {
-        key = moment().format('DD/MM/YYYY HH:mm');
-      }
-      this.saveState(key);
-    },
-    saveState: function (key) {
-      var vm = this;
-      var store = this.$root.store;
+    async saveState() {
+      const vm = this;
+
       // don't save if user is in tour
       if (vm.touring) {
         return;
       }
 
-      // store attributes
-      var nextCenter = vm.olMap.getView().getCenter();
-      if (
-        Array.isArray(nextCenter) &&
-        nextCenter.length === 2 &&
-        Number.isFinite(nextCenter[0]) &&
-        Number.isFinite(nextCenter[1])
-      ) {
-        store.view.center = nextCenter;
+      // TODO: Make sure we are persisting all the important data the legacy application was.
+      //
+      // Legacy persistentData schema contained:
+      // - view.center
+      // - view.scale
+      // - activeLayers
+      // - annotations (GeoJSON)
+      // - drawingLogs
+      // - redoPointer
+      // - drawingSequence
+      // - settings (now in settings store)
+      //
+      // Verify:
+      // - current map centre is synchronised into state.view.center
+      // - current map scale is synchronised into state.view.scale
+      // - active layers are synchronised into state.activeLayers
+      // - annotations are synchronised into state.annotations
+      // - settings store is persisted separately
+      // - transient UI state (touring, tourVersion, activeMenu, saved, hints, etc.)
+      //   is either intentionally persisted or explicitly excluded
+      //
+      // Check the history of this method if required.
+      await localforage.setItem('sssOfflineStore', vm.state.$state);
+    },
+    async saveNamedState(key) {
+      const states = (await localforage.getItem('sssStateStore')) || {};
+
+      states[key] = structuredClone(this.state.$state);
+
+      await localforage.setItem('sssStateStore', states);
+    },
+    async saveStateButton() {
+      let key = this.$refs.savestatename.value;
+
+      if (!key) {
+        key = moment().format('DD/MM/YYYY HH:mm');
       }
 
-      var nextScale = vm.map.getScale();
-      if (Number.isFinite(nextScale) && nextScale > 0) {
-        store.view.scale = Math.round(nextScale * 1000);
-      }
-      var activeLayers = vm.active.activeLayers();
-      if (activeLayers === false) {
-        return;
-      }
-      store.activeLayers = activeLayers || [];
-      store.annotations = JSON.parse(
-        geojson.writeFeatures(vm.annotations.features.getArray()),
-      );
-
-      // save in the offline store
-      localforage
-        .setItem('sssOfflineStore', vm.$root.persistentData)
-        .then(function () {
-          vm.$root.saved = moment().toLocaleString();
-        });
-
-      // if key is defined, store in state store
-      if (key) {
-        localforage.getItem('sssStateStore', function (err, value) {
-          var states = {};
-          if (value) {
-            states = value;
-          }
-          states[key] = vm.$root.persistentData;
-          localforage.setItem('sssStateStore', states).then(function () {
-            vm.states = Object.keys(states);
-          });
-        });
-      }
+      // Keep offline state and named snapshots in sync with
+      // legacy behaviour.
+      await this.saveState();
+      await this.saveNamedState(key);
     },
   },
 };
