@@ -83,7 +83,7 @@ def exportGeojson(feat,fname):
 
     return fname
 
-proj_wgs84 = pyproj.Proj(init='epsg:4326')
+proj_wgs84 = pyproj.Proj('EPSG:4326')
 def buffer(lon, lat, meters,resolution=16):
     """
     Create a buffer around a point
