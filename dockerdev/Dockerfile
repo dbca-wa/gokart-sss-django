@@ -9,7 +9,8 @@ LABEL org.opencontainers.image.source="https://github.com/dbca-wa/gokart-sss-dja
 USER root
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    TZ=Australia/Perth
+    TZ=Australia/Perth \
+    NVM_DIR=/usr/local/nvm
 
 # ------------------------------------------------------------------------------
 # 1. Handy Dev Packages (no sudo, no secondary APT Python versions)
@@ -27,6 +28,7 @@ RUN apt-get update && \
         # Database tools
         postgresql-client \
         # Network diagnostics
+        ca-certificates \
         curl \
         dnsutils \
         iputils-ping \
@@ -67,7 +69,19 @@ RUN uv pip install --no-cache \
     debugpy
 
 # ------------------------------------------------------------------------------
-# 3. Dev Shell Prompt
+# 3. Node Version Manager (nvm) - system-wide without extra Node downloads
+# ------------------------------------------------------------------------------
+RUN mkdir -p "$NVM_DIR" && \
+    PROFILE=/dev/null bash -c 'curl -o- https://githubusercontent.com | bash' && \
+    chmod -R 777 "$NVM_DIR" && \
+    printf '%s\n' \
+        'export NVM_DIR="/usr/local/nvm"' \
+        '[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"' \
+        '[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"' \
+        >> /etc/bash.bashrc
+
+# ------------------------------------------------------------------------------
+# 4. Dev Shell Prompt
 # ------------------------------------------------------------------------------
 # Set developer prompt (red "dev:" tag with path)
 RUN printf '%s\n' \
@@ -75,7 +89,7 @@ RUN printf '%s\n' \
     >> /etc/bash.bashrc
 
 # ------------------------------------------------------------------------------
-# 4. Dev Users & Non-Root Permissions
+# 5. Dev Users & Non-Root Permissions
 # ------------------------------------------------------------------------------
 # Set up Linux container user (UID: 200000, GID: 20000)
 RUN groupadd -g 20000 container 2>/dev/null || true && \
