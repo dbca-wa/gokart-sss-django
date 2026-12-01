@@ -37,21 +37,22 @@ export const useLoadingStore = defineStore('loading', {
           this.phases = [];
         }
 
-        _change() {
-          console.log(
-            this.id,
-            'processing=',
-            this.processing,
-            'completed=',
-            this.completed,
-            'processed=',
-            this.processed,
-            'phases=',
-            this.phases.length,
-          );
+        // TODO: Bring this back if debugging legacy loader
+        // _change() {
+        //   console.log(
+        //     this.id,
+        //     'processing=',
+        //     this.processing,
+        //     'completed=',
+        //     this.completed,
+        //     'processed=',
+        //     this.processed,
+        //     'phases=',
+        //     this.phases.length,
+        //   );
 
-          store.revision++;
-        }
+        //   store.revision++;
+        // }
 
         phaseBegin(name, weight, description, critical = true, async = false) {
           this.phases.push({
@@ -63,7 +64,7 @@ export const useLoadingStore = defineStore('loading', {
           });
 
           this.processing += weight;
-          this._change();
+          // this._change();
         }
 
         phaseEnd(name) {
@@ -81,7 +82,7 @@ export const useLoadingStore = defineStore('loading', {
           this.processed += this.phases[index].weight;
           this.phases.splice(index, 1);
 
-          this._change();
+          // this._change();
         }
 
         phaseFailed(name, reason) {
@@ -99,7 +100,7 @@ export const useLoadingStore = defineStore('loading', {
           phase.reason = reason;
           phase.failed = true;
 
-          this._change();
+          // this._change();
         }
 
         failedPhases() {

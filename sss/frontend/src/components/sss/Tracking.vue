@@ -705,7 +705,8 @@ export default {
             .join(',') +
           '';
       }
-      console.log(deviceFilter);
+      // TODO: This console log just old debugging or useful for something?
+      // console.log(deviceFilter);
       return deviceFilter;
     },
   },

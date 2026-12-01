@@ -3063,8 +3063,6 @@ export default {
       vm.setDefaultTool('annotations', 'Edit');
       this.annotationStatus.phaseEnd('init_tools');
       //   });
-
-      console.log('annotations ready done');
     },
   },
 };

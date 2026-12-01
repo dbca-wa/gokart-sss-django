@@ -6876,7 +6876,13 @@ export default {
         },
         error: function (xhr, status, message) {
           vm.isFeatureListLoading = false;
-          alert(xhr.status + ' : ' + (xhr.responseText || message));
+
+          console.warn(
+            'Failed to load BFRS profile',
+            xhr.status,
+            xhr.responseText || message,
+          );
+
           vm._bfrsStatus.phaseFailed(
             'load_profile',
             'Failed to loading user profile data. status = ' +

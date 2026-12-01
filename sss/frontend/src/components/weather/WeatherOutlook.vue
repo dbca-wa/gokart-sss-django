@@ -2014,7 +2014,9 @@ export default {
         },
         error: function (xhr, status, message) {
           var msg = xhr.status + ' : ' + (xhr.responseText || message);
-          alert(msg);
+
+          console.error(msg);
+
           if (failedCallback) {
             failedCallback(msg);
           }
