@@ -69,15 +69,18 @@ RUN uv pip install --no-cache \
     debugpy
 
 # ------------------------------------------------------------------------------
-# 3. Node Version Manager (nvm) - system-wide without extra Node downloads
+# 3. Node Version Manager (nvm)
 # ------------------------------------------------------------------------------
+ENV NVM_DIR=/usr/local/nvm
+
 RUN mkdir -p "$NVM_DIR" && \
-    PROFILE=/dev/null bash -c 'curl -o- https://githubusercontent.com | bash' && \
-    chmod -R 777 "$NVM_DIR" && \
+    export NVM_DIR="$NVM_DIR" && \
+    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash && \
+    chmod -R a+rX "$NVM_DIR" && \
     printf '%s\n' \
         'export NVM_DIR="/usr/local/nvm"' \
-        '[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"' \
-        '[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"' \
+        '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' \
+        '[ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"' \
         >> /etc/bash.bashrc
 
 # ------------------------------------------------------------------------------
