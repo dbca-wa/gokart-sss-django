@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:1
 
-ARG BASE_IMAGE=ghcr.io/dbca-wa/gokart-sss-django:latest
+ARG BASE_IMAGE=ghcr.io/dbca-wa/gokart-sss-django:latest_frontend
 FROM ${BASE_IMAGE}
 
 LABEL maintainer="asi@dbca.wa.gov.au"
