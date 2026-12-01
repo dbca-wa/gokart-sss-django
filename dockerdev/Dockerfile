@@ -99,10 +99,12 @@ RUN groupadd -g 20000 container 2>/dev/null || true && \
     chown -R container:container /home/container
 
 # Ensure non-root users can write to /app, install pip packages into venv, and write to /tmp
-RUN chmod 1777 /tmp /app/tmp
+RUN chown -R container:container /app && \
+    chmod -R 775 /app && \
+    chmod -R 775 /app/venv && \
+    chmod 1777 /tmp /app/tmp
 
 WORKDIR /app
-USER oim
 
 EXPOSE 8080
 HEALTHCHECK --interval=1m --timeout=5s --start-period=10s --retries=3 CMD ["wget", "-q", "-O", "-", "http://localhost:8080/"]
