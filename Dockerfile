@@ -20,12 +20,15 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PRODUCTION_EMAIL=False \
     EMAIL_INSTANCE='DEV'
 
+
+
 # Install system build dependencies
 RUN apt-get update && \
     apt-get upgrade -y && \
     apt-get install --no-install-recommends -y \
         bzip2 \
         ca-certificates \
+        libcrypt-dev \
         unzip && \
     update-ca-certificates && \
     apt-get clean && \
