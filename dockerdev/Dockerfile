@@ -71,8 +71,6 @@ RUN uv pip install --no-cache \
 # ------------------------------------------------------------------------------
 # 3. Node Version Manager (nvm)
 # ------------------------------------------------------------------------------
-ENV NVM_DIR=/usr/local/nvm
-
 RUN mkdir -p "$NVM_DIR" && \
     export NVM_DIR="$NVM_DIR" && \
     curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash && \
