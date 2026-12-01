@@ -34,7 +34,9 @@ export const useSettingsStore = defineStore('settings', {
       },
     },
   }),
-  resetSettings() {
-    this.$reset();
+  actions: {
+    resetSettings() {
+      this.$reset();
+    },
   },
 });

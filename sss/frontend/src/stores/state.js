@@ -48,5 +48,9 @@ export const useStateStore = defineStore('state', {
     stopTour() {
       this.touring = false;
     },
+
+    resetState() {
+      this.$reset();
+    },
   },
 });
