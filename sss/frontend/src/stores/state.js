@@ -33,6 +33,8 @@ export const useStateStore = defineStore('state', {
 
     activeMenu: null,
     activeSubmenu: null,
+
+    saved: null,
   }),
   getters: {
     activeModule: (state) => state.activeSubmenu || state.activeMenu,
