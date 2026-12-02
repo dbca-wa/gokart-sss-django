@@ -1,0 +1,1585 @@
+{
+    "size": 50,
+    "datasources": [
+        {
+            "name": "Surface Temperature",
+            "options": {
+                "title": "Temp",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:right"
+            },
+            "required": true,
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Surface Temperature",
+                "unit": "C",
+                "sync_time": "2026-12-01 18:51:53+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71000_WA_T_SFC"
+        },
+        {
+            "name": "Dewpoint temperature",
+            "options": {
+                "title": "Dewpt",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Dewpoint",
+                "unit": "C",
+                "sync_time": "2026-12-01 18:51:58+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71001_WA_Td_SFC"
+        },
+        {
+            "name": "Maximum temperature",
+            "time_mapping": {
+                "00:00:00": "14:00:00"
+            },
+            "var": "max_temp",
+            "options": {
+                "title": "Max Temp",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 03:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Maximum Temperature",
+                "unit": "C",
+                "sync_time": "2026-12-01 18:51:55+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71002_WA_MaxT_SFC"
+        },
+        {
+            "name": "Minimum temperature",
+            "time_mapping": {
+                "00:00:00": "06:00:00"
+            },
+            "var": "min_temp",
+            "options": {
+                "title": "Min Temp",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 15:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Minimum Temperature",
+                "unit": "C",
+                "sync_time": "2026-12-01 18:52:03+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71003_WA_MinT_SFC"
+        },
+        {
+            "name": "Precipitation",
+            "var": "precip",
+            "options": {
+                "title": "Precip",
+                "srs": "EPSG:4326",
+                "style": "text-align:center",
+                "pattern": "{:-.0f}"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Precipitation Amount for 24 hours to 15Z",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:52:05+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71005_WA_DailyPrecip_SFC"
+        },
+        {
+            "name": "Wind speed (knots)",
+            "options": {
+                "title": "Speed",
+                "group": "10m Wind",
+                "srs": "EPSG:4326",
+                "style": "text-align:center",
+                "pattern": "{:-.1f}"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 16:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Surface Wind Mean on the hour Magnitude",
+                "unit": "kts",
+                "sync_time": "2026-12-01 18:51:50+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71006_WA_Wind_Mag_SFC"
+        },
+        {
+            "name": "Probability of precipitation at least 0.2mm",
+            "options": {
+                "title": "0.2mm Precip",
+                "srs": "EPSG:4326",
+                "style": "text-align:center",
+                "pattern": "{:-.0f}"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "3 Hourly Probability of Precipitation at least 0.2mm",
+                "unit": "%",
+                "sync_time": "2026-12-01 18:51:40+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71013_WA_PoP_SFC"
+        },
+        {
+            "name": "25% Confidence Precipitation Amount",
+            "var": "precip_25%",
+            "options": {
+                "title": "Precip(25%)",
+                "srs": "EPSG:4326",
+                "style": "text-align:center",
+                "pattern": "{:-.0f}"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "25% Confidence Precipitation Amount for 24 hours to 15Z",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:51:54+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71014_WA_DailyPrecip25Pct_SFC"
+        },
+        {
+            "name": "50% Confidence Precipitation Amount",
+            "var": "precip_50%",
+            "options": {
+                "title": "Precip(50%)",
+                "srs": "EPSG:4326",
+                "style": "text-align:center",
+                "pattern": "{:-.0f}"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "50% Confidence Precipitation Amount for 24 hours to 15Z",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:51:50+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71015_WA_DailyPrecip50Pct_SFC"
+        },
+        {
+            "name": "75% Confidence Precipitation Amount",
+            "var": "precip_75%",
+            "options": {
+                "title": "Precip(75%)",
+                "srs": "EPSG:4326",
+                "style": "text-align:center",
+                "pattern": "{:-.0f}"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "75% Confidence Precipitation Amount for 24 hours to 15Z",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:52:03+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71016_WA_DailyPrecip75Pct_SFC"
+        },
+        {
+            "name": "Sky condition",
+            "options": {
+                "title": "Sky",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Sky Condition",
+                "unit": "%",
+                "sync_time": "2026-12-01 18:51:51+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71017_WA_Sky_SFC"
+        },
+        {
+            "name": "Relative humidity",
+            "options": {
+                "title": "RH",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "required": true,
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Relative Humidity",
+                "unit": "%",
+                "sync_time": "2026-12-01 18:52:02+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71018_WA_RH_SFC"
+        },
+        {
+            "name": "Wind wave height",
+            "options": {
+                "title": "Wind Height",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Wind Wave Height",
+                "unit": "m",
+                "sync_time": "2026-12-01 18:51:45+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71022_WA_WindWaveHgt_SFC"
+        },
+        {
+            "name": "Swell magnitude",
+            "options": {
+                "title": "Magnitude",
+                "group": "Swell",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 11:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Swell Magnitude",
+                "unit": "m",
+                "sync_time": "2026-12-01 18:51:43+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71023_WA_Swell_Mag_SFC"
+        },
+        {
+            "name": "10% Confidence Precipitation Amount",
+            "var": "rainfall_10%",
+            "options": {
+                "title": "Precip(10%)",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "10% Confidence Precipitation Amount for 24 hours to 15Z",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:51:48+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71030_WA_DailyPrecip10Pct_SFC"
+        },
+        {
+            "name": "10% Confidence Precipitation Amount",
+            "options": {
+                "title": "Precip(10%)",
+                "pattern": "{:-.1f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "10% Confidence Precipitation Amount in 3 Hours",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:52:04+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71031_WA_Precip10Pct_SFC"
+        },
+        {
+            "name": "25% Confidence Precipitation Amount",
+            "options": {
+                "title": "Precip(25%)",
+                "pattern": "{:-.1f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "25% Confidence Precipitation Amount in 3 Hours",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:51:45+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71032_WA_Precip25Pct_SFC"
+        },
+        {
+            "name": "50% Confidence Precipitation Amount",
+            "options": {
+                "title": "Precip(50%)",
+                "pattern": "{:-.1f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 11:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "50% Confidence Precipitation Amount in 3 Hours",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:52:04+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71033_WA_Precip50Pct_SFC"
+        },
+        {
+            "name": "Weather icon",
+            "options": {
+                "title": "Weather",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "required": true,
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Weather",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:51:53+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71034_WA_WxIcon_SFC_ICON"
+        },
+        {
+            "name": "Weather",
+            "options": {
+                "title": "Weather",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Weather",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:51:53+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71034_WA_WxIcon_SFC_DESC"
+        },
+        {
+            "name": "Apparent temperature",
+            "options": {
+                "title": "Apparent Temp",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 16:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Apparent Temperature",
+                "unit": "C",
+                "sync_time": "2026-12-01 18:51:49+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71068_WA_ApparentT_SFC"
+        },
+        {
+            "name": "Total significant wave height",
+            "options": {
+                "title": "Sea & Swell",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Total Significant Wave Height",
+                "unit": "m",
+                "sync_time": "2026-12-01 18:51:39+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71069_WA_SigWaveHgt_SFC"
+        },
+        {
+            "name": "Wind speed (km/h)",
+            "options": {
+                "title": "Speed",
+                "group": "10m Wind",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "required": true,
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 16:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Surface Wind Mean on the hour Magnitude",
+                "unit": "km/h",
+                "sync_time": "2026-12-01 18:51:36+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71071_WA_WindMagKmh_SFC"
+        },
+        {
+            "name": "Wind gust",
+            "options": {
+                "title": "Gust",
+                "group": "10m Wind",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "required": true,
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 16:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Wind Gust",
+                "unit": "km/h",
+                "sync_time": "2026-12-01 18:51:47+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71072_WA_WindGustKmh_SFC"
+        },
+        {
+            "name": "Wind direction",
+            "options": {
+                "title": "Dir",
+                "group": "10m Wind",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "required": true,
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 16:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Surface Wind Mean on the hour Direction",
+                "unit": null,
+                "sync_time": "2026-12-01 18:51:37+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71089_WA_Wind_Dir_SFC"
+        },
+        {
+            "name": "Probability of precipitation at least 0.2mm",
+            "var": "precip_chance",
+            "options": {
+                "title": "Precip",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Daily Probability of Precipitation at least 0.2mm",
+                "unit": "%",
+                "sync_time": "2026-12-01 18:52:03+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71090_WA_DailyPoP_SFC"
+        },
+        {
+            "name": "Swell direction",
+            "options": {
+                "title": "Dir",
+                "group": "Swell",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 11:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Swell Direction",
+                "unit": null,
+                "sync_time": "2026-12-01 18:51:54+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71092_WA_Swell_Dir_SFC"
+        },
+        {
+            "name": "Thunderstorms",
+            "options": {
+                "title": "Thunderstorms",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Weather",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:52:06+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71094_WA_WxThunderstorms_SFC"
+        },
+        {
+            "name": "Frozen precipitation",
+            "options": {
+                "title": "Frozen Precip",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Weather",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:51:55+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71096_WA_WxPrecipitationFrozen_SFC"
+        },
+        {
+            "name": "Precipitation",
+            "options": {
+                "title": "Precip",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Weather",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:51:39+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71097_WA_WxPrecipitation_SFC"
+        },
+        {
+            "name": "Fog",
+            "options": {
+                "title": "Fog",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Weather",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:52:04+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71102_WA_WxFog_SFC"
+        },
+        {
+            "name": "Frost",
+            "options": {
+                "title": "Frost",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Weather",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:51:39+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71107_WA_WxFrost_SFC"
+        },
+        {
+            "name": "Mixing height",
+            "options": {
+                "title": "Mixing Height",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Mixing Height Above MSL",
+                "unit": "m",
+                "sync_time": "2026-12-01 18:52:00+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71109_WA_MixHgt_SFC"
+        },
+        {
+            "name": "1500m wind speed",
+            "options": {
+                "title": "Speed",
+                "group": "1500m Wind",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "1500m above-MSL Wind Magnitude",
+                "unit": "km/h",
+                "sync_time": "2026-12-01 18:52:01+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71110_WA_WindMagKmh_1500mAMSL"
+        },
+        {
+            "name": "1500m wind direction",
+            "options": {
+                "title": "Dir",
+                "group": "1500m Wind",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "1500m above-MSL Wind Direction",
+                "unit": null,
+                "sync_time": "2026-12-01 18:51:56+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71111_WA_Wind_Dir_1500mAMSL"
+        },
+        {
+            "name": "3000m wind speed",
+            "options": {
+                "title": "Speed",
+                "group": "3000m Wind",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "3000m above-MSL Wind Magnitude",
+                "unit": "km/h",
+                "sync_time": "2026-12-01 18:51:55+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71112_WA_WindMagKmh_3000mAMSL"
+        },
+        {
+            "name": "3000m wind direction",
+            "options": {
+                "title": "Dir",
+                "group": "3000m Wind",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "3000m above-MSL Wind Direction",
+                "unit": null,
+                "sync_time": "2026-12-01 18:51:57+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71113_WA_Wind_Dir_3000mAMSL"
+        },
+        {
+            "name": "Thunderstorm activity level",
+            "options": {
+                "title": "Thunderstorm Activity Level",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 14:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Lightning Activity Level",
+                "unit": "cat",
+                "sync_time": "2026-12-01 18:51:53+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71114_WA_LAL2_SFC"
+        },
+        {
+            "name": "Continuous Haines index",
+            "options": {
+                "title": "Continuous Haines",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Continuous Haines Index",
+                "unit": "cat",
+                "sync_time": "2026-12-01 18:52:06+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71115_WA_CHaines_SFC"
+        },
+        {
+            "name": "Drought factor",
+            "options": {
+                "title": "DF",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 11:00:00+08:00",
+                "band_timeout": 10800.0,
+                "name": "Drought Factor",
+                "unit": null,
+                "sync_time": "2026-12-01 18:51:46+08:00",
+                "type": "3hrly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71127_WA_DF_SFC"
+        },
+        {
+            "name": "Grassland curing index",
+            "options": {
+                "title": "Curing",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Grass Curing",
+                "unit": "%",
+                "sync_time": "2026-12-01 18:51:45+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                111.955,
+                0.014906304694939195,
+                0.0,
+                -8.275,
+                0.0,
+                -0.01250000025985676
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71139_WA_Curing_SFC"
+        },
+        {
+            "name": "Keetch-Byram drought index (Observed)",
+            "options": {
+                "title": "KBDI",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 08:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Keetch Byram Drought Index",
+                "unit": "mm",
+                "sync_time": "2026-12-01 18:51:36+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71147_WA_KBDI_SFC"
+        },
+        {
+            "name": "Weather icon",
+            "time_mapping": {
+                "00:00:00": "12:00:00"
+            },
+            "var": "weather_icon",
+            "options": {
+                "title": "Weather",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Daily Weather Icon",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:51:38+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71152_WA_DailyWxIcon_SFC_ICON"
+        },
+        {
+            "name": "Weather",
+            "time_mapping": {
+                "00:00:00": "12:00:00"
+            },
+            "var": "weather",
+            "options": {
+                "title": "Weather",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Daily Weather Icon",
+                "unit": "wx",
+                "sync_time": "2026-12-01 18:51:38+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71152_WA_DailyWxIcon_SFC_DESC"
+        },
+        {
+            "name": "1000m wind speed",
+            "options": {
+                "title": "Speed",
+                "group": "1000m Wind",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "1000m above-MSL Wind Magnitude",
+                "unit": "km/h",
+                "sync_time": "2026-12-01 18:51:52+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71199_WA_WindMagKmh_1000mAMSL"
+        },
+        {
+            "name": "1000m wind direction",
+            "options": {
+                "title": "Dir",
+                "group": "1000m Wind",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 13:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "1000m above-MSL Wind Direction",
+                "unit": null,
+                "sync_time": "2026-12-01 18:51:48+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                112.07410737422475,
+                0.059625217370819626,
+                0.0,
+                -12.60500011423844,
+                0.0,
+                -0.050000000404957244
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDW71200_WA_Wind_Dir_1000mAMSL"
+        },
+        {
+            "name": "FBI",
+            "options": {
+                "title": "FBI",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Fire behaviour index",
+                "unit": null,
+                "sync_time": "2026-12-01 18:51:42+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                111.955,
+                0.014906304694939195,
+                0.0,
+                -8.275,
+                0.0,
+                -0.01250000025985676
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDZ10135_AUS_AFDRS_fbi_SFC"
+        },
+        {
+            "netcdf_variable": "max_fbi",
+            "name": "FBI MAX",
+            "options": {
+                "title": "FBI MAX",
+                "pattern": "{:-.0f}",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-12-01 08:00:00+08:00",
+                "band_timeout": 86400.0,
+                "name": "Daily Maximum Fire behaviour index",
+                "unit": null,
+                "sync_time": "2026-12-01 18:51:38+08:00",
+                "type": "Daily"
+            },
+            "geotransform": [
+                111.955,
+                0.014906304694939195,
+                0.0,
+                -8.275,
+                0.0,
+                -0.01250000025985676
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDZ10137_AUS_AFDRS_max_fbi_SFC"
+        },
+        {
+            "name": "Fire Danger Rating Icon",
+            "options": {
+                "title": "FDR",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Fire danger rating",
+                "unit": null,
+                "sync_time": "2026-12-01 18:52:01+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                111.955,
+                0.014906304694939195,
+                0.0,
+                -8.275,
+                0.0,
+                -0.01250000025985676
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDZ10134_AUS_AFDRS_fdr_SFC_HTML"
+        },
+        {
+            "name": "Fire Danger Rating",
+            "options": {
+                "title": "FDR",
+                "srs": "EPSG:4326",
+                "style": "text-align:center"
+            },
+            "loadstatus": {
+                "status": "loaded"
+            },
+            "metadata": {
+                "refresh_time": "2026-11-30 23:00:00+08:00",
+                "band_timeout": 3600.0,
+                "name": "Fire danger rating",
+                "unit": null,
+                "sync_time": "2026-12-01 18:52:01+08:00",
+                "type": "Hourly"
+            },
+            "geotransform": [
+                111.955,
+                0.014906304694939195,
+                0.0,
+                -8.275,
+                0.0,
+                -0.01250000025985676
+            ],
+            "srs": "GEOGCS[\"WGS 84\",\n    DATUM[\"WGS_1984\",\n        SPHEROID[\"WGS 84\",6378137,298.257223563,\n            AUTHORITY[\"EPSG\",\"7030\"]],\n        AUTHORITY[\"EPSG\",\"6326\"]],\n    PRIMEM[\"Greenwich\",0,\n        AUTHORITY[\"EPSG\",\"8901\"]],\n    UNIT[\"degree\",0.0174532925199433,\n        AUTHORITY[\"EPSG\",\"9122\"]],\n    AXIS[\"Latitude\",NORTH],\n    AXIS[\"Longitude\",EAST],\n    AUTHORITY[\"EPSG\",\"4326\"]]",
+            "workspace": "bom",
+            "id": "IDZ10134_AUS_AFDRS_fdr_SFC_NOHTML"
+        }
+    ]
+}
