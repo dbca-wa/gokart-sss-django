@@ -5,3 +5,4 @@
 [ ] env configuration strategy
 [ ] map control initialization
 [ ] replace moment with dayjs
+[ ] replace ajax with fetch
