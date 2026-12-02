@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "django_cron",
     "appmonitor_client",
+    "django_extensions",
 ]
 
 MIDDLEWARE = [
