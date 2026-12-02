@@ -402,13 +402,11 @@ export default {
       return useLoadingStore();
     },
     selectedFeatures: function () {
-      return this.annotations.getSelectedFeatures('thermal');
+      return this.annotations?.getSelectedFeatures('thermal');
     },
-
     selectedFeaturesSize: function () {
       return this.selectRevision && this.selectedFeatures.getLength();
     },
-
     /*queryThermalDateRangeDisabled: function() {
         return !(this.selectRevision && this.selectedFeatures && this.selectedFeatures.getLength() && this.thermalFromDate !== "")
       },*/
@@ -601,7 +599,13 @@ export default {
 
     this.changeThermalDateRange();
 
-    this.thermalStatus.phaseBegin('load_hotspots', 30, 'Load hotspots', false, true);
+    this.thermalStatus.phaseBegin(
+      'load_hotspots',
+      30,
+      'Load hotspots',
+      false,
+      true,
+    );
     useStateStore().fixedLayers.push({
       //   type: 'WFSLayer',
       type: 'ImageLayer',
@@ -616,7 +620,10 @@ export default {
         };
       },
       onerror: function (status, message) {
-        this.thermalStatus.phaseFailed('load_hotspots', status + ' : ' + message);
+        this.thermalStatus.phaseFailed(
+          'load_hotspots',
+          status + ' : ' + message,
+        );
       },
       onload: function (loadType, vectorSource, features) {
         vm.features.clear();
@@ -656,7 +663,10 @@ export default {
         return { flight_datetime: f.get('flight_datetime') };
       },
       onerror: function (status, message) {
-        this.thermalStatus.phaseFailed('load_hotspots', status + ' : ' + message);
+        this.thermalStatus.phaseFailed(
+          'load_hotspots',
+          status + ' : ' + message,
+        );
       },
       onload: function (loadType, vectorSource, features) {
         vm.footprints.clear();
@@ -677,59 +687,6 @@ export default {
     });
 
     this.thermalStatus.phaseEnd('load_hotspots');
-
-    var tools = [
-      {
-        name: 'Thermal Imaging Select',
-        label: 'Select',
-        // icon: 'fa-mouse-pointer',
-        scope: ['thermal'],
-        selectedFeatures: vm.selectedFeatures,
-        keepSelection: true,
-        interactions: [
-          vm.annotations.dragSelectInterFactory({
-            listeners: {
-              selected: function () {
-                vm.scrollToSelected();
-              },
-            },
-          }),
-          vm.annotations.polygonSelectInterFactory({
-            listeners: {
-              selected: function () {
-                vm.scrollToSelected();
-              },
-            },
-          }),
-          vm.annotations.selectInterFactory({
-            listeners: {
-              selected: function () {
-                vm.scrollToSelected();
-              },
-            },
-          }),
-        ],
-        onSet: function () {
-          vm.annotations.ui.dragSelectInter.setMulti(true);
-          vm.annotations.ui.selectInter.setMulti(true);
-        },
-        // comments:[
-        //   {
-        //       name:"Tips",
-        //       description:[
-        //           "Select all features using shortcut key 'Ctrl + A'",
-        //           "Select features using mouse.",
-        //           "Hold 'Ctrl' to enable polygon selection",
-        //           "Delete selected features using key 'Del'"
-        //       ]
-        //   }
-        // ]
-      },
-    ];
-
-    tools.forEach(function (tool) {
-      vm.annotations.tools.push(tool);
-    });
 
     this.thermalStatus.phaseEnd('initialize');
 
@@ -793,6 +750,59 @@ export default {
 
       vm.tools = vm.annotations.tools.filter(function (t) {
         return t.scope && t.scope.indexOf('thermal') >= 0;
+      });
+
+      var tools = [
+        {
+          name: 'Thermal Imaging Select',
+          label: 'Select',
+          // icon: 'fa-mouse-pointer',
+          scope: ['thermal'],
+          selectedFeatures: vm.selectedFeatures,
+          keepSelection: true,
+          interactions: [
+            vm.annotations.dragSelectInterFactory({
+              listeners: {
+                selected: function () {
+                  vm.scrollToSelected();
+                },
+              },
+            }),
+            vm.annotations.polygonSelectInterFactory({
+              listeners: {
+                selected: function () {
+                  vm.scrollToSelected();
+                },
+              },
+            }),
+            vm.annotations.selectInterFactory({
+              listeners: {
+                selected: function () {
+                  vm.scrollToSelected();
+                },
+              },
+            }),
+          ],
+          onSet: function () {
+            vm.annotations.ui.dragSelectInter.setMulti(true);
+            vm.annotations.ui.selectInter.setMulti(true);
+          },
+          // comments:[
+          //   {
+          //       name:"Tips",
+          //       description:[
+          //           "Select all features using shortcut key 'Ctrl + A'",
+          //           "Select features using mouse.",
+          //           "Hold 'Ctrl' to enable polygon selection",
+          //           "Delete selected features using key 'Del'"
+          //       ]
+          //   }
+          // ]
+        },
+      ];
+
+      tools.forEach(function (tool) {
+        vm.annotations.tools.push(tool);
       });
 
       this.thermalStatus.phaseEnd('init_tools');

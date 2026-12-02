@@ -18,11 +18,6 @@ import featureInfoSvg from '@/assets/images/feature_info.svg';
 import previousSvg from '@/assets/images/previous.svg';
 import nextSvg from '@/assets/images/next.svg';
 
-const icons = import.meta.glob('@/assets/images/*.svg', {
-  eager: true,
-  import: 'default',
-});
-
 import { useLoadingStore } from '@/stores/loading';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useCatalogueStore } from '@/stores/catalogue';
@@ -142,6 +137,11 @@ export default {
         false,
       );
 
+      const icons = import.meta.glob('@/assets/images/*.svg', {
+        eager: true,
+        import: 'default',
+      });
+
       vm.catalogue.catalogue.forEach(function (layer) {
         if (
           layer.tags &&
@@ -149,10 +149,12 @@ export default {
             return o.name === 'detail_link' || o.name === 'detail_dialog';
           })
         ) {
-          const iconName = layer.id.replace(':', '-').toLowerCase() + '.svg';
-          layer.icon = icons[`/src/assets/images/${iconName}`];
+          const iconName = `${layer.id.replace(':', '-').toLowerCase()}.svg`;
+
+          layer.icon = icons[iconName];
           layer.title = layer.name || layer.id;
-          layer.toolid = 'feauterdetail-' + layer.id.replace(':', '-');
+          layer.toolid = `featuredetail-${layer.id.replace(':', '-')}`;
+
           vm.layers.splice(0, 0, layer);
         }
       });
@@ -209,7 +211,7 @@ export default {
               bottomRight[0] +
               ',urn:ogc:def:crs:EPSG:4326';
             var url;
-            url = getLayerUrl(vm.layer.id, vm.env);
+            url = getLayerUrl(vm.layer.id, env);
             if (
               vm.layer !== vm.featureInfoLayer &&
               vm.layer.tags &&

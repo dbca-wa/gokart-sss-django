@@ -278,7 +278,9 @@
 <script>
 import { debounce } from 'lodash-es';
 
-import aboutSvg from '@/assets/images/about.svg';
+import { assetUrl } from '@/utils/assets';
+
+const aboutSvg = assetUrl('../../assets/images/about.svg', import.meta.url);
 
 import appInfo from '@/config/appInfo';
 

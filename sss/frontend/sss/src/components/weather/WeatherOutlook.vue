@@ -1962,7 +1962,6 @@ export default {
       var vm = this;
       this.datasourceLists = [];
       $.ajax({
-        // url: vm.env.gokartService + "/outlookmetadata" + (refresh?"?refresh=true":""),
         url: '/api/outlookmetadata' + (refresh ? '?refresh=true' : ''),
         method: 'GET',
         dataType: 'json',
@@ -2127,7 +2126,6 @@ export default {
         } else {
           try {
             var req = new window.XMLHttpRequest();
-            //req.open('POST', vm.env.gokartService + "/weatheroutlook/" + format)
             req.open('POST', '/weatheroutlook/' + format);
             req.responseType = 'blob';
             req.withCredentials = true;

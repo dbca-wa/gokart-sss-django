@@ -710,12 +710,22 @@ import hash from 'object-hash';
 
 import env from '@/config/env';
 
-import zoomToSelectedSvg from '@/assets/images/zoom-to-selected.svg';
-import iDSpriteSvg from '@/assets/images/iD-sprite.svg';
-import mergeSvg from '@/assets/images/merge.svg';
+import { assetUrl } from '@/utils/assets';
 
-import dashedOriginSvg from '/symbols/fire/dashed-origin.svg';
-import originSvg from '/symbols/fire/origin.svg';
+const zoomToSelectedSvg = assetUrl(
+  '../../assets/images/zoom-to-selected.svg',
+  import.meta.url,
+);
+const iDSpriteSvg = assetUrl(
+  '../../assets/images/iD-sprite.svg',
+  import.meta.url,
+);
+const mergeSvg = assetUrl('../../assets/images/merge.svg', import.meta.url);
+const dashedOriginSvg = assetUrl(
+  '../../assets/images/dashed-origin.svg',
+  import.meta.url,
+);
+const originSvg = assetUrl('../../symbols/fire/origin.svg', import.meta.url);
 
 import DateTimeInput from '@/components/forms/DateTimeInput.vue';
 
@@ -910,7 +920,7 @@ export default {
       return this.selectRevision && this.selectedFeatures?.getLength();
     },
     bushfireLayer: function () {
-      return this.catalogue.getLayer(env.bushfireListLayer);
+      return this.catalogue?.getLayer(env.bushfireListLayer);
     },
     bushfireMapLayer: function () {
       return this.map ? this.map.getMapLayer(this.bushfireLayer) : undefined;
@@ -1076,6 +1086,14 @@ export default {
         }
       },
     },
+    annotationsReady: {
+      immediate: true,
+      handler(ready) {
+        if (ready) {
+          this.initialiseAnnotations();
+        }
+      },
+    },
     hasSpatialData: function (hasSpatialData) {
       if (
         !hasSpatialData &&
@@ -1218,7 +1236,6 @@ export default {
 
     vm._bfrsStatus = this.loading.register('bfrs', 'Bushfire Report Component');
     vm._bfrsStatus.phaseBegin('initialize', 10, 'Initialize');
-    var map = this.map;
 
     vm._reportStatus = {
       99999: 'unknown',
@@ -1453,644 +1470,7 @@ export default {
 
     vm.loadRegions();
     vm.ui = {};
-    var toolConfig = {
-      features: vm.features,
-      selectedFeatures: vm.selectedFeatures,
-      mapLayers: function (layer) {
-        return layer.get('id') === env.bushfireListLayer;
-      },
-    };
-    /*
-      vm.ui.translateInter = vm.annotations.translateInterFactory()(toolConfig)
-      vm.ui.translateInter.on("translateend",function(ev){
-          vm.postModified(ev.features.getArray())
-      })
-      */
-    vm.ui.dragSelectInter = vm.annotations.dragSelectInterFactory({
-      listeners: {
-        selected: function () {
-          vm.scrollToSelected();
-        },
-      },
-    })(toolConfig);
-    vm.ui.polygonSelectInter = vm.annotations.polygonSelectInterFactory({
-      listeners: {
-        selected: function () {
-          vm.scrollToSelected();
-        },
-      },
-    })(toolConfig);
-    vm.ui.selectInter = vm.annotations.selectInterFactory({
-      listeners: {
-        selected: function () {
-          vm.scrollToSelected();
-        },
-      },
-    })(toolConfig);
-    vm.ui.geometrySelectInter = vm.annotations.selectInterFactory({
-      condition: function (event) {
-        var result = singleClick(event);
-        if (result) {
-          if (vm.bushfireMapLayer && vm.selectedFeatures.getLength() === 1) {
-            result =
-              vm.bushfireMapLayer
-                .getSource()
-                .getFeaturesAtCoordinate(event.coordinate)
-                .findIndex(function (o) {
-                  return o === vm.selectedFeatures.item(0);
-                }) >= 0;
-          } else {
-            result = false;
-          }
-        }
-        return result;
-      },
-    })($.extend({ selectMode: 'geometry' }, toolConfig));
 
-    vm.ui.modifyInter = vm.annotations.modifyInterFactory()({
-      features: vm.selectedFeatures,
-      mapLayers: function (layer) {
-        return layer.get('id') === env.bushfireListLayer;
-      },
-    });
-    vm.ui.modifyInter.on('featuresmodified', function (ev) {
-      if (ev.features.getLength() === 1) {
-        vm.validateBushfire(ev.features.item(0), 'modifyBushfire');
-      }
-      vm.postModified(ev.features.getArray(), -1);
-    });
-
-    vm.ui.originPointDraw = vm.annotations.pointDrawFactory({
-      events: {
-        addfeaturegeometry: true,
-      },
-      drawOptions: {},
-    })({
-      features: vm.drawings,
-    });
-
-    var canDrawFireboundary = function (ev) {
-      var feat =
-        vm.selectedFeatures.getLength() == 1
-          ? vm.selectedFeatures.item(0)
-          : null;
-      if (feat) {
-        // TODO: Unused
-        // var featGeometry = feat.getGeometry();
-        if (vm.isModifiable(feat) && vm.isFireboundaryDrawable(feat)) {
-          if (vm.bushfireMapLayer) {
-            if (vm.ui.fireboundaryDraw.drawing) {
-              return true;
-            } else {
-              return (
-                vm.bushfireMapLayer
-                  .getSource()
-                  .getFeaturesAtCoordinate(ev.coordinate)
-                  .findIndex(function (o) {
-                    return o === feat;
-                  }) < 0
-              );
-            }
-          } else {
-            return false;
-          }
-        } else {
-          return false;
-        }
-      } else {
-        //alert("Plase choose a bushfire to draw a fire boundary.")
-        return false;
-      }
-    };
-
-    vm.ui.fireboundaryDraw = vm.annotations.polygonDrawFactory({
-      events: {
-        addfeaturegeometry: true,
-      },
-      listeners: {
-        drawstart: function () {
-          $.each(vm.ui.modifyTointeractions, function (index, interaction) {
-            if (interaction !== vm.ui.fireboundaryDraw) {
-              interaction.setActive(false);
-            }
-          });
-        },
-        drawend: function () {
-          $.each(vm.ui.modifyTointeractions, function (index, interaction) {
-            if (interaction !== vm.ui.fireboundaryDraw) {
-              interaction.setActive(true);
-            }
-          });
-        },
-      },
-      drawOptions: {
-        freehandCondition: function (ev) {
-          var result = shiftKeyOnly(ev);
-          if (result) {
-            return canDrawFireboundary(ev);
-          }
-          return result;
-        },
-        condition: function (ev) {
-          var result = noModifierKeys(ev);
-          if (result) {
-            return canDrawFireboundary(ev);
-          }
-          return result;
-        },
-      },
-      drawProperties: {
-        minDistance: 20,
-        freehandSnapTolerance: 12,
-      },
-    })({
-      features: vm.drawings,
-    });
-    vm.drawings.on('add', function (ev) {
-      if (vm.annotations.toname === 'Bfrs Edit Geometry') {
-        if (vm.selectedFeatures.getLength() === 1) {
-          var f = vm.selectedFeatures.item(0);
-          var indexes;
-
-          var index = f
-            .getGeometry()
-            .getGeometriesArray()
-            .findIndex(function (g) {
-              return g instanceof MultiPolygon;
-            });
-          if (index >= 0) {
-            indexes = [
-              index,
-              f.getGeometry().getGeometriesArray()[index].getPolygons().length,
-            ];
-            f.getGeometry()
-              .getGeometriesArray()
-              [index].appendPolygon(ev.element.getGeometry());
-          } else {
-            index = f.getGeometry().getGeometriesArray().length;
-            indexes = [index, 0];
-            f.getGeometry()
-              .getGeometriesArray()
-              .push(
-                new MultiPolygon([ev.element.getGeometry().getCoordinates()]),
-              );
-          }
-          f.getGeometry().setGeometriesArray(
-            f.getGeometry().getGeometriesArray(),
-          );
-          f.getGeometry().changed();
-          vm.postModified(f, 2);
-          vm.validateBushfire(f, 'addFireboundary');
-
-          vm.ui.fireboundaryDraw.dispatchEvent(
-            vm.map.createEvent(vm.ui.fireboundaryDraw, 'addfeaturegeometry', {
-              feature: f,
-              indexes: indexes,
-            }),
-          );
-        }
-      } else {
-        f = null;
-        var selectedFeat =
-          vm.selectedFeatures.getLength() === 1
-            ? vm.selectedFeatures.item(0)
-            : null;
-        if (
-          selectedFeat &&
-          selectedFeat.get('status') === 'new' &&
-          !selectedFeat
-            .getGeometry()
-            .getGeometriesArray()
-            .find(function (g) {
-              return g instanceof Point;
-            })
-        ) {
-          let f = selectedFeat;
-          f.getGeometry()
-            .getGeometriesArray()
-            .splice(0, 0, ev.element.getGeometry());
-          f.getGeometry().setGeometriesArray(
-            f.getGeometry().getGeometriesArray(),
-          );
-          f.getGeometry().changed();
-        } else {
-          let f = vm.newFeature();
-          f.getGeometry()
-            .getGeometriesArray()
-            .splice(0, 0, ev.element.getGeometry());
-          f.getGeometry().setGeometriesArray(
-            f.getGeometry().getGeometriesArray(),
-          );
-          f.getGeometry().changed();
-          vm.selectedFeatures.clear();
-          vm.selectedFeatures.push(f);
-          vm.annotations.setTool('Bfrs Edit Geometry');
-          vm.scrollToSelected();
-        }
-        vm.postModified(f, 1);
-        //vm.validateBushfire(f,"addOriginPoint")
-
-        vm.ui.originPointDraw.dispatchEvent(
-          vm.map.createEvent(vm.ui.originPointDraw, 'addfeaturegeometry', {
-            feature: f,
-            indexes: [0],
-          }),
-        );
-      }
-      vm.drawings.clear();
-    });
-
-    //add tools
-    var tools = [
-      {
-        name: 'Bfrs Select',
-        label: 'Select',
-        icon: 'fa-mouse-pointer',
-        scope: ['bfrs'],
-        keepSelection: true,
-        interactions: [
-          vm.ui.dragSelectInter,
-          vm.ui.polygonSelectInter,
-          vm.ui.selectInter,
-          //vm.ui.translateInter,
-          vm.annotations.keyboardInterFactory({
-            selectEnabled: false,
-            events: {
-              deleteallgeometries: true,
-            },
-            deleteSelected: function (features, selectedFeatures) {
-              var feature;
-              for (let i = selectedFeatures.getLength() - 1; i >= 0; i--) {
-                feature = selectedFeatures.item(i);
-                if (vm.isDeletable(feature)) {
-                  vm.deleteFeature(feature);
-                } else {
-                  alert("Can't delete a existing bushfire.");
-                }
-              }
-            },
-          }),
-        ],
-        onSet: function () {
-          vm.ui.dragSelectInter.setMulti(true);
-          vm.ui.selectInter.setMulti(true);
-        },
-        /*
-              comments:[
-                {
-                    name:"Tips",
-                    description:[
-                        "Select bushfires using keyboard or mouse",
-                    ]
-                }
-              ]
-              */
-      },
-      {
-        name: 'Bfrs Edit Geometry',
-        label: 'Edit Geometry',
-        icon: 'fa-pencil',
-        scope: [],
-        interactions: [
-          vm.ui.geometrySelectInter,
-          vm.annotations.keyboardInterFactory({
-            selectEnabled: false,
-            events: {
-              deletefeaturegeometry: true,
-            },
-            deleteSelected: function (features, selectedFeatures) {
-              selectedFeatures.forEach(function (feature) {
-                if (
-                  vm.isModifiable(feature) &&
-                  feature['selectedIndex'] !== undefined
-                ) {
-                  var geom = vm.annotations.getSelectedGeometry(feature);
-                  if (geom instanceof Point) {
-                    if (feature.get('status') === 'new') {
-                      vm.deleteFeature(feature);
-                    } else {
-                      alert("Can't delete existing bushfire's orgin point.");
-                    }
-                    return;
-                  }
-                  vm.annotations.deleteSelectedGeometry(feature, this);
-                  vm.selectDefaultGeometry(feature);
-                  vm.postModified(feature, 2);
-                  vm.validateBushfire(feature, 'deleteFireboundary');
-                }
-              }, this);
-            },
-          }),
-          vm.ui.modifyInter,
-          this.ui.fireboundaryDraw,
-        ],
-        selectMode: 'geometry',
-        keepSelection: true,
-        onUnset: function () {
-          vm.selectedFeatures.forEach(function (f) {
-            f.getGeometry().changed();
-          });
-        },
-        onSet: function () {
-          vm.ui.geometrySelectInter.setMulti(false);
-          if (vm.selectedFeatures.getLength() > 1) {
-            vm.selectedFeatures.clear();
-          } else if (vm.selectedFeatures.getLength() == 1) {
-            var selectedFeature = vm.selectedFeatures.item(0);
-            if (selectedFeature['selectedIndex'] === undefined) {
-              vm.selectDefaultGeometry(selectedFeature);
-            }
-            // TODO: Why
-            // var currentScale = vm.map.getScale();
-          }
-        },
-        comments: [
-          {
-            name: 'Tips',
-            description: [
-              'Click on the map to start drawing a bushfire',
-              "Hold down the 'SHIFT' key during drawing to enable freehand mode",
-              "To delete a fire boundary click booleanPointInPolygon the fire boundary to be deleted and press the 'DELETE' key",
-              'To modify the boundary or origin click and drag to adjust',
-            ],
-          },
-        ],
-      },
-      {
-        name: 'Bfrs Origin Point',
-        label: 'Add Bushfire',
-        icon: originSvg,
-        tints: vm.tints,
-        selectedFillColour: [0, 0, 0, 0.25],
-        fillColour: [0, 0, 0, 0.25],
-        labelStyle: {
-          offsetX: 17,
-          strokeWidth: 8,
-          font: 'Bold 12px Helvetica,Roboto,Arial,sans-serif',
-        },
-        size: 2,
-        interactions: [vm.ui.originPointDraw],
-        sketchStyle: vm.annotations.getIconStyleFunction(vm.tints),
-        scope: [],
-        measureLength: false,
-        measureArea: false,
-        keepSelection: true,
-        showName: true,
-        getMeasureGeometry: function () {
-          if (vm.isFireboundaryDrawable(this)) {
-            return this.getGeometry();
-          } else {
-            return null;
-          }
-        },
-        onSet: function () {
-          /*
-                  if (vm.selectedFeatures.getLength() > 1) {
-                      vm.selectedFeatures.clear()
-                  } else {
-                      var currentScale = vm.map.getScale()
-                  }
-                  */
-        },
-        comments: [
-          {
-            name: 'Tips',
-            description: [
-              'Click on the map or search a point to create a new bushfire in SSS.',
-            ],
-          },
-        ],
-      },
-    ];
-
-    tools.forEach(function (tool) {
-      vm.annotations.tools.push(tool);
-    });
-
-    vm.ui.modifyTool = vm.annotations.tools.find(function (tool) {
-      return tool.name === 'Bfrs Edit Geometry';
-    });
-    vm.ui.originPointTool = vm.annotations.tools.find(function (tool) {
-      return tool.name === 'Bfrs Origin Point';
-    });
-    vm.ui.panTool = vm.annotations.tools.find(function (tool) {
-      return tool.name === 'Pan';
-    });
-    vm.ui.selectTool = vm.annotations.tools.find(function (tool) {
-      return tool.name === 'Bfrs Select';
-    });
-
-    useStateStore().fixedLayers.push({
-      type: 'WFSLayer',
-      name: 'Bushfire Report',
-      id: env.bushfireListLayer,
-      getFeatureInfo: function (f) {
-        return {
-          name: f.get('fire_number'),
-          img: map.getBlob(f, ['icon', 'tint']),
-          comments:
-            f.get('name') +
-            '(' +
-            (vm._reportStatusName[f.get('report_status')] ||
-              vm._reportStatusName[99999]) +
-            ')',
-        };
-      },
-      initialLoad: false,
-      refresh: 300,
-      features: vm.featureCollection,
-      min_interval: 60,
-      max_interval: 600,
-      interval_step: 60,
-      dependentLayers: [
-        {
-          type: 'TileLayer',
-          name: 'Fire Boundary of Bushfire Final Report',
-          id: env.bushfireFinalFireBoundaryLatestLayer,
-          autoAdd: false,
-          inheritRefresh: true,
-        },
-        {
-          type: 'ImageLayer',
-          name: 'Fire Boundary of Selected Bushfire Final Report',
-          id: env.bushfireFinalFireBoundaryLatestLayer,
-          // style: getLayerId(env.bushfireFinalFireBoundaryLatestLayer) + ".selected",
-          mapLayerId: env.bushfireFinalFireBoundaryLatestLayer + '_selected',
-          autoAdd: false,
-          inheritRefresh: true,
-        },
-      ],
-      /*
-        getUpdatedTime:function(features) {
-            var updatedTime = null
-            $.each(features,function(index,f){
-                if (f.get('status') !== 'new') {
-                    var featureModifiedDate = moment(new Date(f.get('modified')))
-                    if (updatedTime === null) {
-                        updatedTime =  featureModifiedDate
-                    } else if(updatedTime < featureModifiedDate) {
-                        updatedTime =  featureModifiedDate
-                    }
-                }
-            })
-            return updatedTime
-        },
-        */
-      onerror: function (status, message) {
-        vm.isFeatureListLoading = false;
-        vm._bfrsStatus.phaseFailed('load_bushfires', status + ' : ' + message);
-      },
-      onload: function (loadType, vectorSource, features) {
-        //combine the two spatial columns into one
-        $.each(features, function (index, feature) {
-          //console.log("BUSHFIRE FEATURES");
-          //console.log(feature);
-          vm.initBushfire(feature);
-        });
-
-        function processResources() {
-          // merge the current changes with the new features
-          var insertPosition = 0;
-          // var loadedFeature = null;
-
-          for (var index = vm.features.getLength() - 1; index >= 0; index--) {
-            f = vm.features.item(index);
-            if (f.get('status') === 'new') {
-              //new features always are the begining and sorted.
-              if (f.get('sss_id')) {
-                //save before (PWM:saved?)
-                let loadedFeature = features.find(function (f2) {
-                  return f.get('sss_id') === f2.get('sss_id');
-                });
-                if (!loadedFeature) {
-                  //still not save, keep the current new bushfire (PWM: saved?)
-                  features.splice(insertPosition, 0, f);
-                  insertPosition += 1;
-                } else {
-                  if (f.get('tint') === 'modified') {
-                    //feature was changed after saving
-                    //replace the loadedFeature's geometry with the modified version
-                    loadedFeature.setGeometry(f.getGeometry());
-                    loadedFeature.set('tint', 'modified', true);
-                    loadedFeature.set(
-                      'fillColour',
-                      vm.tints[loadedFeature.get('tint') + '.fillColour'],
-                      true,
-                    );
-                    loadedFeature.set(
-                      'colour',
-                      vm.tints[loadedFeature.get('tint') + '.colour'],
-                      true,
-                    );
-                    loadedFeature.set('modifyType', f.get('modifyType'), true);
-                  } else {
-                    //already saved into the database, and not change after saving, ignore it
-                  }
-                  if (f.tasks && f.tasks.length > 0) {
-                    loadedFeature.tasks = f.tasks;
-                  }
-                  var i = vm.selectedFeatures
-                    .getArray()
-                    .findIndex(function (o) {
-                      return o.get('fire_number') === f.get('fire_number');
-                    });
-                  if (i >= 0) {
-                    vm.selectedFeatures.removeAt(i);
-                    vm.selectedFeatures.push(loadedFeature);
-                  }
-                }
-              } else {
-                //not save before
-                features.splice(insertPosition, 0, f);
-                insertPosition += 1;
-              }
-            } else if (f.get('tint') === 'modified' || f.tasks) {
-              let loadedFeature = features.find(function (f2) {
-                return f.get('id') === f2.get('id');
-              });
-              if (loadedFeature) {
-                if (f.get('tint') === 'modified') {
-                  //replace the loadedFeature's geometry with the modified version
-                  loadedFeature.setGeometry(f.getGeometry());
-                  loadedFeature.set('tint', 'modified', true);
-                  loadedFeature.set(
-                    'fillColour',
-                    vm.tints[loadedFeature.get('tint') + '.fillColour'],
-                    true,
-                  );
-                  loadedFeature.set(
-                    'colour',
-                    vm.tints[loadedFeature.get('tint') + '.colour'],
-                    true,
-                  );
-                  loadedFeature.set('modifyType', f.get('modifyType'), true);
-                  if (f.intersectionPoints) {
-                    loadedFeature.intersectionPoints = f.intersectionPoints;
-                  }
-                }
-                if (f.tasks && f.tasks.length > 0) {
-                  loadedFeature.tasks = f.tasks;
-                }
-              }
-            }
-          }
-          if (vm.selectedFeatures.getLength() > 0) {
-            for (
-              index = vm.selectedFeatures.getLength() - 1;
-              index >= 0;
-              index--
-            ) {
-              var f = vm.selectedFeatures.item(index);
-              let loadedFeature = features.find(function (f1) {
-                return f1.get('fire_number') === f.get('fire_number');
-              });
-              if (loadedFeature) {
-                if (f.selectedIndex !== undefined) {
-                  if (
-                    vm.annotations.getSelectedGeometry(
-                      loadedFeature,
-                      f.selectedIndex,
-                    )
-                  ) {
-                    loadedFeature.selectedIndex = f.selectedIndex;
-                  } else {
-                    vm.selectDefaultGeometry(loadedFeature);
-                  }
-                }
-                vm.selectedFeatures.setAt(index, loadedFeature);
-              } else {
-                vm.selectedFeatures.removeAt(index);
-              }
-            }
-          }
-          if (vm.clippedFeatures.length > 0) {
-            for (index = vm.clippedFeatures.length - 1; index >= 0; index--) {
-              f = vm.clippedFeatures[index];
-              let loadedFeature = features.find(function (f1) {
-                return f1.get('fire_number') === f.get('fire_number');
-              });
-              if (loadedFeature) {
-                vm.clippedFeatures[index] = loadedFeature;
-              } else {
-                vm.clippedFeatures.splice(index, 1);
-              }
-            }
-          }
-          vm.features.clear();
-          vm.features.extend(features.sort(vm.featureOrder)); //if commented out, no fires show
-          vm.updateViewport(0); //if commented out, fires still load
-          vm.loadBfrsStatus(vm.features);
-          vm.updateFeatureFilter(3, 0);
-          if (vm.whoami['bushfire']['permission']['changed']) {
-            delete vm.whoami['bushfire']['permission']['changed'];
-            vm.revision += 1;
-          }
-          vm.isFeatureListLoading = false;
-          vm._bfrsStatus.phaseEnd('load_bushfires');
-        }
-        vm._checkPermission(features, processResources);
-      },
-    });
     //this.measure.register("dpaw:bushfirelist_latest",this.features)
 
     vm._bfrsStatus.phaseEnd('initialize');
@@ -2186,6 +1566,657 @@ export default {
       console.log(this.catalogue.getLayer(env.bushfireListLayer));
       //load user profile
       this.loadUserProfile();
+    },
+    initialiseAnnotations() {
+      const vm = this;
+
+      var toolConfig = {
+        features: vm.features,
+        selectedFeatures: vm.selectedFeatures,
+        mapLayers: function (layer) {
+          return layer.get('id') === env.bushfireListLayer;
+        },
+      };
+
+      /*
+      vm.ui.translateInter = vm.annotations.translateInterFactory()(toolConfig)
+      vm.ui.translateInter.on("translateend",function(ev){
+          vm.postModified(ev.features.getArray())
+      })
+      */
+      vm.ui.dragSelectInter = vm.annotations.dragSelectInterFactory({
+        listeners: {
+          selected: function () {
+            vm.scrollToSelected();
+          },
+        },
+      })(toolConfig);
+      vm.ui.polygonSelectInter = vm.annotations.polygonSelectInterFactory({
+        listeners: {
+          selected: function () {
+            vm.scrollToSelected();
+          },
+        },
+      })(toolConfig);
+      vm.ui.selectInter = vm.annotations.selectInterFactory({
+        listeners: {
+          selected: function () {
+            vm.scrollToSelected();
+          },
+        },
+      })(toolConfig);
+      vm.ui.geometrySelectInter = vm.annotations.selectInterFactory({
+        condition: function (event) {
+          var result = singleClick(event);
+          if (result) {
+            if (vm.bushfireMapLayer && vm.selectedFeatures.getLength() === 1) {
+              result =
+                vm.bushfireMapLayer
+                  .getSource()
+                  .getFeaturesAtCoordinate(event.coordinate)
+                  .findIndex(function (o) {
+                    return o === vm.selectedFeatures.item(0);
+                  }) >= 0;
+            } else {
+              result = false;
+            }
+          }
+          return result;
+        },
+      })($.extend({ selectMode: 'geometry' }, toolConfig));
+
+      vm.ui.modifyInter = vm.annotations.modifyInterFactory()({
+        features: vm.selectedFeatures,
+        mapLayers: function (layer) {
+          return layer.get('id') === env.bushfireListLayer;
+        },
+      });
+      vm.ui.modifyInter.on('featuresmodified', function (ev) {
+        if (ev.features.getLength() === 1) {
+          vm.validateBushfire(ev.features.item(0), 'modifyBushfire');
+        }
+        vm.postModified(ev.features.getArray(), -1);
+      });
+
+      vm.ui.originPointDraw = vm.annotations.pointDrawFactory({
+        events: {
+          addfeaturegeometry: true,
+        },
+        drawOptions: {},
+      })({
+        features: vm.drawings,
+      });
+
+      var canDrawFireboundary = function (ev) {
+        var feat =
+          vm.selectedFeatures.getLength() == 1
+            ? vm.selectedFeatures.item(0)
+            : null;
+        if (feat) {
+          // TODO: Unused
+          // var featGeometry = feat.getGeometry();
+          if (vm.isModifiable(feat) && vm.isFireboundaryDrawable(feat)) {
+            if (vm.bushfireMapLayer) {
+              if (vm.ui.fireboundaryDraw.drawing) {
+                return true;
+              } else {
+                return (
+                  vm.bushfireMapLayer
+                    .getSource()
+                    .getFeaturesAtCoordinate(ev.coordinate)
+                    .findIndex(function (o) {
+                      return o === feat;
+                    }) < 0
+                );
+              }
+            } else {
+              return false;
+            }
+          } else {
+            return false;
+          }
+        } else {
+          //alert("Plase choose a bushfire to draw a fire boundary.")
+          return false;
+        }
+      };
+
+      vm.ui.fireboundaryDraw = vm.annotations.polygonDrawFactory({
+        events: {
+          addfeaturegeometry: true,
+        },
+        listeners: {
+          drawstart: function () {
+            $.each(vm.ui.modifyTointeractions, function (index, interaction) {
+              if (interaction !== vm.ui.fireboundaryDraw) {
+                interaction.setActive(false);
+              }
+            });
+          },
+          drawend: function () {
+            $.each(vm.ui.modifyTointeractions, function (index, interaction) {
+              if (interaction !== vm.ui.fireboundaryDraw) {
+                interaction.setActive(true);
+              }
+            });
+          },
+        },
+        drawOptions: {
+          freehandCondition: function (ev) {
+            var result = shiftKeyOnly(ev);
+            if (result) {
+              return canDrawFireboundary(ev);
+            }
+            return result;
+          },
+          condition: function (ev) {
+            var result = noModifierKeys(ev);
+            if (result) {
+              return canDrawFireboundary(ev);
+            }
+            return result;
+          },
+        },
+        drawProperties: {
+          minDistance: 20,
+          freehandSnapTolerance: 12,
+        },
+      })({
+        features: vm.drawings,
+      });
+      vm.drawings.on('add', function (ev) {
+        if (vm.annotations.toname === 'Bfrs Edit Geometry') {
+          if (vm.selectedFeatures.getLength() === 1) {
+            var f = vm.selectedFeatures.item(0);
+            var indexes;
+
+            var index = f
+              .getGeometry()
+              .getGeometriesArray()
+              .findIndex(function (g) {
+                return g instanceof MultiPolygon;
+              });
+            if (index >= 0) {
+              indexes = [
+                index,
+                f.getGeometry().getGeometriesArray()[index].getPolygons()
+                  .length,
+              ];
+              f.getGeometry()
+                .getGeometriesArray()
+                [index].appendPolygon(ev.element.getGeometry());
+            } else {
+              index = f.getGeometry().getGeometriesArray().length;
+              indexes = [index, 0];
+              f.getGeometry()
+                .getGeometriesArray()
+                .push(
+                  new MultiPolygon([ev.element.getGeometry().getCoordinates()]),
+                );
+            }
+            f.getGeometry().setGeometriesArray(
+              f.getGeometry().getGeometriesArray(),
+            );
+            f.getGeometry().changed();
+            vm.postModified(f, 2);
+            vm.validateBushfire(f, 'addFireboundary');
+
+            vm.ui.fireboundaryDraw.dispatchEvent(
+              vm.map.createEvent(vm.ui.fireboundaryDraw, 'addfeaturegeometry', {
+                feature: f,
+                indexes: indexes,
+              }),
+            );
+          }
+        } else {
+          f = null;
+          var selectedFeat =
+            vm.selectedFeatures.getLength() === 1
+              ? vm.selectedFeatures.item(0)
+              : null;
+          if (
+            selectedFeat &&
+            selectedFeat.get('status') === 'new' &&
+            !selectedFeat
+              .getGeometry()
+              .getGeometriesArray()
+              .find(function (g) {
+                return g instanceof Point;
+              })
+          ) {
+            let f = selectedFeat;
+            f.getGeometry()
+              .getGeometriesArray()
+              .splice(0, 0, ev.element.getGeometry());
+            f.getGeometry().setGeometriesArray(
+              f.getGeometry().getGeometriesArray(),
+            );
+            f.getGeometry().changed();
+          } else {
+            let f = vm.newFeature();
+            f.getGeometry()
+              .getGeometriesArray()
+              .splice(0, 0, ev.element.getGeometry());
+            f.getGeometry().setGeometriesArray(
+              f.getGeometry().getGeometriesArray(),
+            );
+            f.getGeometry().changed();
+            vm.selectedFeatures.clear();
+            vm.selectedFeatures.push(f);
+            vm.annotations.setTool('Bfrs Edit Geometry');
+            vm.scrollToSelected();
+          }
+          vm.postModified(f, 1);
+          //vm.validateBushfire(f,"addOriginPoint")
+
+          vm.ui.originPointDraw.dispatchEvent(
+            vm.map.createEvent(vm.ui.originPointDraw, 'addfeaturegeometry', {
+              feature: f,
+              indexes: [0],
+            }),
+          );
+        }
+        vm.drawings.clear();
+      });
+
+      //add tools
+      var tools = [
+        {
+          name: 'Bfrs Select',
+          label: 'Select',
+          icon: 'fa-mouse-pointer',
+          scope: ['bfrs'],
+          keepSelection: true,
+          interactions: [
+            vm.ui.dragSelectInter,
+            vm.ui.polygonSelectInter,
+            vm.ui.selectInter,
+            //vm.ui.translateInter,
+            vm.annotations.keyboardInterFactory({
+              selectEnabled: false,
+              events: {
+                deleteallgeometries: true,
+              },
+              deleteSelected: function (features, selectedFeatures) {
+                var feature;
+                for (let i = selectedFeatures.getLength() - 1; i >= 0; i--) {
+                  feature = selectedFeatures.item(i);
+                  if (vm.isDeletable(feature)) {
+                    vm.deleteFeature(feature);
+                  } else {
+                    alert("Can't delete a existing bushfire.");
+                  }
+                }
+              },
+            }),
+          ],
+          onSet: function () {
+            vm.ui.dragSelectInter.setMulti(true);
+            vm.ui.selectInter.setMulti(true);
+          },
+          /*
+              comments:[
+                {
+                    name:"Tips",
+                    description:[
+                        "Select bushfires using keyboard or mouse",
+                    ]
+                }
+              ]
+              */
+        },
+        {
+          name: 'Bfrs Edit Geometry',
+          label: 'Edit Geometry',
+          icon: 'fa-pencil',
+          scope: [],
+          interactions: [
+            vm.ui.geometrySelectInter,
+            vm.annotations.keyboardInterFactory({
+              selectEnabled: false,
+              events: {
+                deletefeaturegeometry: true,
+              },
+              deleteSelected: function (features, selectedFeatures) {
+                selectedFeatures.forEach(function (feature) {
+                  if (
+                    vm.isModifiable(feature) &&
+                    feature['selectedIndex'] !== undefined
+                  ) {
+                    var geom = vm.annotations.getSelectedGeometry(feature);
+                    if (geom instanceof Point) {
+                      if (feature.get('status') === 'new') {
+                        vm.deleteFeature(feature);
+                      } else {
+                        alert("Can't delete existing bushfire's orgin point.");
+                      }
+                      return;
+                    }
+                    vm.annotations.deleteSelectedGeometry(feature, this);
+                    vm.selectDefaultGeometry(feature);
+                    vm.postModified(feature, 2);
+                    vm.validateBushfire(feature, 'deleteFireboundary');
+                  }
+                }, this);
+              },
+            }),
+            vm.ui.modifyInter,
+            this.ui.fireboundaryDraw,
+          ],
+          selectMode: 'geometry',
+          keepSelection: true,
+          onUnset: function () {
+            vm.selectedFeatures.forEach(function (f) {
+              f.getGeometry().changed();
+            });
+          },
+          onSet: function () {
+            vm.ui.geometrySelectInter.setMulti(false);
+            if (vm.selectedFeatures.getLength() > 1) {
+              vm.selectedFeatures.clear();
+            } else if (vm.selectedFeatures.getLength() == 1) {
+              var selectedFeature = vm.selectedFeatures.item(0);
+              if (selectedFeature['selectedIndex'] === undefined) {
+                vm.selectDefaultGeometry(selectedFeature);
+              }
+              // TODO: Why
+              // var currentScale = vm.map.getScale();
+            }
+          },
+          comments: [
+            {
+              name: 'Tips',
+              description: [
+                'Click on the map to start drawing a bushfire',
+                "Hold down the 'SHIFT' key during drawing to enable freehand mode",
+                "To delete a fire boundary click booleanPointInPolygon the fire boundary to be deleted and press the 'DELETE' key",
+                'To modify the boundary or origin click and drag to adjust',
+              ],
+            },
+          ],
+        },
+        {
+          name: 'Bfrs Origin Point',
+          label: 'Add Bushfire',
+          icon: originSvg,
+          tints: vm.tints,
+          selectedFillColour: [0, 0, 0, 0.25],
+          fillColour: [0, 0, 0, 0.25],
+          labelStyle: {
+            offsetX: 17,
+            strokeWidth: 8,
+            font: 'Bold 12px Helvetica,Roboto,Arial,sans-serif',
+          },
+          size: 2,
+          interactions: [vm.ui.originPointDraw],
+          sketchStyle: vm.annotations.getIconStyleFunction(vm.tints),
+          scope: [],
+          measureLength: false,
+          measureArea: false,
+          keepSelection: true,
+          showName: true,
+          getMeasureGeometry: function () {
+            if (vm.isFireboundaryDrawable(this)) {
+              return this.getGeometry();
+            } else {
+              return null;
+            }
+          },
+          onSet: function () {
+            /*
+                  if (vm.selectedFeatures.getLength() > 1) {
+                      vm.selectedFeatures.clear()
+                  } else {
+                      var currentScale = vm.map.getScale()
+                  }
+                  */
+          },
+          comments: [
+            {
+              name: 'Tips',
+              description: [
+                'Click on the map or search a point to create a new bushfire in SSS.',
+              ],
+            },
+          ],
+        },
+      ];
+
+      tools.forEach(function (tool) {
+        vm.annotations.tools.push(tool);
+      });
+
+      vm.ui.modifyTool = vm.annotations.tools.find(function (tool) {
+        return tool.name === 'Bfrs Edit Geometry';
+      });
+      vm.ui.originPointTool = vm.annotations.tools.find(function (tool) {
+        return tool.name === 'Bfrs Origin Point';
+      });
+      vm.ui.panTool = vm.annotations.tools.find(function (tool) {
+        return tool.name === 'Pan';
+      });
+      vm.ui.selectTool = vm.annotations.tools.find(function (tool) {
+        return tool.name === 'Bfrs Select';
+      });
+
+      useStateStore().fixedLayers.push({
+        type: 'WFSLayer',
+        name: 'Bushfire Report',
+        id: env.bushfireListLayer,
+        getFeatureInfo: function (f) {
+          return {
+            name: f.get('fire_number'),
+            img: vm.map.getBlob(f, ['icon', 'tint']),
+            comments:
+              f.get('name') +
+              '(' +
+              (vm._reportStatusName[f.get('report_status')] ||
+                vm._reportStatusName[99999]) +
+              ')',
+          };
+        },
+        initialLoad: false,
+        refresh: 300,
+        features: vm.featureCollection,
+        min_interval: 60,
+        max_interval: 600,
+        interval_step: 60,
+        dependentLayers: [
+          {
+            type: 'TileLayer',
+            name: 'Fire Boundary of Bushfire Final Report',
+            id: env.bushfireFinalFireBoundaryLatestLayer,
+            autoAdd: false,
+            inheritRefresh: true,
+          },
+          {
+            type: 'ImageLayer',
+            name: 'Fire Boundary of Selected Bushfire Final Report',
+            id: env.bushfireFinalFireBoundaryLatestLayer,
+            // style: getLayerId(env.bushfireFinalFireBoundaryLatestLayer) + ".selected",
+            mapLayerId: env.bushfireFinalFireBoundaryLatestLayer + '_selected',
+            autoAdd: false,
+            inheritRefresh: true,
+          },
+        ],
+        /*
+        getUpdatedTime:function(features) {
+            var updatedTime = null
+            $.each(features,function(index,f){
+                if (f.get('status') !== 'new') {
+                    var featureModifiedDate = moment(new Date(f.get('modified')))
+                    if (updatedTime === null) {
+                        updatedTime =  featureModifiedDate
+                    } else if(updatedTime < featureModifiedDate) {
+                        updatedTime =  featureModifiedDate
+                    }
+                }
+            })
+            return updatedTime
+        },
+        */
+        onerror: function (status, message) {
+          vm.isFeatureListLoading = false;
+          vm._bfrsStatus.phaseFailed(
+            'load_bushfires',
+            status + ' : ' + message,
+          );
+        },
+        onload: function (loadType, vectorSource, features) {
+          //combine the two spatial columns into one
+          $.each(features, function (index, feature) {
+            //console.log("BUSHFIRE FEATURES");
+            //console.log(feature);
+            vm.initBushfire(feature);
+          });
+
+          function processResources() {
+            // merge the current changes with the new features
+            var insertPosition = 0;
+            // var loadedFeature = null;
+
+            for (var index = vm.features.getLength() - 1; index >= 0; index--) {
+              f = vm.features.item(index);
+              if (f.get('status') === 'new') {
+                //new features always are the begining and sorted.
+                if (f.get('sss_id')) {
+                  //save before (PWM:saved?)
+                  let loadedFeature = features.find(function (f2) {
+                    return f.get('sss_id') === f2.get('sss_id');
+                  });
+                  if (!loadedFeature) {
+                    //still not save, keep the current new bushfire (PWM: saved?)
+                    features.splice(insertPosition, 0, f);
+                    insertPosition += 1;
+                  } else {
+                    if (f.get('tint') === 'modified') {
+                      //feature was changed after saving
+                      //replace the loadedFeature's geometry with the modified version
+                      loadedFeature.setGeometry(f.getGeometry());
+                      loadedFeature.set('tint', 'modified', true);
+                      loadedFeature.set(
+                        'fillColour',
+                        vm.tints[loadedFeature.get('tint') + '.fillColour'],
+                        true,
+                      );
+                      loadedFeature.set(
+                        'colour',
+                        vm.tints[loadedFeature.get('tint') + '.colour'],
+                        true,
+                      );
+                      loadedFeature.set(
+                        'modifyType',
+                        f.get('modifyType'),
+                        true,
+                      );
+                    } else {
+                      //already saved into the database, and not change after saving, ignore it
+                    }
+                    if (f.tasks && f.tasks.length > 0) {
+                      loadedFeature.tasks = f.tasks;
+                    }
+                    var i = vm.selectedFeatures
+                      .getArray()
+                      .findIndex(function (o) {
+                        return o.get('fire_number') === f.get('fire_number');
+                      });
+                    if (i >= 0) {
+                      vm.selectedFeatures.removeAt(i);
+                      vm.selectedFeatures.push(loadedFeature);
+                    }
+                  }
+                } else {
+                  //not save before
+                  features.splice(insertPosition, 0, f);
+                  insertPosition += 1;
+                }
+              } else if (f.get('tint') === 'modified' || f.tasks) {
+                let loadedFeature = features.find(function (f2) {
+                  return f.get('id') === f2.get('id');
+                });
+                if (loadedFeature) {
+                  if (f.get('tint') === 'modified') {
+                    //replace the loadedFeature's geometry with the modified version
+                    loadedFeature.setGeometry(f.getGeometry());
+                    loadedFeature.set('tint', 'modified', true);
+                    loadedFeature.set(
+                      'fillColour',
+                      vm.tints[loadedFeature.get('tint') + '.fillColour'],
+                      true,
+                    );
+                    loadedFeature.set(
+                      'colour',
+                      vm.tints[loadedFeature.get('tint') + '.colour'],
+                      true,
+                    );
+                    loadedFeature.set('modifyType', f.get('modifyType'), true);
+                    if (f.intersectionPoints) {
+                      loadedFeature.intersectionPoints = f.intersectionPoints;
+                    }
+                  }
+                  if (f.tasks && f.tasks.length > 0) {
+                    loadedFeature.tasks = f.tasks;
+                  }
+                }
+              }
+            }
+            if (vm.selectedFeatures.getLength() > 0) {
+              for (
+                index = vm.selectedFeatures.getLength() - 1;
+                index >= 0;
+                index--
+              ) {
+                var f = vm.selectedFeatures.item(index);
+                let loadedFeature = features.find(function (f1) {
+                  return f1.get('fire_number') === f.get('fire_number');
+                });
+                if (loadedFeature) {
+                  if (f.selectedIndex !== undefined) {
+                    if (
+                      vm.annotations.getSelectedGeometry(
+                        loadedFeature,
+                        f.selectedIndex,
+                      )
+                    ) {
+                      loadedFeature.selectedIndex = f.selectedIndex;
+                    } else {
+                      vm.selectDefaultGeometry(loadedFeature);
+                    }
+                  }
+                  vm.selectedFeatures.setAt(index, loadedFeature);
+                } else {
+                  vm.selectedFeatures.removeAt(index);
+                }
+              }
+            }
+            if (vm.clippedFeatures.length > 0) {
+              for (index = vm.clippedFeatures.length - 1; index >= 0; index--) {
+                f = vm.clippedFeatures[index];
+                let loadedFeature = features.find(function (f1) {
+                  return f1.get('fire_number') === f.get('fire_number');
+                });
+                if (loadedFeature) {
+                  vm.clippedFeatures[index] = loadedFeature;
+                } else {
+                  vm.clippedFeatures.splice(index, 1);
+                }
+              }
+            }
+            vm.features.clear();
+            vm.features.extend(features.sort(vm.featureOrder)); //if commented out, no fires show
+            vm.updateViewport(0); //if commented out, fires still load
+            vm.loadBfrsStatus(vm.features);
+            vm.updateFeatureFilter(3, 0);
+            if (vm.whoami['bushfire']['permission']['changed']) {
+              delete vm.whoami['bushfire']['permission']['changed'];
+              vm.revision += 1;
+            }
+            vm.isFeatureListLoading = false;
+            vm._bfrsStatus.phaseEnd('load_bushfires');
+          }
+          vm._checkPermission(features, processResources);
+        },
+      });
     },
     regionFilter: function (downloadFilter) {
       if (downloadFilter) {
@@ -4289,9 +4320,9 @@ export default {
             ).geometry.coordinates[0];
             var plantationLayerId = env.plantationAnnualReportLayer;
             var isKbPlantation =
-              getLayerUrl(plantationLayerId, vm.env) === env.kbService;
+              getLayerUrl(plantationLayerId, env) === env.kbService;
             var url =
-              getLayerUrl(plantationLayerId, vm.env) +
+              getLayerUrl(plantationLayerId, env) +
               '/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=' +
               plantationLayerId +
               '&outputFormat=json&cql_filter=INTERSECTS(' +
@@ -4533,7 +4564,7 @@ export default {
                     const layerId = getLayerId(
                       env.bushfireFinalFireBoundaryLatestLayer,
                     );
-                    let url = getLayerUrl(layerId, vm.env);
+                    let url = getLayerUrl(layerId, env);
 
                     $.ajax({
                       url:

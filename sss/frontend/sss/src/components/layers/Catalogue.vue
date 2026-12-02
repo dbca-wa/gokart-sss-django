@@ -270,12 +270,12 @@ export default {
       if (l.type === 'TileLayer') {
         if (l.legend) {
           if (!l.legend.toLowerCase().startsWith('http')) {
-            l.legend = vm.env.catalogueAdminService + l.legend;
+            l.legend = env.catalogueAdminService + l.legend;
           }
         } else {
           l.legend =
             l.service_type === 'WFS'
-              ? vm.env.legendSrc + getLayerId(l.id)
+              ? env.legendSrc + getLayerId(l.id)
               : null;
         }
       }
@@ -588,7 +588,7 @@ export default {
 
         if (checkingLayer) {
           checkPermission(
-            vm.env.catalogueAdminService +
+            env.catalogueAdminService +
               '/admin/catalogue/record/' +
               checkingLayer.systemid +
               '/change/',

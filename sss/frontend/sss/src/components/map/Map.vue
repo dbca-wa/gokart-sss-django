@@ -1,5 +1,10 @@
 <template>
-  <div id="map" class="map" tabindex="0">
+  <div
+    id="map"
+    class="map"
+    tabindex="0"
+    :style="{ backgroundImage: `url(${bgImage})` }"
+  >
     <gk-info ref="info"></gk-info>
   </div>
   <gk-scales ref="scales"></gk-scales>
@@ -75,6 +80,10 @@ import { bbox, buffer, point } from '@turf/turf';
 
 import env from '@/config/env';
 
+import { assetUrl } from '@/utils/assets';
+
+const bgPng = assetUrl('../../assets/images/bg.png', import.meta.url);
+
 import { isKbLayer, getLayerId, getLayerUrl } from '@/utils';
 
 import { fixedScales } from '@/config/appData.js';
@@ -112,6 +121,11 @@ export default {
     gkFeaturedetail,
     gkWeatherforecast,
     gkToolbox,
+  },
+  setup() {
+    return {
+      bgImage: bgPng,
+    };
   },
   data: function () {
     return {
@@ -1952,7 +1966,7 @@ export default {
         const layerId = 'hotspots: flight_mosaics';
         const layerName = 'Flight mosaics';
         var imgSource = new ImageWMS({
-          url: vm.env.hotspotsUrl + '/hotspots/wms',
+          url: env.hotspotsUrl + '/hotspots/wms',
           serverType: 'geoserver',
           crossOrigin: 'anonymous',
           params: {
@@ -3087,7 +3101,7 @@ export default {
                 } else {
                   //added support for kb-layers thats not in catalogue
                   // Layer not in catalogue, fallback to getLayerUrl
-                  l.map_server_url = getLayerUrl(ev.element.layer.id, vm.env);
+                  l.map_server_url = getLayerUrl(ev.element.layer.id, env);
                 }
               }
               if (!l.element) {
@@ -3190,7 +3204,7 @@ export default {
       });
       vm._overviewLayer =
         vm._overviewLayer ||
-        $.extend({}, vm.catalogue.getLayer(vm.env.overviewLayer));
+        $.extend({}, vm.catalogue.getLayer(env.overviewLayer));
 
       //ignore the active layers which does not exist in the catalogue layers.
       activeLayers = activeLayers.filter(function (activeLayer) {
@@ -3432,16 +3446,15 @@ export default {
     //Return the first feature which contains the coordinate.
     //layers: list of layer definition.{id:layerId,geom_field:geometry field,properties:{field:column}}
     getFeature: function (layers, coordinate, successCallback, failedCallback) {
-      var vm = this;
       if (!Array.isArray(layers)) {
         layers = [layers];
       }
       var _getFeature = function (index) {
         const layerId = getLayerId(layers[index]['id']);
-        var url = getLayerUrl(layerId, vm.env);
+        var url = getLayerUrl(layerId, env);
         // KB layers use different geometry/attribute names; use the layer's 'kb' overrides when routed to KB
         const layer =
-          url === vm.env.kbService && layers[index]['kb']
+          url === env.kbService && layers[index]['kb']
             ? Object.assign({}, layers[index], layers[index]['kb'])
             : layers[index];
         $.ajax({
@@ -3513,7 +3526,6 @@ export default {
           alert(msg);
         };
       }
-      var vm = this;
       var feat = new Feature({ geometry: new Point(coordinate) });
       $.ajax({
         url: '/api/spatial',
@@ -3526,8 +3538,8 @@ export default {
               layers: [
                 {
                   id: 'fd_grid_points',
-                  layerid: vm.env.fdGridPointsLayer,
-                  kmiservice: getLayerUrl(vm.env.fdGridPointsLayer, vm.env),
+                  layerid: env.fdGridPointsLayer,
+                  kmiservice: getLayerUrl(env.fdGridPointsLayer, env),
                   buffer: 120,
                   properties: {
                     grid: 'FDGRID',
@@ -3535,9 +3547,9 @@ export default {
                 },
                 {
                   id: 'pilbara_grid_1km',
-                  layerid: vm.env.pilbaraGrid1kmLayer,
+                  layerid: env.pilbaraGrid1kmLayer,
                   buffer: 800,
-                  kmiservice: getLayerUrl(vm.env.pilbaraGrid1kmLayer, vm.env),
+                  kmiservice: getLayerUrl(env.pilbaraGrid1kmLayer, env),
                   properties: {
                     grid: 'ID',
                   },
@@ -3672,8 +3684,8 @@ export default {
         var buffered = bbox(
           buffer(point(coordinate), buffers[index], 'kilometers'),
         );
-        var townsiteLayerId = vm.env.townsitePointsLayer;
-        var url = getLayerUrl(townsiteLayerId, vm.env);
+        var townsiteLayerId = env.townsitePointsLayer;
+        var url = getLayerUrl(townsiteLayerId, env);
         $.ajax({
           url:
             url +

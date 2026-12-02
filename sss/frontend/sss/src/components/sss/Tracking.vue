@@ -577,6 +577,9 @@ export default {
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
+    mapAndAnnotationsReady() {
+      return this.mapReady && this.annotationsReady;
+    },
     map() {
       return useMapStore()?.component;
     },
@@ -584,7 +587,7 @@ export default {
       return useActiveStore();
     },
     annotations: function () {
-      return this.annotationsReady ? useAnnotationsStore().component : null;
+      return useAnnotationsStore().component;
     },
     info: function () {
       return useInfoStore().component;
@@ -664,13 +667,13 @@ export default {
       },
     },
     trackingLayer: function () {
-      return this.catalogue.getLayer(env.resourceTrackingLiveLayer);
+      return this.catalogue?.getLayer(env.resourceTrackingLiveLayer);
     },
     trackingMapLayer: function () {
       return this.map ? this.map.getMapLayer(this.trackingLayer) : undefined;
     },
     historyLayer: function () {
-      return this.catalogue.getLayer(env.resourceTrackingHistoryLayer);
+      return this.catalogue?.getLayer(env.resourceTrackingHistoryLayer);
     },
     historyMapLayer: function () {
       return this.map ? this.map.getMapLayer(this.historyLayer) : undefined;
@@ -711,10 +714,10 @@ export default {
     },
   },
   watch: {
-    mapReady: {
+    mapAndAnnotationsReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this._trackingInitialized) {
+        if (ready) {
           this.initialiseTracking();
         }
       },
@@ -1129,7 +1132,7 @@ export default {
             });
             if (f) {
               checkPermission(
-                vm.env.resourceTrackingService +
+                env.resourceTrackingService +
                   '/devices/' +
                   f.get('id') +
                   '/update/',
@@ -1231,59 +1234,6 @@ export default {
       },
     );
 
-    var tools = [
-      {
-        name: 'Resourcetracking Select',
-        label: 'Select',
-        icon: 'fa-mouse-pointer',
-        scope: ['tracking'],
-        selectedFeatures: vm.selectedFeatures,
-        keepSelection: true,
-        interactions: [
-          vm.annotations.dragSelectInterFactory({
-            listeners: {
-              selected: function () {
-                vm.scrollToSelected();
-              },
-            },
-          }),
-          vm.annotations.polygonSelectInterFactory({
-            listeners: {
-              selected: function () {
-                vm.scrollToSelected();
-              },
-            },
-          }),
-          vm.annotations.selectInterFactory({
-            listeners: {
-              selected: function () {
-                vm.scrollToSelected();
-              },
-            },
-          }),
-        ],
-        onSet: function () {
-          vm.annotations.ui.dragSelectInter.setMulti(true);
-          vm.annotations.ui.selectInter.setMulti(true);
-        },
-        comments: [
-          {
-            name: 'Tips',
-            description: [
-              "Select all features using shortcut key 'Ctrl + A'",
-              'Select features using mouse.',
-              "Hold 'Ctrl' to enable polygon selection",
-              "Delete selected features using key 'Del'",
-            ],
-          },
-        ],
-      },
-    ];
-
-    tools.forEach(function (tool) {
-      vm.annotations.tools.push(tool);
-    });
-
     vm.trackingStatus.phaseEnd('initialize');
 
     vm.trackingStatus.phaseBegin('gk-init', 30, "Listen 'gk-init' event");
@@ -1295,9 +1245,7 @@ export default {
     checkPermission,
     initialiseTracking() {
       const vm = this;
-      vm.trackingStatus.phaseEnd('gk-init');
 
-      vm.trackingStatus.phaseBegin('attach_events', 10, 'Attach events');
       vm.map.olMap.getView().on('propertychange', function () {
         vm.updateViewport();
       });
@@ -1337,11 +1285,6 @@ export default {
         vm._resolutionChanged();
       });
 
-      vm.trackingStatus.phaseEnd('attach_events');
-
-      vm.trackingStatus.phaseBegin('init_tools', 10, 'Initialize tools');
-      //vm.annotations.setDefaultTool('tracking','Pan')
-
       $.each([vm.annotations.ui.defaultPan], function (index, t) {
         t.scope = t.scope || [];
         t.scope.push('tracking');
@@ -1351,7 +1294,58 @@ export default {
         return t.scope && t.scope.indexOf('tracking') >= 0;
       });
 
-      vm.trackingStatus.phaseEnd('init_tools');
+      var tools = [
+        {
+          name: 'Resourcetracking Select',
+          label: 'Select',
+          icon: 'fa-mouse-pointer',
+          scope: ['tracking'],
+          selectedFeatures: vm.selectedFeatures,
+          keepSelection: true,
+          interactions: [
+            vm.annotations.dragSelectInterFactory({
+              listeners: {
+                selected: function () {
+                  vm.scrollToSelected();
+                },
+              },
+            }),
+            vm.annotations.polygonSelectInterFactory({
+              listeners: {
+                selected: function () {
+                  vm.scrollToSelected();
+                },
+              },
+            }),
+            vm.annotations.selectInterFactory({
+              listeners: {
+                selected: function () {
+                  vm.scrollToSelected();
+                },
+              },
+            }),
+          ],
+          onSet: function () {
+            vm.annotations.ui.dragSelectInter.setMulti(true);
+            vm.annotations.ui.selectInter.setMulti(true);
+          },
+          comments: [
+            {
+              name: 'Tips',
+              description: [
+                "Select all features using shortcut key 'Ctrl + A'",
+                'Select features using mouse.',
+                "Hold 'Ctrl' to enable polygon selection",
+                "Delete selected features using key 'Del'",
+              ],
+            },
+          ],
+        },
+      ];
+
+      tools.forEach(function (tool) {
+        vm.annotations.tools.push(tool);
+      });
     },
     adjustHeight: function () {
       if (this.activeMenu === 'tracking') {

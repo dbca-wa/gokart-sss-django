@@ -33,7 +33,11 @@
 
 <body>
 
-    <iframe src="{{ kmi_url }}/web/" style="width:100%;" hidden></iframe>
+
+    <!-- 
+    TODO: Is this really necessary? Was it just to pre-warm the geoserver?
+    If so, we should probably just do that in the backend instead of loading an iframe in the frontend.
+    <iframe src="{{ kmi_url }}/web/" style="width:100%;" hidden></iframe> -->
 
     <script>
         window._env = {

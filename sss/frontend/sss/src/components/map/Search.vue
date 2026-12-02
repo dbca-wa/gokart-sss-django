@@ -31,6 +31,8 @@ import VectorLayer from 'ol/layer/Vector';
 
 import { containsCoordinate } from 'ol/extent';
 
+import env from '@/config/env';
+
 import { getLayerUrl } from '@/utils';
 
 import { useMapStore } from '@/stores/map';
@@ -223,11 +225,10 @@ export default {
       this.queryGeocode(query, victory, failure);
     },
     queryFD: function (fdStr, victory, failure) {
-      var vm = this;
-      var layerId = vm.env.fdGridPointsMappingLayer;
+      var layerId = env.fdGridPointsMappingLayer;
       $.ajax({
         url:
-          getLayerUrl(layerId, vm.env) +
+          getLayerUrl(layerId, env) +
           '/wfs?' +
           $.param({
             version: '1.1.0',
@@ -252,11 +253,10 @@ export default {
       });
     },
     queryPIL: function (pilStr, victory, failure) {
-      var vm = this;
-      var layerId = vm.env.pilbaraGrid10kmMappingLayer;
+      var layerId = env.pilbaraGrid10kmMappingLayer;
       $.ajax({
         url:
-          getLayerUrl(layerId, vm.env) +
+          getLayerUrl(layerId, env) +
           '/wfs?' +
           $.param({
             version: '1.1.0',

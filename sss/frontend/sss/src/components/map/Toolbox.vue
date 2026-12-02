@@ -62,8 +62,10 @@ import Control from 'ol/control/Control';
 
 import env from '@/config/env';
 
-import toolBoxSvg from '@/assets/images/toolbox.svg';
-import nonToolSvg from '@/assets/images/non-tool.svg';
+import { assetUrl } from '@/utils/assets';
+
+const toolBoxSvg = assetUrl('../../assets/images/toolbox.svg', import.meta.url);
+const nonToolSvg = assetUrl('../../assets/images/non-tool.svg', import.meta.url);
 
 import { useLoadingStore } from '@/stores/loading';
 import { useMapStore } from '@/stores/map';

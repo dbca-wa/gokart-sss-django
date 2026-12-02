@@ -338,7 +338,12 @@ import thick4Svg from '@/assets/images/thick-4.svg';
 
 import boxresizeSvg from '@/assets/images/boxresize.svg';
 
-import iDSpriteSvg from '@/assets/images/iD-sprite.svg';
+import { assetUrl } from '@/utils/assets';
+
+const iDSpriteSvg = assetUrl(
+  '../../assets/images/iD-sprite.svg',
+  import.meta.url,
+);
 
 import { useLoadingStore } from '@/stores/loading';
 import { useActiveStore } from '@/stores/active';
@@ -409,14 +414,41 @@ export default {
       tints: {},
       pointShapes: [
         // point image url, point title, [border colur,filling colour]
-        ['/symbols/points/circle.svg', 'Circle', [null, '#000000']],
-        ['/symbols/points/square.svg', 'Square', [null, '#000000']],
-        ['/symbols/points/triangle.svg', 'Triangle', [null, '#000000']],
-        ['/symbols/points/star.svg', 'Star', [null, '#000000']],
-        ['/symbols/points/plus.svg', 'Plus', [null, '#000000']],
-        ['/symbols/points/minus.svg', 'Minus', [null, '#000000']],
         [
-          '/symbols/points/Fire_Advice.svg',
+          assetUrl('../../assets/symbols/points/circle.svg', import.meta.url),
+          'Circle',
+          [null, '#000000'],
+        ],
+        [
+          assetUrl('../../assets/symbols/points/square.svg', import.meta.url),
+          'Square',
+          [null, '#000000'],
+        ],
+        [
+          assetUrl('../../assets/symbols/points/triangle.svg', import.meta.url),
+          'Triangle',
+          [null, '#000000'],
+        ],
+        [
+          assetUrl('../../assets/symbols/points/star.svg', import.meta.url),
+          'Star',
+          [null, '#000000'],
+        ],
+        [
+          assetUrl('../../assets/symbols/points/plus.svg', import.meta.url),
+          'Plus',
+          [null, '#000000'],
+        ],
+        [
+          assetUrl('../../assets/symbols/points/minus.svg', import.meta.url),
+          'Minus',
+          [null, '#000000'],
+        ],
+        [
+          assetUrl(
+            '../../assets/symbols/points/Fire_Advice.svg',
+            import.meta.url,
+          ),
           'FireAdvice',
           ['#000000', '#000000'],
         ],
@@ -595,9 +627,6 @@ export default {
   },
   mounted() {
     const vm = this;
-
-    const annotationsStore = useAnnotationsStore();
-    annotationsStore.setComponent(vm);
 
     this.annotationStatus = this.loading.register(
       'annotation',
@@ -3063,6 +3092,9 @@ export default {
       vm.setDefaultTool('annotations', 'Edit');
       this.annotationStatus.phaseEnd('init_tools');
       //   });
+
+      const annotationsStore = useAnnotationsStore();
+      annotationsStore.setComponent(vm);
     },
   },
 };
