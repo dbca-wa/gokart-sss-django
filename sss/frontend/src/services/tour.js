@@ -288,6 +288,13 @@ export function initTour(dependencies) {
     });
 }
 
+export function getTour() {
+  if (!tour) {
+    throw new Error('Tour not initialized');
+  }
+  return tour;
+}
+
 export function startTour() {
   if (!tour) {
     throw new Error('Tour not initialized');
