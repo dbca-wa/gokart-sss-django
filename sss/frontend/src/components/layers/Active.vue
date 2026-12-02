@@ -153,11 +153,14 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    mapReady() {
-      return useMapStore().ready;
+    olMapReady() {
+      return useMapStore().olMapReady;
+    },
+    olMap: function () {
+      return useMapStore().olMap;
     },
     map: function () {
-      return this.map;
+      return useMapStore().component;
     },
     sliderTimeline: {
       get() {
@@ -241,10 +244,10 @@ export default {
     },
   },
   watch: {
-    mapReady: {
+    olMapReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this._trackingInitialized) {
+        if (ready) {
           this.allMapLayers = this.map.olMap.getLayers().getArray();
         }
       },

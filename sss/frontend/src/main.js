@@ -17,6 +17,12 @@ globalThis.moment = moment;
 // expose Foundation for legacy code if needed
 globalThis.Foundation = window.Foundation;
 
+if (import.meta.env.DEV) {
+    window.alert = (...args) => {
+        console.trace('ALERT', ...args);
+    };
+}
+
 const app = createApp(App);
 
 app.use(createPinia());
@@ -30,5 +36,3 @@ app.config.errorHandler = (err) => {
 };
 
 $(document).foundation();
-
-console.log('foundation fn:', typeof $(document).foundation);

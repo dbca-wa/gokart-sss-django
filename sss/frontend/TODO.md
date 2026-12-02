@@ -4,3 +4,4 @@
 [ ] Foundation integration
 [ ] env configuration strategy
 [ ] map control initialization
+[ ] replace moment with dayjs

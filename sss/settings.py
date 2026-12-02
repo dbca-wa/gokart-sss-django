@@ -19,6 +19,10 @@ import pathlib
 # Third-Party
 import decouple
 import dj_database_url
+
+# TODO: Replace pytz with zoneinfo.
+# Current usage relies on pytz.localize() and should be migrated.
+# Python 3.15 raises deprecation warnings from pytz internals.
 import pytz
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.

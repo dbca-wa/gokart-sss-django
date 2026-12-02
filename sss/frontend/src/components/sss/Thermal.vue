@@ -590,18 +590,18 @@ export default {
   },
   mounted() {
     var vm = this;
-    var thermalStatus = this.loading.register(
+    this.thermalStatus = this.loading.register(
       'thermal',
       'Thermal Imaging Component',
     );
     vm.featureList = new Collection();
     vm._footprintlist = new Collection();
 
-    thermalStatus.phaseBegin('initialize', 20, 'Initialize');
+    this.thermalStatus.phaseBegin('initialize', 20, 'Initialize');
 
     this.changeThermalDateRange();
 
-    thermalStatus.phaseBegin('load_hotspots', 30, 'Load hotspots', false, true);
+    this.thermalStatus.phaseBegin('load_hotspots', 30, 'Load hotspots', false, true);
     useStateStore().fixedLayers.push({
       //   type: 'WFSLayer',
       type: 'ImageLayer',
@@ -616,7 +616,7 @@ export default {
         };
       },
       onerror: function (status, message) {
-        thermalStatus.phaseFailed('load_hotspots', status + ' : ' + message);
+        this.thermalStatus.phaseFailed('load_hotspots', status + ' : ' + message);
       },
       onload: function (loadType, vectorSource, features) {
         vm.features.clear();
@@ -656,7 +656,7 @@ export default {
         return { flight_datetime: f.get('flight_datetime') };
       },
       onerror: function (status, message) {
-        thermalStatus.phaseFailed('load_hotspots', status + ' : ' + message);
+        this.thermalStatus.phaseFailed('load_hotspots', status + ' : ' + message);
       },
       onload: function (loadType, vectorSource, features) {
         vm.footprints.clear();
@@ -676,7 +676,7 @@ export default {
       },
     });
 
-    thermalStatus.phaseEnd('load_hotspots');
+    this.thermalStatus.phaseEnd('load_hotspots');
 
     var tools = [
       {
@@ -731,11 +731,72 @@ export default {
       vm.annotations.tools.push(tool);
     });
 
-    thermalStatus.phaseEnd('initialize');
+    this.thermalStatus.phaseEnd('initialize');
 
-    thermalStatus.phaseBegin('gk-init', 30, "Listen 'gk-init' event");
+    this.thermalStatus.phaseBegin('gk-init', 30, "Listen 'gk-init' event");
   },
   methods: {
+    initialiseThermal() {
+      const vm = this;
+
+      this._thermalInitialised = true;
+
+      this.thermalStatus.phaseEnd('gk-init');
+
+      this.thermalStatus.phaseBegin('attach_events', 10, 'Attach events');
+
+      vm.map.olMap.getView().on('propertychange', function () {
+        vm.updateViewport();
+      });
+
+      vm.selectedFeatures.on('add', function () {
+        vm.selectRevision += 1;
+      });
+
+      vm.selectedFeatures.on('remove', function () {
+        vm.selectRevision += 1;
+      });
+
+      vm.map.olMap.on('removeLayer', function (ev) {
+        if (ev.mapLayer.get('id') === 'hotspots:hotspot_centroids') {
+          vm.features.clear();
+          vm.featureList.clear();
+        } else if (
+          ev.mapLayer.get('id') === 'hotspots:hotspot_flight_footprints'
+        ) {
+          vm.footprints.clear();
+          vm._footprintlist.clear();
+        }
+      });
+
+      vm._resolutionChanged = debounce(function () {
+        vm.featureLabelDisabled =
+          vm.map.olMap.getView().getResolution() >= 0.003;
+
+        vm.featureDirDisabled = vm.map.olMap.getView().getResolution() >= 0.003;
+      }, 200);
+
+      vm._resolutionChanged();
+
+      vm.map.olMap.getView().on('change:resolution', function () {
+        vm._resolutionChanged();
+      });
+
+      this.thermalStatus.phaseEnd('attach_events');
+
+      this.thermalStatus.phaseBegin('init_tools', 10, 'Initialize tools');
+
+      $.each([vm.annotations.ui.defaultPan], function (index, t) {
+        t.scope = t.scope || [];
+        t.scope.push('thermal');
+      });
+
+      vm.tools = vm.annotations.tools.filter(function (t) {
+        return t.scope && t.scope.indexOf('thermal') >= 0;
+      });
+
+      this.thermalStatus.phaseEnd('init_tools');
+    },
     adjustHeight: function () {
       if (this.activeMenu === 'thermal') {
         $('#hotspot-list').height(
@@ -1653,67 +1714,6 @@ export default {
 
     teardown: function () {
       this.annotations.selectable.splice(0, this.annotations.selectable.length);
-    },
-    initialiseThermal() {
-      const vm = this;
-
-      this._thermalInitialised = true;
-
-      this.thermalStatus.phaseEnd('gk-init');
-
-      this.thermalStatus.phaseBegin('attach_events', 10, 'Attach events');
-
-      vm.map.olMap.getView().on('propertychange', function () {
-        vm.updateViewport();
-      });
-
-      vm.selectedFeatures.on('add', function () {
-        vm.selectRevision += 1;
-      });
-
-      vm.selectedFeatures.on('remove', function () {
-        vm.selectRevision += 1;
-      });
-
-      vm.map.olMap.on('removeLayer', function (ev) {
-        if (ev.mapLayer.get('id') === 'hotspots:hotspot_centroids') {
-          vm.features.clear();
-          vm.featureList.clear();
-        } else if (
-          ev.mapLayer.get('id') === 'hotspots:hotspot_flight_footprints'
-        ) {
-          vm.footprints.clear();
-          vm._footprintlist.clear();
-        }
-      });
-
-      vm._resolutionChanged = debounce(function () {
-        vm.featureLabelDisabled =
-          vm.map.olMap.getView().getResolution() >= 0.003;
-
-        vm.featureDirDisabled = vm.map.olMap.getView().getResolution() >= 0.003;
-      }, 200);
-
-      vm._resolutionChanged();
-
-      vm.map.olMap.getView().on('change:resolution', function () {
-        vm._resolutionChanged();
-      });
-
-      this.thermalStatus.phaseEnd('attach_events');
-
-      this.thermalStatus.phaseBegin('init_tools', 10, 'Initialize tools');
-
-      $.each([vm.annotations.ui.defaultPan], function (index, t) {
-        t.scope = t.scope || [];
-        t.scope.push('thermal');
-      });
-
-      vm.tools = vm.annotations.tools.filter(function (t) {
-        return t.scope && t.scope.indexOf('thermal') >= 0;
-      });
-
-      this.thermalStatus.phaseEnd('init_tools');
     },
   },
 };
