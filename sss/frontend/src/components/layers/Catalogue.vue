@@ -547,6 +547,7 @@ export default {
       if (id && id.get) {
         id = id.get('id');
       }
+      console.log(this.catalgoue.getArray());
       return this.catalogue.getArray().find(function (layer) {
         return layer.mapLayerId === id;
       });

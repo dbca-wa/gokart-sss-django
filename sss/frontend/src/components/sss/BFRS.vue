@@ -879,6 +879,9 @@ export default {
     info: function () {
       return useInfoStore().component;
     },
+    catalogueReady() {
+      return useCatalogueStore().ready;
+    },
     catalogue: function () {
       return useCatalogueStore().component;
     },
@@ -1062,6 +1065,14 @@ export default {
       handler(ready) {
         if (ready) {
           this.initialiseMap();
+        }
+      },
+    },
+    catalogueReady: {
+      immediate: true,
+      handler(ready) {
+        if (ready) {
+          this.initialiseCatalogue();
         }
       },
     },
@@ -2168,8 +2179,13 @@ export default {
       });
 
       vm._bfrsStatus.phaseEnd('attach_event');
+    },
+    initialiseCatalogue() {
+      console.log(this.catalogue);
+      console.log(env.bushfireListLayer);
+      console.log(this.catalogue.getLayer(env.bushfireListLayer));
       //load user profile
-      vm.loadUserProfile();
+      this.loadUserProfile();
     },
     regionFilter: function (downloadFilter) {
       if (downloadFilter) {
@@ -5217,8 +5233,10 @@ export default {
       }
       //console.log("originpoint filter = " + originpointFilter)
       //console.log("bbox = " + bbox)
-      var bushfireLayer = getLayerId(
-        downloadType === 'listed' ? env.bushfireLatestLayer : env.bushfireLayer,
+      var bushfirLayerId = getLayerId(
+        downloadType === 'listed'
+          ? env.bushfireLatestLayer
+          : env.bushfirLayerId,
       );
       var fireboundaryLayer = getLayerId(
         downloadType === 'listed'
@@ -5279,7 +5297,7 @@ export default {
                 url:
                   env.kmiApiService +
                   '/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=' +
-                  bushfireLayer +
+                  bushfirLayerId +
                   originpointFilter +
                   bbox,
                 where: "report_status='Initial Fire Report'",
@@ -5293,7 +5311,7 @@ export default {
                 url:
                   env.kmiApiService +
                   '/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=' +
-                  bushfireLayer +
+                  bushfirLayerId +
                   originpointFilter +
                   bbox,
                 where: "report_status<>'Initial Fire Report'",

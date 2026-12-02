@@ -664,13 +664,13 @@ export default {
       },
     },
     trackingLayer: function () {
-      return this.catalogue.getLayer(this.env.resourceTrackingLiveLayer);
+      return this.catalogue.getLayer(env.resourceTrackingLiveLayer);
     },
     trackingMapLayer: function () {
       return this.map ? this.map.getMapLayer(this.trackingLayer) : undefined;
     },
     historyLayer: function () {
-      return this.catalogue.getLayer(this.env.resourceTrackingHistoryLayer);
+      return this.catalogue.getLayer(env.resourceTrackingHistoryLayer);
     },
     historyMapLayer: function () {
       return this.map ? this.map.getMapLayer(this.historyLayer) : undefined;
@@ -1320,7 +1320,7 @@ export default {
       });
 
       vm.map.olMap.on('removeLayer', function (ev) {
-        if (ev.mapLayer.get('id') === this.env.resourceTrackingLiveLayer) {
+        if (ev.mapLayer.get('id') === env.resourceTrackingLiveLayer) {
           vm.features.clear();
           vm.featureCollection.clear();
         }

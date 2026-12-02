@@ -1972,11 +1972,8 @@ export default {
               datasource['metadata'] &&
               datasource['metadata']['refresh_time']
             ) {
-              datasource['metadata']['refresh_time'] = moment.tz(
-                datasource['metadata']['refresh_time'],
-                'YYYY-MM-DD HH:mm:ss',
-                'Australia/Perth',
-              );
+              datasource['metadata']['refresh_time'] = moment(
+                datasource.metadata.refresh_time);
             }
           });
           vm.datasourceLists = {

@@ -73,6 +73,8 @@ const geojson = new GeoJSON();
 import proj4 from 'proj4';
 import { bbox, buffer, point } from '@turf/turf';
 
+import env from '@/config/env';
+
 import { isKbLayer, getLayerId, getLayerUrl } from '@/utils';
 
 import { fixedScales } from '@/config/appData.js';
@@ -1705,21 +1707,21 @@ export default {
         if (options.mapLayer) return options.mapLayer;
         var vm = this;
         var layerId = getLayerId(options.identifier || options.id);
-        var url = this.env.kmiService + '/wfs';
+        var url = env.kmiService + '/wfs';
         if (
-          this.env.bfrsProxyUrl &&
-          (this.env.envType.toLowerCase() === 'uat' ||
-            this.env.envType.toLowerCase() === 'dev') &&
+          env.bfrsProxyUrl &&
+          (env.envType.toLowerCase() === 'uat' ||
+            env.envType.toLowerCase() === 'dev') &&
           options.id.includes('bushfirelist_latest')
         ) {
           url = '/api/bfrs-proxy/';
         } else if (isKbLayer(layerId)) {
-          url = getLayerUrl(layerId, this.env) + '/wfs';
+          url = getLayerUrl(layerId, env) + '/wfs';
         }
         var withCredentialsSetting = true;
         if (options.id.startsWith('hotspots:')) {
           withCredentialsSetting = false;
-          url = this.env.hotspotsUrl + '/wfs';
+          url = env.hotspotsUrl + '/wfs';
         }
 
         // default overridable params sent to the WFS source
@@ -1764,9 +1766,9 @@ export default {
               var features = geojson.readFeatures(response);
               onSuccess(features);
             },
-            error: function () {
+            error: function (jqXHR, status, message) {
               if (onError) {
-                onError(status);
+                onError(status, message);
               }
             },
             dataType: 'json',
@@ -1893,7 +1895,7 @@ export default {
       // Fill layerNames (all geoserver layer names)
 
       $.get(
-        this.env.hotspotsUrl +
+        env.hotspotsUrl +
           '/hotspots/ows?service=WMS&version=1.1.1&request=GetCapabilities',
       ).then(function (response) {
         var capabilities = parser.read(response);
@@ -1946,7 +1948,7 @@ export default {
         if (mosaicLayersString === '') {
           return;
         }
-        // Create map layer NB this.env.hotSpotService does not work inside $get so URL is created from the GetCapabilities run above
+        // Create map layer NB env.hotSpotService does not work inside $get so URL is created from the GetCapabilities run above
         const layerId = 'hotspots: flight_mosaics';
         const layerName = 'Flight mosaics';
         var imgSource = new ImageWMS({
@@ -1991,7 +1993,7 @@ export default {
       const layerId = 'hotspots: ' + flightDatetime + '_img_' + imageName;
       const layerName = 'Hotspot image ' + flightDatetime + ' ' + hotSpotNo;
       var imgSource = new ImageWMS({
-        url: this.env.hotspotsUrl + '/wms',
+        url: env.hotspotsUrl + '/wms',
         serverType: 'geoserver',
         crossOrigin: 'anonymous',
         params: {
@@ -2021,7 +2023,7 @@ export default {
       //position is the position within the map layers array in which the mosaic layers should be loaded (immediately below hotspots and footprints)
       var vm = this;
       var imgSource = new ImageWMS({
-        url: this.env.hotspotsUrl + '/wms',
+        url: env.hotspotsUrl + '/wms',
         serverType: 'geoserver',
         crossOrigin: 'anonymous',
         params: {
@@ -2056,13 +2058,13 @@ export default {
       }
       var layerId = getLayerId(options.identifier || options.id);
       var layerUrl = isKbLayer(layerId)
-        ? getLayerUrl(layerId, this.env)
+        ? getLayerUrl(layerId, env)
         : options.map_server_url;
       var layer = $.extend(
         {
           opacity: 1,
           //name: 'Mapbox Outdoors',
-          //id: this.env.overviewLayer,
+          //id: env.overviewLayer,
           name: options.title,
           id: layerId,
           format: 'image/png',
@@ -2074,7 +2076,7 @@ export default {
         },
         options,
       );
-      // // wmts_url: this.env.kmiService+ "/gwc/service/wmts"
+      // // wmts_url: env.kmiService+ "/gwc/service/wmts"
       // create a tile grid using the stock KMI resolutions
 
       // var matrixSet = "mercator";
@@ -2327,12 +2329,12 @@ export default {
         options.format = 'image/jpeg';
       }
       var layerId = getLayerId(options.identifier || options.id);
-      const url = getLayerUrl(layerId, this.env);
+      const url = getLayerUrl(layerId, env);
       var layer = $.extend(
         {
           opacity: 1,
           name: 'Mapbox Outdoors',
-          id: this.env.overviewLayer,
+          id: env.overviewLayer,
           format: 'image/png',
           tileSize: 1024,
           style: '',
@@ -2344,7 +2346,7 @@ export default {
       if (isKbLayer(layerId)) {
         layer.wmts_url = url + '/gwc/service/wmts';
       }
-      // // wmts_url: this.env.kmiService+ "/gwc/service/wmts"
+      // // wmts_url: env.kmiService+ "/gwc/service/wmts"
       // create a tile grid using the stock KMI resolutions
 
       // var matrixSet = "mercator";
@@ -2580,13 +2582,13 @@ export default {
       }
       var layerId = getLayerId(options.identifier || options.id);
       var layerUrl = isKbLayer(layerId)
-        ? getLayerUrl(layerId, this.env)
+        ? getLayerUrl(layerId, env)
         : options.map_server_url;
       var layer = $.extend(
         {
           opacity: 1,
           name: 'Mapbox Outdoors',
-          id: this.env.overviewLayer,
+          id: env.overviewLayer,
           format: 'image/png',
           tileSize: 1024,
           style: '',
@@ -2598,7 +2600,7 @@ export default {
       if (isKbLayer(layerId)) {
         layer.wmts_url = layerUrl + '/gwc/service/wmts';
       }
-      // wmts_url: this.env.kmiService+ "/gwc/service/wmts"
+      // wmts_url: env.kmiService+ "/gwc/service/wmts"
       // create a tile grid using the stock KMI resolutions
       var matrixSet = this.matrixSets[layer.projection][layer.tileSize];
       var tileGrid = new WMTSTileGrid({
@@ -2777,18 +2779,18 @@ export default {
         options.format = 'image/jpeg';
       }
       if (isKbLayer(options.identifier || options.id)) {
-        url = getLayerUrl(options.identifier || options.id, this.env);
+        url = getLayerUrl(options.identifier || options.id, env);
       } else if (options.map_server_url) {
         url = options.map_server_url;
       } else {
-        url = getLayerUrl(options.id, this.env);
+        url = getLayerUrl(options.id, env);
       }
 
       var layer = $.extend(
         {
           opacity: 1,
           name: 'Mapbox Outdoors',
-          id: this.env.overviewLayer,
+          id: env.overviewLayer,
           format: 'image/png',
           tileSize: 1024,
           style: '',

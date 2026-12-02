@@ -379,6 +379,8 @@ import kjua from 'kjua';
 import html2canvas from 'html2canvas';
 import { saveAs } from 'file-saver';
 
+import env from '@/config/env';
+
 import {
   importSpatialFileTypes,
   importSpatialFileTypeDesc,
@@ -1251,7 +1253,7 @@ export default {
     renderLegend: function (hashKey) {
       var qrcanvas = hashKey
         ? kjua({
-            text: this.env.s3Service + '/download/' + hashKey + '.pdf',
+            text: env.s3Service + '/download/' + hashKey + '.pdf',
             render: 'canvas',
             size: 100,
           })
