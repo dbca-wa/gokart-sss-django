@@ -578,16 +578,6 @@ export default {
   methods: {
     initialiseSaveMapState() {
       const vm = this;
-      this.exportStatus.phaseEnd('gk-init');
-
-      this.exportStatus.phaseBegin(
-        'load_states',
-        10,
-        'Load states from file system',
-        true,
-        false,
-      );
-
       vm.olMap.on(
         'postrender',
         debounce(
@@ -598,8 +588,6 @@ export default {
           true,
         ),
       );
-
-      this.exportStatus.phaseEnd('load_states');
     },
     adjustHeight: function () {
       if (this.activeMenu === 'layers' && this.activeSubmenu === 'export') {

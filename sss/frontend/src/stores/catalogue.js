@@ -24,5 +24,8 @@ export const useCatalogueStore = defineStore('catalogue', {
       this.component = component;
       this.ready = true;
     },
+    markFailed(error) {
+      this.error = error;
+    },
   },
 });

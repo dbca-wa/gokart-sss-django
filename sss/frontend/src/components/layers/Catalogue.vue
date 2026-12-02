@@ -149,8 +149,6 @@
 </template>
 
 <script>
-import { debounce } from 'lodash-es';
-
 import Collection from 'ol/Collection';
 
 import View from 'ol/View';
@@ -172,6 +170,7 @@ import { useCatalogueStore } from '@/stores/catalogue';
 import { useLoadingStore } from '@/stores/loading';
 import { useMapStore } from '@/stores/map';
 import { useActiveStore } from '@/stores/active';
+import { useLayersStore } from '@/stores/layers';
 
 // TODO: Discard if unused (looks unused)
 // Vue.filter("lessThan", function (value, length) {
@@ -222,6 +221,9 @@ export default {
     },
     map: function () {
       return useMapStore().component;
+    },
+    layers() {
+      return useLayersStore().component;
     },
     active() {
       return useActiveStore().component;
@@ -295,7 +297,6 @@ export default {
       true,
       true,
     );
-    useCatalogueStore().setComponent(vm);
   },
   methods: {
     getLayerId,
@@ -303,117 +304,73 @@ export default {
     checkPermission,
     editResource,
     initialiseCatalog() {
-      const vm = this;
+      const catalogue = useCatalogueStore();
+
       try {
-        vm.catalogue.loadRemoteCatalogue(
-          function () {
-            //add default layers
-            var failedPhase;
+        this.loadRemoteCatalogue(
+          () => {
             try {
-              vm.loading.app.phaseEnd('load_catalogue');
+              // Add default layers
+              this.map.initLayers(this.fixedLayers, this.state.activeLayers);
 
-              vm.loading.app.phaseBegin(
-                'init_map_layers',
-                10,
-                'Initialize map layers',
-              );
-              failedPhase = 'init_map_layers';
-              vm.map.initLayers(vm.fixedLayers, vm.store.activeLayers);
-              vm.loading.app.phaseEnd('init_map_layers');
-
+              // TODO: Make sure the timing of the new user.js store achieves what was happening here
               // tell other components map is ready - wait for whoami to be
               // populated first so components that gate on is_internal_dbca
               // (e.g. the IWF weather forecast icon) are always visible when
               // the user is entitled, regardless of network timing.
-              vm.loading.app.phaseBegin(
-                'gk-init',
-                15,
-                "Broadcast 'go-init' event",
-              );
-              failedPhase = 'gk-init';
-              $.when(vm._whoamiDeferred).always(function () {
-                try {
-                  vm.$broadcast('gk-init');
-                  vm.loading.app.phaseEnd('gk-init');
 
-                  // after catalogue load trigger a tour
-                  vm.loading.app.phaseBegin(
-                    'gk-postinit',
-                    15,
-                    "Broadcast 'go-init' event",
-                  );
-                  failedPhase = 'gk-postinit';
-                  vm.$broadcast('gk-postinit');
-                  vm.loading.app.phaseEnd('gk-postinit');
+              // TODO: Moving this initialisation to the layout.js store file
+              // Make sure layout.initialise is called at some point in the future
+              // vm.layout.screenHeight = $(window).height();
+              // vm.layout.screenWidth = $(window).width();
+              // $(window).resize(
+              //   debounce(function () {
+              //     if ($(window).height() !== vm.layout.screenHeight) {
+              //       vm.layout.screenHeight = $(window).height();
+              //     }
+              //     if ($(window).width() !== vm.layout.screenWidth) {
+              //       vm.layout.screenWidth = $(window).width();
+              //     }
+              //   }, 200),
+              // );
 
-                  vm.loading.app.phaseBegin(
-                    'post_init',
-                    10,
-                    'Post initialization',
-                  );
-                  failedPhase = 'post-init';
-                  vm.store.layout.screenHeight = $(window).height();
-                  vm.store.layout.screenWidth = $(window).width();
-                  $(window).resize(
-                    debounce(function () {
-                      if ($(window).height() !== vm.store.layout.screenHeight) {
-                        vm.store.layout.screenHeight = $(window).height();
-                      }
-                      if ($(window).width() !== vm.store.layout.screenWidth) {
-                        vm.store.layout.screenWidth = $(window).width();
-                      }
-                    }, 200),
-                  );
-                  $('#menu-tab-layers-label').trigger('click');
-                  vm.store.activeMenu = 'layers';
-                  vm.layers.setup();
-                  $('#layers-active-label').trigger('click');
-                  vm.store.activeSubmenu = 'active';
-                  vm.active.setup();
+              // TODO: Move menu initialisation out of catalogue startup.
+              this.state.activeMenu = 'layers';
+              this.layers.setup();
 
-                  vm.loading.app.phaseEnd('post_init');
+              // TODO: Move active panel initialisation out of catalogue startup.
+              this.state.activeSubmenu = 'active';
+              this.active.setup();
 
-                  // If the user has already taken the tour this will not do anything, otherwise it will start the tour.
-                  const tour = useTour({
-                    settings: this.settings,
-                    exporter: this.export,
-                    state: this.state,
-                  });
-
-                  tour.takeTour();
-                } catch (err) {
-                  vm.loading.app.phaseFailed(failedPhase, err);
-                  throw err;
-                }
+              // TODO: Move first-run tour trigger into application bootstrap.
+              // If the user has already taken the tour
+              // this will not do anything.
+              const { takeTour } = useTour({
+                settings: this.settings,
+                exporter: this.export,
+                state: this.state,
               });
+
+              takeTour();
+
+              catalogue.setComponent(this);
             } catch (err) {
-              //some exception happens
-              vm.loading.app.phaseFailed(failedPhase, err);
+              catalogue.markFailed(err);
               throw err;
             }
           },
-          function (reason) {
-            vm.loading.app.phaseEnd('load_catalogue');
-            alert(reason);
+          (reason) => {
+            catalogue.markFailed(reason);
           },
         );
       } catch (err) {
-        //some exception happens
-        vm.loading.app.failed(err);
+        catalogue.markFailed(err);
         throw err;
       }
     },
     initialiseMapEvents() {
       const vm = this;
-      vm.catalogueStatus.phaseEnd('gk-init');
 
-      vm.catalogueStatus.phaseBegin(
-        'initialize',
-        20,
-        'Initialize',
-        true,
-        false,
-      );
       $(vm.map.olMap.getTargetElement()).on(
         'mouseleave',
         '.ol-previewmap',
@@ -421,7 +378,6 @@ export default {
           vm.preview(false);
         },
       );
-      vm.catalogueStatus.phaseEnd('initialize');
     },
     editable: function (layer) {
       return layer.systemid && this.whoami.editLayer;
@@ -673,7 +629,6 @@ export default {
       if (id && id.get) {
         id = id.get('id');
       }
-      console.log(this.catalogue.getArray());
       return this.catalogue.getArray().find(function (layer) {
         return layer.mapLayerId === id;
       });
