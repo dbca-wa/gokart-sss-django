@@ -1,11 +1,10 @@
-import { useStateStore } from '@/stores/state';
+import { startTour, TOUR_VERSION } from '@/services/tour';
 
-import { startTour } from '@/services/tour';
-
-export function useTour() {
-  const state = useStateStore();
-
+export function useTour({ settings, exporter, state }) {
   const takeTour = () => {
+    settings.tourVersion = TOUR_VERSION;
+    exporter.saveState();
+
     state.touring = true;
 
     try {

@@ -373,6 +373,8 @@
 </template>
 
 <script>
+import { debounce } from 'lodash-es';
+
 import localforage from 'localforage';
 import hash from 'object-hash';
 import kjua from 'kjua';
@@ -478,6 +480,9 @@ export default {
     layerlegends: function () {
       return this.$refs.layerlegends;
     },
+    olMapReady() {
+      return useMapStore().olMapReady;
+    },
     mapReady() {
       return useMapStore().ready;
     },
@@ -519,12 +524,14 @@ export default {
       });
     },
   },
-  mapReady: {
-    immediate: true,
-    handler(ready) {
-      if (ready) {
-        this.initialiseSaveMapState();
-      }
+  watch: {
+    olMapReady: {
+      immediate: true,
+      handler(ready) {
+        if (ready) {
+          this.initialiseSaveMapState();
+        }
+      },
     },
   },
   mounted() {
@@ -573,8 +580,6 @@ export default {
       const vm = this;
       this.exportStatus.phaseEnd('gk-init');
 
-      vm.olMap = this.map.olMap;
-
       this.exportStatus.phaseBegin(
         'load_states',
         10,
@@ -585,7 +590,7 @@ export default {
 
       vm.olMap.on(
         'postrender',
-        global.debounce(
+        debounce(
           () => {
             vm.saveState();
           },

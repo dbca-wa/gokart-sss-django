@@ -149,13 +149,17 @@
 </template>
 
 <script>
-import env from '@/config/env';
+import { debounce } from 'lodash-es';
 
 import Collection from 'ol/Collection';
 
 import View from 'ol/View';
 
 import OverviewMap from 'ol/control/OverviewMap';
+
+import env from '@/config/env';
+
+import { useTour } from '@/composables/useTour';
 
 import {
   getLayerId,
@@ -210,6 +214,12 @@ export default {
           );
         });
     },
+    mapReady() {
+      return useMapStore().ready;
+    },
+    olMapReady() {
+      return useMapStore().olMapReady;
+    },
     map: function () {
       return useMapStore().component;
     },
@@ -221,6 +231,22 @@ export default {
     },
   },
   watch: {
+    mapReady: {
+      immediate: true,
+      handler(ready) {
+        if (ready) {
+          this.initialiseMapEvents();
+        }
+      },
+    },
+    olMapReady: {
+      immediate: true,
+      handler(ready) {
+        if (ready) {
+          this.initialiseCatalog();
+        }
+      },
+    },
     search: function () {
       this.adjustHeight();
     },
@@ -276,7 +302,107 @@ export default {
     getIndependentLayerId,
     checkPermission,
     editResource,
-    initialiseCatalog() {},
+    initialiseCatalog() {
+      const vm = this;
+      try {
+        vm.catalogue.loadRemoteCatalogue(
+          function () {
+            //add default layers
+            var failedPhase;
+            try {
+              vm.loading.app.phaseEnd('load_catalogue');
+
+              vm.loading.app.phaseBegin(
+                'init_map_layers',
+                10,
+                'Initialize map layers',
+              );
+              failedPhase = 'init_map_layers';
+              vm.map.initLayers(vm.fixedLayers, vm.store.activeLayers);
+              vm.loading.app.phaseEnd('init_map_layers');
+
+              // tell other components map is ready - wait for whoami to be
+              // populated first so components that gate on is_internal_dbca
+              // (e.g. the IWF weather forecast icon) are always visible when
+              // the user is entitled, regardless of network timing.
+              vm.loading.app.phaseBegin(
+                'gk-init',
+                15,
+                "Broadcast 'go-init' event",
+              );
+              failedPhase = 'gk-init';
+              $.when(vm._whoamiDeferred).always(function () {
+                try {
+                  vm.$broadcast('gk-init');
+                  vm.loading.app.phaseEnd('gk-init');
+
+                  // after catalogue load trigger a tour
+                  vm.loading.app.phaseBegin(
+                    'gk-postinit',
+                    15,
+                    "Broadcast 'go-init' event",
+                  );
+                  failedPhase = 'gk-postinit';
+                  vm.$broadcast('gk-postinit');
+                  vm.loading.app.phaseEnd('gk-postinit');
+
+                  vm.loading.app.phaseBegin(
+                    'post_init',
+                    10,
+                    'Post initialization',
+                  );
+                  failedPhase = 'post-init';
+                  vm.store.layout.screenHeight = $(window).height();
+                  vm.store.layout.screenWidth = $(window).width();
+                  $(window).resize(
+                    debounce(function () {
+                      if ($(window).height() !== vm.store.layout.screenHeight) {
+                        vm.store.layout.screenHeight = $(window).height();
+                      }
+                      if ($(window).width() !== vm.store.layout.screenWidth) {
+                        vm.store.layout.screenWidth = $(window).width();
+                      }
+                    }, 200),
+                  );
+                  $('#menu-tab-layers-label').trigger('click');
+                  vm.store.activeMenu = 'layers';
+                  vm.layers.setup();
+                  $('#layers-active-label').trigger('click');
+                  vm.store.activeSubmenu = 'active';
+                  vm.active.setup();
+
+                  vm.loading.app.phaseEnd('post_init');
+
+                  // If the user has already taken the tour this will not do anything, otherwise it will start the tour.
+                  const tour = useTour({
+                    settings: this.settings,
+                    exporter: this.export,
+                    state: this.state,
+                  });
+
+                  tour.takeTour();
+                } catch (err) {
+                  vm.loading.app.phaseFailed(failedPhase, err);
+                  throw err;
+                }
+              });
+            } catch (err) {
+              //some exception happens
+              vm.loading.app.phaseFailed(failedPhase, err);
+              throw err;
+            }
+          },
+          function (reason) {
+            vm.loading.app.phaseEnd('load_catalogue');
+            alert(reason);
+          },
+        );
+      } catch (err) {
+        //some exception happens
+        vm.loading.app.failed(err);
+        throw err;
+      }
+    },
     initialiseMapEvents() {
       const vm = this;
       vm.catalogueStatus.phaseEnd('gk-init');
@@ -547,7 +673,7 @@ export default {
       if (id && id.get) {
         id = id.get('id');
       }
-      console.log(this.catalgoue.getArray());
+      console.log(this.catalogue.getArray());
       return this.catalogue.getArray().find(function (layer) {
         return layer.mapLayerId === id;
       });

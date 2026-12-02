@@ -127,6 +127,8 @@
 </template>
 
 <script>
+import { debounce } from 'lodash-es';
+
 import dragula from 'dragula';
 import 'dragula/dist/dragula.css';
 
@@ -216,7 +218,7 @@ export default {
         }
         vm.layer.changeRefreshInterval =
           vm.layer.changeRefreshInterval ||
-          global.debounce(function () {
+          debounce(function () {
             vm.mapLayer().stopAutoRefresh();
             vm.mapLayer().startAutoRefresh();
           }, 5000);

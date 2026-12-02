@@ -22,8 +22,6 @@ export function initTour(dependencies) {
     },
   });
 
-  tour.version = TOUR_VERSION;
-
   const { map, annotations, stateStore, toolbox, tracking, catalogue, active } =
     dependencies;
 
@@ -286,13 +284,6 @@ export function initTour(dependencies) {
         },
       },
     });
-}
-
-export function getTour() {
-  if (!tour) {
-    throw new Error('Tour not initialized');
-  }
-  return tour;
 }
 
 export function startTour() {

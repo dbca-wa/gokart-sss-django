@@ -396,7 +396,7 @@ export default {
         this.configuredUndoLimit = val;
         this._changeUndoLimit =
           vm._changeUndoLimit ||
-          global.debounce(function () {
+          debounce(function () {
             vm.drawinglogs.size = this.configuredUndoLimit;
           }, 5000);
         this._changeUndoLimit();
