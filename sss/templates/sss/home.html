@@ -27,17 +27,8 @@
           href="{% static 'images/favicon-256.png' %}"
           type="image/png" />
 
-    <link rel="stylesheet"
-          href="{% static 'css/font-awesome/css/font-awesome.css' %}" />
-
-    <link rel="stylesheet"
-          href="{% static 'sss/css/ol9.2.3.css' %}" />
-
-    <link rel="stylesheet"
-          href="{% static 'sss/css/ol-custom.css' %}" />
-
-    {% vite_hmr_client %}
-    {% vite_asset 'src/main.js' %}
+    {% vite_hmr_client app='default' %}
+    {% vite_asset vue3_entry_script app='default' %}
 </head>
 
 <body>
@@ -52,7 +43,7 @@
         };
     </script>
 
-    <app></app>
+    <app id="app"></app>
 
     <script src="/api/environment_config.js"></script>
 </body>

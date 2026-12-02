@@ -502,7 +502,7 @@ DJANGO_VITE = {
             "manifest.json",
         ),
         "dev_server_host": "localhost",
-        "dev_server_port": int(decouple.config("DEV_SERVER_PORT", 5173)),
+        "dev_server_port": decouple.config("DEV_SERVER_PORT", 5173, cast=int),
         "static_url_prefix": STATIC_URL_PREFIX,
     }
 }

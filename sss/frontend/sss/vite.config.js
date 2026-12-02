@@ -3,8 +3,27 @@ import { defineConfig } from 'vite';
 import path from 'path';
 
 const applicationNameShort = 'sss';
+const port = process.env.PORT ? parseInt(process.env.PORT) : 5173;
+const host = process.env.HOST || '0.0.0.0';
 
 export default defineConfig({
+  base: `/static/${applicationNameShort}_vue/`,
+  server: {
+    host: host,
+    port: port,
+    strictPort: true,
+    open: false,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers':
+        'Origin, X-Requested-With, Content-Type, Accept',
+    },
+    hmr: {
+      protocol: 'ws',
+      host: 'localhost',
+      port: port,
+    },
+  },
   plugins: [vue()],
   resolve: {
     alias: {
@@ -17,14 +36,10 @@ export default defineConfig({
   esbuild: {
     drop: ['console', 'debugger'],
     minify: true,
-    jsxFactory: 'h',
-    jsxFragment: 'Fragment',
-    include: /\.js$/,
   },
   build: {
     manifest: 'manifest.json',
     commonjsOptions: { transformMixedEsModules: true },
-    root: path.resolve(import.meta.dirname, './src'),
     outDir: path.resolve(
       import.meta.dirname,
       `../../static/${applicationNameShort}_vue`,
