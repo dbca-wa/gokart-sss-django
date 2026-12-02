@@ -30,3 +30,6 @@ media/
 # OS-specific Junk
 .DS_Store
 Thumbs.db
+
+# Vue build output
+sss/static/sss_vue/
