@@ -895,8 +895,19 @@ export default {
     catalogue: function () {
       return useCatalogueStore().component;
     },
+    bushfireLayer() {
+      return this.catalogue?.getLayer(env.bushfireListLayer);
+    },
+    bushfireMapLayer() {
+      return this.map ? this.map.getMapLayer(this.bushfireLayer) : undefined;
+    },
     isReady() {
-      return this.mapReady && this.annotationsReady && this.catalogueReady;
+      return (
+        this.mapReady &&
+        this.annotationsReady &&
+        this.catalogueReady &&
+        this.bushfireLayer
+      );
     },
     export: function () {
       return useExportStore().component;
@@ -906,9 +917,6 @@ export default {
     },
     whoami() {
       return useUserStore()?.whoami;
-    },
-    bfrsReady() {
-      return this.map && this.annotations && this.catalogue && this.whoami;
     },
     moduleStatus: function () {
       return this._bfrsStatus || {};
@@ -921,12 +929,6 @@ export default {
     },
     selectedFeaturesSize: function () {
       return this.selectRevision && this.selectedFeatures?.getLength();
-    },
-    bushfireLayer: function () {
-      return this.catalogue?.getLayer(env.bushfireListLayer);
-    },
-    bushfireMapLayer: function () {
-      return this.map ? this.map.getMapLayer(this.bushfireLayer) : undefined;
     },
     finalFireboundaryMapLayer: function () {
       return this.bushfireMapLayer
