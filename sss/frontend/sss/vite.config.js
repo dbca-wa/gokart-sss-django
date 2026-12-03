@@ -9,6 +9,7 @@ const host = process.env.HOST || '0.0.0.0';
 export default defineConfig({
   base: `/static/${applicationNameShort}_vue/`,
   server: {
+    origin: `http://localhost:${port}`,
     host: host,
     port: port,
     strictPort: true,
@@ -49,7 +50,6 @@ export default defineConfig({
       input: {
         main: path.resolve(import.meta.dirname, 'src/main.js'),
       },
-      external: ['moment'],
     },
     emptyOutDir: true,
   },
