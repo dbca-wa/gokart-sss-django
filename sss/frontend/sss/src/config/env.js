@@ -24,7 +24,8 @@ export default {
   weatherForecastUrl: 'https://incidentweatherforecast.service.bom.gov.au',
   weatherForecastUser: 'bureau-request',
   weatherForecastPassword: '0e?Z?bw#CA+{,*q{',
-  resourceTrackingLiveLayer: 'kaartdijin-boodja-private:resource_tracking_live',
+  resourceTrackingLiveLayer:
+    'kaartdijin-boodja-private:resource_tracking_live_uat',
   stateMapLayer: 'kaartdijin-boodja-private:SMB_Mosaic_2023',
   resourceTrackingHistoryLayer:
     'kaartdijin-boodja-private:resource_tracking_history',
