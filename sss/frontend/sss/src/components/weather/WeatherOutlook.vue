@@ -468,6 +468,8 @@ import VectorLayer from 'ol/layer/Vector';
 
 import { getDatetimes, submitForm } from '@/utils';
 
+import { getDefaultOutlookColumns } from '@/config/weatherOutlookDefaults';
+
 import pinSvg from '@/assets/images/pin.svg';
 import weatherOutlookDefaultSvg from '@/assets/images/weather-outlook-default.svg';
 import weatherOutlookCustomizedSvg from '@/assets/images/weather-outlook-customized.svg';
@@ -603,7 +605,8 @@ export default {
       return useSettingsStore().settings.weatheroutlook;
     },
     outlookSetting: function () {
-      return this.columnRevision && this.getOutlookSetting();
+      // return this.columnRevision && this.getOutlookSetting();
+      return this.getOutlookSetting();
     },
     reportType: {
       get: function () {
@@ -654,7 +657,8 @@ export default {
     },
     columnGroups: {
       get: function () {
-        return this.columnRevision && this.getColumnGroups();
+        // return this.columnRevision && this.getColumnGroups();
+        return this.getColumnGroups();
       },
       set: function (value) {
         this.setColumnGroups(value);
@@ -662,7 +666,8 @@ export default {
     },
     reportTimes: {
       get: function () {
-        return this.revision && this.getReportTimes();
+        // return this.revision && this.getReportTimes();
+        return this.getReportTimes();
       },
       set: function (value) {
         this.setReportTimes(value);
@@ -812,8 +817,6 @@ export default {
       $.each(vm.outlookTools, function (index, tool) {
         vm.changeOutlookToolTitle(tool.toolid);
       });
-
-      vm._weatheroutlookStatus.phaseEnd('initialize');
     },
     adjustHeight: function () {
       if (
@@ -958,239 +961,38 @@ export default {
         : this.outlookSetting;
       outlookSetting.outlookDays = parseInt(value);
     },
-    getOutlookColumns: function (toolid) {
-      var outlookSetting = toolid
-        ? this.getOutlookSetting(toolid)
-        : this.outlookSetting;
-      toolid = toolid || this.outlookTool.toolid;
+    initialiseOutlookColumns(toolid) {
+      const outlookSetting = this.getOutlookSetting(toolid);
+
       if (
         !outlookSetting.outlookColumns ||
         outlookSetting.outlookColumns.length === 0
       ) {
         this.setOutlookColumns(null, toolid);
       }
-      return outlookSetting.outlookColumns;
     },
-    setOutlookColumns: function (columns, toolid) {
-      var outlookSetting = toolid
+    getOutlookColumns(toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
-      toolid = toolid || this.outlookTool.tooid;
-      // console.log("toolID");
-      // console.log(toolid);
+
+      return outlookSetting?.outlookColumns ?? [];
+    },
+    setOutlookColumns: function (columns, toolid) {
+      const vm = this;
+      const outlookSetting = toolid
+        ? vm.getOutlookSetting(toolid)
+        : vm.outlookSetting;
+
+      toolid = toolid || vm.outlookTool.tooid;
+
       if (!columns || columns.length === 0) {
-        if (toolid === 'weather-outlook-default') {
-          columns = [
-            {
-              workspace: 'bom',
-              id: 'IDW71034_WA_WxIcon_SFC_ICON',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71000_WA_T_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71001_WA_Td_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71018_WA_RH_SFC',
-            },
-            {
-              group: '10m Wind',
-              datasources: [
-                {
-                  workspace: 'bom',
-                  id: 'IDW71089_WA_Wind_Dir_SFC',
-                },
-                {
-                  workspace: 'bom',
-                  id: 'IDW71071_WA_WindMagKmh_SFC',
-                },
-                {
-                  workspace: 'bom',
-                  id: 'IDW71072_WA_WindGustKmh_SFC',
-                },
-              ],
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71127_WA_DF_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71139_WA_Curing_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDZ10135_AUS_AFDRS_fbi_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDZ10134_AUS_AFDRS_fdr_SFC_HTML',
-            },
-          ];
-        } else if (toolid === 'weather-outlook-customized') {
-          columns = [
-            {
-              workspace: 'bom',
-              id: 'IDW71034_WA_WxIcon_SFC_ICON',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71000_WA_T_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71001_WA_Td_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71018_WA_RH_SFC',
-            },
-            {
-              group: '10m Wind',
-              datasources: [
-                {
-                  workspace: 'bom',
-                  id: 'IDW71089_WA_Wind_Dir_SFC',
-                },
-                {
-                  workspace: 'bom',
-                  id: 'IDW71071_WA_WindMagKmh_SFC',
-                },
-                {
-                  workspace: 'bom',
-                  id: 'IDW71072_WA_WindGustKmh_SFC',
-                },
-              ],
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71127_WA_DF_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71139_WA_Curing_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDZ10135_AUS_AFDRS_fbi_SFC',
-            },
-            {
-              workspace: 'bom',
-              id: 'IDZ10134_AUS_AFDRS_fdr_SFC_HTML',
-            },
-          ];
-        } else {
-          columns = [
-            {
-              workspace: 'bom',
-              id: 'IDW71000_WA_T_SFC',
-              options: {
-                title: 'air_temperature',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71001_WA_Td_SFC',
-              options: {
-                title: 'dewpoint_temperature',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71018_WA_RH_SFC',
-              options: {
-                title: 'relative_humidity',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71089_WA_Wind_Dir_SFC',
-              options: {
-                title: 'wind_direction',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71071_WA_WindMagKmh_SFC',
-              options: {
-                title: 'wind_speed',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71072_WA_WindGustKmh_SFC',
-              options: {
-                title: 'wind_gust_speed',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71111_WA_Wind_Dir_1500mAMSL',
-              options: {
-                title: 'wind_direction_850hpa',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71110_WA_WindMagKmh_1500mAMSL',
-              options: {
-                title: 'wind_speed_850hpa',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71117_WA_FFDI_SFC',
-              options: {
-                title: 'forest_fire_danger_index',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71122_WA_GFDI_SFC',
-              options: {
-                title: 'grassland_fire_danger_index',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDZ10134_AUS_AFDRS_fdr_SFC_NOHTML',
-              options: {
-                title: 'FDR',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71127_WA_DF_SFC',
-              options: {
-                title: 'DF',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDW71139_WA_Curing_SFC',
-              options: {
-                title: 'Curing',
-              },
-            },
-            {
-              workspace: 'bom',
-              id: 'IDZ10135_AUS_AFDRS_fbi_SFC',
-              options: {
-                title: 'FBI',
-              },
-            },
-          ];
-        }
+        columns = getDefaultOutlookColumns(toolid);
       }
 
-      var outlookTool = this.getOutlookTool(toolid);
-      var vm = this;
+      var outlookTool = vm.getOutlookTool(toolid);
       outlookSetting.outlookColumns = columns;
-      var columnGroups = this.getColumnGroups(toolid);
+      var columnGroups = vm.getColumnGroups(toolid);
       if (columnGroups.length > 0) {
         columnGroups.length = 0;
       }
@@ -1270,15 +1072,15 @@ export default {
       }
 
       columnGroups.sort();
-      if (toolid === this.outlookTool.toolid) {
-        this.editingColumnTitle = '';
-        this.editingColumnGroup = '';
-        this.selectedRow = null;
-        this.selectedDatasource = null;
-        this.selectedIndex = -1;
-        this.selectedSubindex = -1;
-        this.selectedColumn = null;
-        this.columnRevision += 1;
+      if (toolid === vm.outlookTool.toolid) {
+        vm.editingColumnTitle = '';
+        vm.editingColumnGroup = '';
+        vm.selectedRow = null;
+        vm.selectedDatasource = null;
+        vm.selectedIndex = -1;
+        vm.selectedSubindex = -1;
+        vm.selectedColumn = null;
+        vm.columnRevision += 1;
       }
     },
     getColumnGroups: function (toolid) {
@@ -1947,6 +1749,7 @@ export default {
         true,
         function () {
           vm._weatheroutlookStatus.phaseEnd('loaddatasourceLists');
+          vm.initialiseOutlookColumns();
           vm.initialized = true;
           vm.columnRevision += 1;
         },
@@ -1972,7 +1775,8 @@ export default {
               datasource['metadata']['refresh_time']
             ) {
               datasource['metadata']['refresh_time'] = moment(
-                datasource.metadata.refresh_time);
+                datasource.metadata.refresh_time,
+              );
             }
           });
           vm.datasourceLists = {
