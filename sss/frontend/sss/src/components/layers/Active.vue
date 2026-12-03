@@ -134,6 +134,7 @@ import 'dragula/dist/dragula.css';
 
 import { useMapStore } from '@/stores/map';
 import { useActiveStore } from '@/stores/active';
+import { useCatalogueStore } from '@/stores/catalogue';
 
 export default {
   store: {
@@ -163,6 +164,12 @@ export default {
     },
     map: function () {
       return useMapStore().component;
+    },
+    catalogueReady: function () {
+      return useCatalogueStore().ready;
+    },
+    catalogue: function () {
+      return useCatalogueStore().component;
     },
     sliderTimeline: {
       get() {

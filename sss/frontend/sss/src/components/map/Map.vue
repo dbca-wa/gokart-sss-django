@@ -1125,9 +1125,9 @@ export default {
     // get the DMS representation of some EPSG:4326 coordinates
     getDMS: function (coords) {
       return (
-        degreesToStringHDMS(coords[0], 'EW', 1) +
+        degreesToStringHDMS('EW', coords[0], 1) +
         ', ' +
-        degreesToStringHDMS(coords[1], 'NS', 1)
+        degreesToStringHDMS('NS', coords[1], 1)
       );
     },
     // get the MGA representation of some EPSG:4326 coordinates

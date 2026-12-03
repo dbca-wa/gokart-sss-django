@@ -458,20 +458,8 @@ export default {
       useTour().takeTour();
     },
     initialiseMapElements() {
-      this.settingStatus.phaseEnd('gk-postinit');
-      this.settingStatus.phaseBegin(
-        'initialize',
-        20,
-        'Initialize',
-        true,
-        false,
-      );
       this.showOverviewMap(this.overviewMap);
       this.showRightHandTools(this.rightHandTools);
-
-      this.settingStatus.phaseEnd('gk-postinit');
-
-      this.settingStatus.phaseEnd('initialize');
     },
     logout: function () {
       document.location = '/logout';
