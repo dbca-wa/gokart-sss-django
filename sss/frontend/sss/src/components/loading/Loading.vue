@@ -6,14 +6,24 @@
           <div class="small-11">
             <h4>Loading Application</h4>
           </div>
+
           <div class="small-1">
             <a v-if="closable" class="close" @click="close">
               <i class="fa fa-close" />
             </a>
           </div>
         </div>
-
-        <div v-for="status in statuses" :key="status.id" class="row component">
+        <div class="loading-progress">
+          <div
+            class="loading-progress-bar"
+            :style="{ width: progress + '%' }"
+          ></div>
+        </div>
+        <div class="loading-progress-text">
+          {{ completed }} of {{ statuses.length }} components ready ({{
+            progress
+          }}%)
+        </div>        <div v-for="status in statuses" :key="status.id" class="row component">
           <div class="small-9">
             {{ status.name }}
           </div>
@@ -100,6 +110,18 @@ export default {
     allReady() {
       return this.statuses.every((status) => status.ready || status.error);
     },
+    completed() {
+      return this.statuses.filter((s) => s.ready || s.error).length;
+    },
+    progress() {
+      const total = this.statuses.length;
+
+      if (!total) {
+        return 0;
+      }
+
+      return Math.round((this.completed / total) * 100);
+    },
     show() {
       return !this.allReady;
     },
@@ -110,34 +132,52 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
 #loading-status-overlay {
   position: absolute;
-  top: 0%;
-  left: 0%;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0);
-  opacity: 1;
+  inset: 0;
+
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(3px);
+
   z-index: 2147483647;
 }
 #loading-status {
   position: absolute;
   top: 50%;
   left: 50%;
+
   width: 600px;
-  border-style: solid;
-  padding: 10px 10px 10px 10px;
+  max-width: 90vw;
+
   transform: translate(-50%, -50%);
-  background-color: rgba(0, 0, 0, 0.3);
-  opacity: 1;
+
+  padding: 1.25rem;
+
+  background: #fff;
+  border: 0;
+  border-radius: 12px;
+
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.15),
+    0 25px 50px rgba(0, 0, 0, 0.2);
+}
+#loading-status h4 {
+  margin-bottom: 1rem;
+  font-weight: 600;
+  color: #1779ba; /* Foundation primary */
 }
 #loading-status .application {
   font-size: 1.1em;
 }
 #loading-status .component {
-  font-size: 1em;
-  font-style: italic;
+  font-style: normal;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+#loading-status .component:last-child {
+  border-bottom: none;
 }
 #loading-status .component .name {
   padding-left: 20px;
@@ -148,5 +188,26 @@ export default {
 }
 #loading-status .close {
   color: black;
+}
+.fa-spinner {
+  color: #1779ba;
+}
+.fa-check {
+  color: #3adb76;
+}
+.fa-times {
+  color: #ec5840;
+}
+.loading-progress {
+  height: 6px;
+  background: #e6e6e6;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.loading-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #1779ba, #3adb76);
+  transition: width 0.3s ease;
 }
 </style>
