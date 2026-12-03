@@ -7,6 +7,7 @@ import 'foundation-sites';
 
 import App from './App.vue';
 
+import 'font-awesome/css/font-awesome.min.css';
 import '@/assets/css/foundation-flex.css';
 import '@/assets/css/style.css';
 
