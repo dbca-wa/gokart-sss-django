@@ -483,6 +483,7 @@ import DateTimeInput from '@/components/forms/DateTimeInput.vue';
 import { useInfoStore } from '@/stores/info';
 import { useCatalogueStore } from '@/stores/catalogue';
 import { useExportStore } from '@/stores/export';
+import { useUserStore } from '@/stores/user';
 
 export default {
   store: {
@@ -490,7 +491,6 @@ export default {
     screenHeight: 'layout.screenHeight',
     leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
     activeMenu: 'activeMenu',
-    whoami: 'whoami',
   },
   components: {
     DateTimeInput,
@@ -585,6 +585,9 @@ export default {
     },
     active: function () {
       return useActiveStore();
+    },
+    whoami() {
+      return useUserStore().whoami;
     },
     annotations: function () {
       return useAnnotationsStore().component;
