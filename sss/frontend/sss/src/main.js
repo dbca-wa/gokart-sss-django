@@ -17,6 +17,7 @@ globalThis.moment = moment;
 // expose Foundation for legacy code if needed
 globalThis.Foundation = window.Foundation;
 
+// When developing, override window.alert to log a stack trace to the console for easier debugging
 if (import.meta.env.DEV) {
   window.alert = (...args) => {
     console.trace('ALERT', ...args);
