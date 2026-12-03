@@ -895,6 +895,9 @@ export default {
     catalogue: function () {
       return useCatalogueStore().component;
     },
+    isReady() {
+      return this.mapReady && this.annotationsReady && this.catalogueReady;
+    },
     export: function () {
       return useExportStore().component;
     },
@@ -1070,26 +1073,12 @@ export default {
     },
   },
   watch: {
-    mapReady: {
+    isReady: {
       immediate: true,
       handler(ready) {
         if (ready) {
           this.initialiseMap();
-        }
-      },
-    },
-    catalogueReady: {
-      immediate: true,
-      handler(ready) {
-        if (ready) {
           this.initialiseCatalogue();
-        }
-      },
-    },
-    annotationsReady: {
-      immediate: true,
-      handler(ready) {
-        if (ready) {
           this.initialiseAnnotations();
         }
       },

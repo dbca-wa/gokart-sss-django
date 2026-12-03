@@ -171,6 +171,10 @@ import { useLoadingStore } from '@/stores/loading';
 import { useMapStore } from '@/stores/map';
 import { useActiveStore } from '@/stores/active';
 import { useLayersStore } from '@/stores/layers';
+import { useUserStore } from '@/stores/user';
+import { useStateStore } from '@/stores/state';
+import { useSettingsStore } from '@/stores/settings';
+import { useExportStore } from '@/stores/export';
 
 // TODO: Discard if unused (looks unused)
 // Vue.filter("lessThan", function (value, length) {
@@ -183,7 +187,11 @@ export default {
     leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
     activeMenu: 'activeMenu',
     activeSubmenu: 'activeSubmenu',
-    whoami: 'whoami',
+  },
+  setup() {
+    return {
+      env,
+    };
   },
   data: function () {
     return {
@@ -222,14 +230,35 @@ export default {
     map: function () {
       return useMapStore().component;
     },
+    settings() {
+      return useSettingsStore();
+    },
+    export() {
+      return useExportStore().component;
+    },
+    layersReady() {
+      return useLayersStore().ready;
+    },
     layers() {
       return useLayersStore().component;
+    },
+    activeReady() {
+      return useActiveStore().ready;
     },
     active() {
       return useActiveStore().component;
     },
+    isReady() {
+      return this.olMapReady && this.layersReady && this.activeReady;
+    },
     loading: function () {
       return useLoadingStore();
+    },
+    whoami() {
+      return useUserStore().whoami;
+    },
+    state() {
+      return useStateStore();
     },
   },
   watch: {
@@ -241,7 +270,7 @@ export default {
         }
       },
     },
-    olMapReady: {
+    isReady: {
       immediate: true,
       handler(ready) {
         if (ready) {
@@ -274,9 +303,7 @@ export default {
           }
         } else {
           l.legend =
-            l.service_type === 'WFS'
-              ? env.legendSrc + getLayerId(l.id)
-              : null;
+            l.service_type === 'WFS' ? env.legendSrc + getLayerId(l.id) : null;
         }
       }
       l.mapLayerId = l.mapLayerId || l.id;
@@ -311,7 +338,19 @@ export default {
           () => {
             try {
               // Add default layers
-              this.map.initLayers(this.fixedLayers, this.state.activeLayers);
+              const resolvedFixedLayers = this.state.fixedLayers.map(
+                (fixedLayer) => ({
+                  fixedLayer,
+                  catLayer: this.getLayer(
+                    fixedLayer.mapLayerId || fixedLayer.id,
+                  ),
+                }),
+              );
+              this.map.initLayers(
+                resolvedFixedLayers,
+                this.state.activeLayers,
+                this,
+              );
 
               // TODO: Make sure the timing of the new user.js store achieves what was happening here
               // tell other components map is ready - wait for whoami to be
@@ -336,7 +375,10 @@ export default {
 
               // TODO: Move menu initialisation out of catalogue startup.
               this.state.activeMenu = 'layers';
-              this.layers.setup();
+              // Since this code was copied in from the legacy god object the following initialisation
+              // now happens in the Layers.vue component's method
+              // TODO: Make sure everything is still happening in a workable order
+              // this.layers.setup();
 
               // TODO: Move active panel initialisation out of catalogue startup.
               this.state.activeSubmenu = 'active';
@@ -346,7 +388,7 @@ export default {
               // If the user has already taken the tour
               // this will not do anything.
               const { takeTour } = useTour({
-                settings: this.settings,
+                settings: this.settings.settings,
                 exporter: this.export,
                 state: this.state,
               });

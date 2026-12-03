@@ -375,6 +375,8 @@
 <script>
 import { debounce } from 'lodash-es';
 
+import { isProxy, toRaw } from 'vue';
+
 import localforage from 'localforage';
 import hash from 'object-hash';
 import kjua from 'kjua';
@@ -403,7 +405,10 @@ import gkLayerlegends from './LayerLegends.vue';
 
 import { assetUrl } from '@/utils/assets';
 
-const mapDisclaimerSvg = assetUrl('../../assets/images/map-disclaimer.svg', import.meta.url);
+const mapDisclaimerSvg = assetUrl(
+  '../../assets/images/map-disclaimer.svg',
+  import.meta.url,
+);
 
 import { useSettingsStore } from '@/stores/settings';
 import { useLoadingStore } from '@/stores/loading';
@@ -1615,7 +1620,11 @@ export default {
       //   is either intentionally persisted or explicitly excluded
       //
       // Check the history of this method if required.
-      await localforage.setItem('sssOfflineStore', vm.state.$state);
+
+      await localforage.setItem(
+        'sssOfflineStore',
+        vm.state.getPersistentState(),
+      );
     },
     async saveNamedState(key) {
       const states = (await localforage.getItem('sssStateStore')) || {};

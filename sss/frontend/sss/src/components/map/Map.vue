@@ -189,16 +189,16 @@ export default {
       return useLoadingStore();
     },
     catalogue: function () {
-      return useCatalogueStore();
+      return useCatalogueStore().component;
     },
     annotations: function () {
-      return useAnnotationsStore();
+      return useAnnotationsStore().component;
     },
     active: function () {
-      return useActiveStore();
+      return useActiveStore().component;
     },
     measure: function () {
-      return useMeasureStore();
+      return useMeasureStore().component;
     },
     // because the viewport size changes when the tab pane opens, don't cache the map width and height
     width: {
@@ -3178,13 +3178,13 @@ export default {
       mapStore.setMap(this);
     },
 
-    initLayers: function (fixedLayers, activeLayers) {
+    initLayers: function (resolvedFixedLayers, activeLayers, catalogue) {
       var vm = this;
-      //add fixed layers to category
-      $.each(fixedLayers, function (index, fixedLayer) {
-        var catLayer = vm.catalogue.getLayer(
-          fixedLayer.mapLayerId || fixedLayer.id,
-        );
+
+      $.each(resolvedFixedLayers, function (index, entry) {
+        var fixedLayer = entry.fixedLayer;
+        var catLayer = entry.catLayer;
+
         if (catLayer) {
           //fixed layer already exist, update the properties
           $.extend(catLayer, fixedLayer, {
@@ -3199,16 +3199,16 @@ export default {
           }
         } else {
           //fixed layer not exist, add it
-          vm.catalogue.catalogue.push(fixedLayer);
+          catalogue.catalogue.push(fixedLayer);
         }
       });
       vm._overviewLayer =
         vm._overviewLayer ||
-        $.extend({}, vm.catalogue.getLayer(env.overviewLayer));
+        $.extend({}, catalogue.getLayer(env.overviewLayer));
 
       //ignore the active layers which does not exist in the catalogue layers.
       activeLayers = activeLayers.filter(function (activeLayer) {
-        return vm.catalogue.getLayer(activeLayer[0]) && true;
+        return catalogue.getLayer(activeLayer[0]) && true;
       });
 
       /*// Filter out any thermal imaging layers
@@ -3218,11 +3218,11 @@ export default {
 
       //merge custom options of active layer to catalogue layer
       var initialLayers = activeLayers.reverse().map(function (activeLayer) {
-        return $.extend(vm.catalogue.getLayer(activeLayer[0]), activeLayer[1]);
+        return $.extend(catalogue.getLayer(activeLayer[0]), activeLayer[1]);
       });
       //add active layers into map
       $.each(initialLayers, function (index, layer) {
-        vm.catalogue.onLayerChange(layer, true);
+        catalogue.onLayerChange(layer, true);
       });
       //enable controls
       // ADD FROM V3 START

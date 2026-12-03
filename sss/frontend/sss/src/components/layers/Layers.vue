@@ -108,6 +108,9 @@ export default {
 
       this.layersInitialised = true;
 
+      // These two lines used to be in the setup() method on the component
+      // and were called from the god object during initialisation.
+      // TODO: Check that this is still the right place to call these methods.
       this.annotations.setTool();
       this.switchMenu(this.menu);
     },

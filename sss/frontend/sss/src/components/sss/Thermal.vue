@@ -380,6 +380,9 @@ export default {
     annotations: function () {
       return this.annotationsReady ? useAnnotationsStore().component : null;
     },
+    mapAndAnnotationsReady() {
+      return this.mapReady && this.annotationsReady;
+    },
     info: function () {
       return useInfoStore().component;
     },
@@ -574,7 +577,7 @@ export default {
     },
   },
   watch: {
-    mapReady: {
+    mapAndAnnotationsReady: {
       immediate: true,
       handler(ready) {
         if (ready && !this._thermalInitialised) {

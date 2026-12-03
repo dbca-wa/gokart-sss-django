@@ -47,7 +47,8 @@ export default {
       addFeatureGeometryListener: null,
       deleteFeatureGeometryListener: null,
       deleteFeatureAllGeometriesListener: null,
-    };
+      _measureLayers: [],
+    }
   },
   // parts of the template to be computed live
   computed: {
