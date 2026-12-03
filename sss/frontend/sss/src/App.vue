@@ -50,7 +50,7 @@
           <li class="tabs-title side-button is-active" menu="layers">
             <a href="#menu-tab-layers" title="Map Layers">
               <svg class="icon">
-                <use :href="`${iDSpriteSvg}#icon-layers`" />
+                <use :href="`${SPRITE_URL}#icon-layers`" />
               </svg>
             </a>
           </li>
@@ -99,16 +99,13 @@ import gkBfrs from '@/components/sss/BFRS.vue';
 import gkDialog from '@/components/dialog/Dialog.vue';
 
 import questionMarkPng from '@/assets/images/question-mark.png';
-import { assetUrl } from '@/utils/assets';
 
-const iDSpriteSvg = assetUrl(
-  '../../assets/images/iD-sprite.svg',
-  import.meta.url,
-);
 import { useStateStore } from '@/stores/state';
 import { useSystemSettingStore } from '@/stores/systemSetting';
 import { useLayoutStore } from './stores/layout';
 import { useInfoStore } from './stores/info';
+
+const SPRITE_URL = '/static/sss/images/iD-sprite.svg';
 
 export default {
   name: 'App',
@@ -124,7 +121,7 @@ export default {
     gkDialog,
   },
   setup() {
-    return { questionMarkPng, iDSpriteSvg };
+    return { questionMarkPng, SPRITE_URL };
   },
   computed: {
     layers: function () {
