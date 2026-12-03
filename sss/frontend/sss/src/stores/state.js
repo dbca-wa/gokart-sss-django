@@ -40,6 +40,19 @@ export const useStateStore = defineStore('state', {
     activeModule: (state) => state.activeSubmenu || state.activeMenu,
   },
   actions: {
+    getPersistentState() {
+      return JSON.parse(
+        JSON.stringify({
+          view: this.view,
+          activeLayers: this.activeLayers,
+          annotations: this.annotations,
+          drawingLogs: this.drawingLogs,
+          redoPointer: this.redoPointer,
+          drawingSequence: this.drawingSequence,
+        }),
+      );
+    },
+
     startTour(version) {
       this.tourVersion = version;
       this.touring = true;
