@@ -1068,7 +1068,6 @@ export default {
         },
         refresh: 60,
         onerror: function (status, message) {
-          console.log('tracking onerror: before processResources function');
           vm.trackingStatus.phaseFailed(
             'load_resources',
             status + ' : ' + message,
