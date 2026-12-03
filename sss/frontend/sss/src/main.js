@@ -18,9 +18,9 @@ globalThis.moment = moment;
 globalThis.Foundation = window.Foundation;
 
 if (import.meta.env.DEV) {
-    window.alert = (...args) => {
-        console.trace('ALERT', ...args);
-    };
+  window.alert = (...args) => {
+    console.trace('ALERT', ...args);
+  };
 }
 
 const app = createApp(App);

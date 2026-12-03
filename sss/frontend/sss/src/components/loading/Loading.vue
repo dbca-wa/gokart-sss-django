@@ -6,7 +6,6 @@
           <div class="small-11">
             <h4>Loading Application</h4>
           </div>
-
           <div class="small-1">
             <a v-if="closable" class="close" @click="close">
               <i class="fa fa-close" />
@@ -23,25 +22,27 @@
           {{ completed }} of {{ statuses.length }} components ready ({{
             progress
           }}%)
-        </div>        <div v-for="status in statuses" :key="status.id" class="row component">
+          <span v-if="initialisationFailed" class="initialisation-failed">
+            Component Initialisation Failed
+          </span>
+        </div>
+        <div v-for="status in statuses" :key="status.id" class="row component">
           <div class="small-9">
             {{ status.name }}
           </div>
-
           <div class="small-3 text-right">
-            <i v-if="status.error" class="fa fa-times text-danger" />
-            <i v-else-if="status.ready" class="fa fa-check text-success" />
-            <i v-else class="fa fa-spinner fa-spin" />
+            <span v-if="status.error" class="status-badge error"> Failed </span>
+            <span v-else-if="status.ready" class="status-badge success">
+              Ready
+            </span>
+            <span v-else class="status-badge loading"> Loading </span>
           </div>
-
           <div v-if="status.error" class="small-12 error">
             {{ status.error }}
           </div>
         </div>
-
         <div v-if="errors.length" id="error-list">
           <hr />
-
           <div v-for="error in errors" :key="error" class="row">
             <div class="small-12">
               <span class="error">
@@ -122,6 +123,9 @@ export default {
 
       return Math.round((this.completed / total) * 100);
     },
+    initialisationFailed() {
+      return this.statuses.some((status) => !!status.error);
+    },
     show() {
       return !this.allReady;
     },
@@ -132,7 +136,7 @@ export default {
 };
 </script>
 
-<style scoped>
+<style>
 #loading-status-overlay {
   position: absolute;
   inset: 0;
@@ -167,9 +171,6 @@ export default {
   font-weight: 600;
   color: #1779ba; /* Foundation primary */
 }
-#loading-status .application {
-  font-size: 1.1em;
-}
 #loading-status .component {
   font-style: normal;
   padding: 0.5rem 0;
@@ -183,8 +184,15 @@ export default {
   padding-left: 20px;
 }
 #loading-status .error {
+  margin-top: 0.25rem;
+  margin-left: 1rem;
+
   color: #ec5840;
-  font-weight: bold;
+  font-size: 0.9em;
+  font-weight: normal;
+  font-style: normal;
+
+  word-break: break-word;
 }
 #loading-status .close {
   color: black;
@@ -209,5 +217,47 @@ export default {
   height: 100%;
   background: linear-gradient(90deg, #1779ba, #3adb76);
   transition: width 0.3s ease;
+}
+.status-badge {
+  display: inline-block;
+
+  padding: 0.15rem 0.6rem;
+
+  border-radius: 999px;
+
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.status-badge.loading {
+  background: #e8f4fd;
+  color: #1779ba;
+}
+
+.status-badge.success {
+  background: #e8f7ee;
+  color: #2f855a;
+}
+
+.status-badge.error {
+  background: #fdeaea;
+  color: #c53030;
+}
+.initialisation-failed {
+    display: inline-block;
+
+    margin-left: 0.5rem;
+    padding: 0.2rem 0.6rem;
+
+    background: #fff4e5;
+    color: #b45309;
+
+    border-radius: 999px;
+
+    font-size: 0.75rem;
+    font-weight: 600;
 }
 </style>
