@@ -1550,9 +1550,6 @@ export default {
       vm._bfrsStatus.phaseEnd('attach_event');
     },
     initialiseCatalogue() {
-      console.log(this.catalogue);
-      console.log(env.bushfireListLayer);
-      console.log(this.catalogue.getLayer(env.bushfireListLayer));
       //load user profile
       this.loadUserProfile();
     },

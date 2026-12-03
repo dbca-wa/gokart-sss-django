@@ -41,11 +41,6 @@ export function initTour(dependencies) {
     stateStore.touring = false;
   });
 
-  console.log('Shepherd', Shepherd);
-  console.log('tour', tour);
-  console.log('tour.addStep', tour?.addStep);
-  console.log('tour constructor', tour?.constructor?.name);
-
   tour.addStep('welcome', {
     text: 'Would you like a tour of the Spatial Support System? If you exit now, you can always rerun the tour by clicking "Take Tour" in <b>System Settings</b>.',
     buttons: [
