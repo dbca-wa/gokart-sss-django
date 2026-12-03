@@ -144,11 +144,23 @@ export default {
     },
   },
   mounted() {
-    var vm = this;
+    const vm = this;
+    const offCanvasLeft = $('#offCanvasLeft');
+
+    // Show the panel on startup
+    offCanvasLeft.addClass('reveal-responsive');
+
     $('#menu-tabs').on('change.zf.tabs', function (target, selectedTab) {
-      var menu = selectedTab.attr('menu');
+      const menu = selectedTab.attr('menu');
+
+      offCanvasLeft.addClass('reveal-responsive');
+
       vm.info.hoverable.splice(0, vm.info.hoverable.length);
       vm.switchMenu(menu);
+    });
+
+    $('#side-pane-close').on('click', function () {
+      offCanvasLeft.removeClass('reveal-responsive');
     });
   },
   // TODO: Initialise tour once application readiness is available.
