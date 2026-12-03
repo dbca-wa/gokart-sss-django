@@ -297,41 +297,6 @@ import gkDrawinglogs from './DrawingLogs.vue';
 var noteOffset = 0;
 var notePadding = 10;
 
-var noteStyles = {
-  general: function (note) {
-    var textTmpl = {
-      fontSize: '16px',
-      fontFamily: '"Helvetica Neue",Helvetica,Roboto,Arial,sans-serif',
-      text: note.text,
-      x: noteOffset + notePadding,
-      y: notePadding,
-      align: 'left',
-      fromCenter: false,
-    };
-    return [
-      [
-        'drawText',
-        $.extend(
-          {
-            layer: true,
-            name: 'decorationLayer',
-            strokeWidth: 3,
-            strokeStyle: 'rgba(255, 255, 255, 0.9)',
-          },
-          textTmpl,
-        ),
-      ],
-      [
-        'drawText',
-        $.extend(
-          { layer: true, name: 'textLayer', fillStyle: note.colour },
-          textTmpl,
-        ),
-      ],
-    ];
-  },
-};
-
 import thick1Svg from '@/assets/images/thick-1.svg';
 import thick2Svg from '@/assets/images/thick-2.svg';
 import thick4Svg from '@/assets/images/thick-4.svg';
@@ -1978,51 +1943,61 @@ export default {
       if (!note) {
         return;
       }
-      var vm = this;
-      var noteCanvas = this.$refs.textpreview;
-      $(noteCanvas).removeLayer('decorationLayer');
-      $(noteCanvas).removeLayer('textLayer');
-      $(noteCanvas).clearCanvas();
-      if (note.style && note.style in noteStyles) {
-        //draw
-        $(noteCanvas).attr(
-          'height',
-          $(this.$refs.notecontent).height() + noteOffset,
-        );
-        $(noteCanvas).attr(
-          'width',
-          $(this.$refs.notecontent).width() + noteOffset,
-        );
-        noteStyles[note.style](note).forEach(function (cmd) {
-          $(noteCanvas)[cmd[0]](cmd[1]);
-        });
-        //measure and set canvas dimension
-        var annotationSize = $(noteCanvas).measureText('decorationLayer');
-        note.size = [
-          annotationSize.width + noteOffset + notePadding,
-          annotationSize.height + notePadding,
-        ];
-        $(noteCanvas).attr('width', note.size[0]);
-        $(noteCanvas).attr('height', note.size[1]);
-        $(noteCanvas).drawLayers();
 
-        if (save) {
-          var key = JSON.stringify(note);
-          // temp placeholder
-          this.notes[key] = '';
-          noteCanvas.toBlob(function (blob) {
-            // switch for actual image
-            vm.notes[key] = window.URL.createObjectURL(blob);
-            // FIXME: redraw stuff when saving blobs (broken in chrome)
-            vm.features.getArray().forEach(function (f) {
-              if (JSON.stringify(f.get('note')) === key) {
-                f.changed();
-              }
-            });
-            // Set canvas back to the vm's note
-            vm.drawNote(vm.note, false);
-          }, 'image/png');
-        }
+      const vm = this;
+      const noteCanvas = this.$refs.textpreview;
+
+      const ctx = noteCanvas.getContext('2d');
+
+      const font =
+        '16px "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif';
+
+      // Measure text
+      ctx.font = font;
+
+      const metrics = ctx.measureText(note.text);
+
+      note.size = [
+        Math.ceil(metrics.width) + noteOffset + notePadding,
+        16 + notePadding + noteOffset,
+      ];
+
+      noteCanvas.width = note.size[0];
+      noteCanvas.height = note.size[1];
+
+      // Canvas resize resets context state
+      ctx.font = font;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+
+      const x = noteOffset + notePadding;
+      const y = notePadding;
+
+      // Outline
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.strokeText(note.text, x, y);
+
+      // Fill
+      ctx.fillStyle = note.colour;
+      ctx.fillText(note.text, x, y);
+
+      if (save) {
+        const key = JSON.stringify(note);
+
+        vm.notes[key] = '';
+
+        noteCanvas.toBlob(function (blob) {
+          vm.notes[key] = window.URL.createObjectURL(blob);
+
+          vm.features.getArray().forEach(function (f) {
+            if (JSON.stringify(f.get('note')) === key) {
+              f.changed();
+            }
+          });
+
+          vm.drawNote(vm.note, false);
+        }, 'image/png');
       }
     },
     getNoteUrl: function (note) {

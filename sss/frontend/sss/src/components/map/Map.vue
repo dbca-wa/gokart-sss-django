@@ -947,9 +947,15 @@ export default {
           this.vm = vm;
         };
         this._drawSVG.prototype.draw = function () {
-          var canvas = $('<canvas>');
-          canvas.attr({ width: this.dims[0], height: this.dims[1] });
-          if (this.imagesToDraw === 0) return;
+          var canvas = document.createElement('canvas');
+
+          canvas.width = this.dims[0];
+          canvas.height = this.dims[1];
+
+          if (this.imagesToDraw === 0) {
+            return;
+          }
+
           if (Array.isArray(this.svgstring)) {
             for (var i = 0; i < this.svgstring.length; i++) {
               this._drawImage(canvas, this.svgstring[i]);
@@ -960,32 +966,35 @@ export default {
         };
         this._drawSVG.prototype._drawImage = function (canvas, svgstr) {
           var self = this;
-          // console.log("%cthis._drawSVG.prototype", "background-color: pink; color: white;")
-          // console.log(this);
-          // console.log(canvas);
-          // console.log(svgstr);
-          canvas.drawImage({
-            source:
-              'data:image/svg+xml;utf8,' +
-              encodeURIComponent(self.vm.tintSVG(svgstr, self.tints)),
-            fromCenter: false,
-            x: 0,
-            y: 0,
-            width: self.dims[0],
-            height: self.dims[1],
-            load: function () {
-              //console.log('drawSVG: Canvas drawn for '+ self.key)
-              self.imagesToDraw -= 1;
-              if (self.imagesToDraw === 0) {
-                canvas.get(0).toBlob(function (blob) {
-                  self.vm.svgBlobs[self.key] = window.URL.createObjectURL(blob);
-                  //console.log("_drawSVG._drawImage svgBlobs : "  + self.key )
-                  self.resolve();
-                }, 'image/png');
-                canvas = null;
-              }
-            },
-          });
+
+          var dataUrl =
+            'data:image/svg+xml;utf8,' +
+            encodeURIComponent(self.vm.tintSVG(svgstr, self.tints));
+
+          var img = new Image();
+
+          img.onload = function () {
+            var ctx = canvas.getContext('2d');
+
+            ctx.drawImage(img, 0, 0, self.dims[0], self.dims[1]);
+
+            self.imagesToDraw -= 1;
+
+            if (self.imagesToDraw === 0) {
+              canvas.toBlob(function (blob) {
+                self.vm.svgBlobs[self.key] = window.URL.createObjectURL(blob);
+
+                self.resolve();
+              }, 'image/png');
+            }
+          };
+
+          img.onerror = function (err) {
+            console.error('Failed to load SVG image', err);
+            self.reject?.(err);
+          };
+
+          img.src = dataUrl;
         };
       }
 
