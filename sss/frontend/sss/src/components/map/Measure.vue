@@ -47,7 +47,7 @@ export default {
       addFeatureGeometryListener: null,
       deleteFeatureGeometryListener: null,
       deleteFeatureAllGeometriesListener: null,
-      _measureLayers: [],
+      measureLayers: [],
     }
   },
   // parts of the template to be computed live
@@ -190,7 +190,7 @@ export default {
         vm.measuring(feature, null, true, false, false, 'changeUnit', true);
       });
 
-      $.each(vm._measureLayers, function (index, layer) {
+      $.each(vm.measureLayers, function (index, layer) {
         layer[1].forEach(function (feature) {
           var tool = vm.annotations.getTool(feature.get('toolName'));
           if (tool.measureLength) {
@@ -212,7 +212,7 @@ export default {
         vm.measuring(feature, null, false, true, false, 'changeUnit', true);
       });
 
-      $.each(vm._measureLayers, function (index, layer) {
+      $.each(vm.measureLayers, function (index, layer) {
         layer[1].forEach(function (feature) {
           var tool = vm.annotations.getTool(feature.get('toolName'));
           if (tool.measureArea) {
@@ -230,7 +230,7 @@ export default {
     },
     measureFeature: function (newValue) {
       var vm = this;
-      $.each(this._measureLayers, function (index, layer) {
+      $.each(this.measureLayers, function (index, layer) {
         var mapLayer = vm.map.getMapLayer(layer[0]);
         if (mapLayer && !vm.active.isHidden(mapLayer)) {
           vm.enableLayerMeasurement(layer, newValue);
@@ -547,7 +547,7 @@ export default {
       );
       //add measure tooltips when adding annotation layer and measureFeature is true
       vm.map.olMap.on('addLayer', function (ev) {
-        var layer = vm._measureLayers.find(function (l) {
+        var layer = vm.measureLayers.find(function (l) {
           return l[0] === ev.mapLayer.get('id');
         });
         if (layer) {
@@ -562,7 +562,7 @@ export default {
 
       //remove measure tooltips when removing annotation layer
       vm.map.olMap.on('removeLayer', function (ev) {
-        var layer = vm._measureLayers.find(function (l) {
+        var layer = vm.measureLayers.find(function (l) {
           return l[0] === ev.mapLayer.get('id');
         });
         if (layer) {
@@ -649,7 +649,7 @@ export default {
       );
       //initialize measure layers
       if (vm.measureFeature) {
-        $.each(vm._measureLayers, function (index, layer) {
+        $.each(vm.measureLayers, function (index, layer) {
           if (vm.active.isHidden(vm.map.getMapLayer(layer[0])) === false) {
             vm.enableLayerMeasurement(layer, true);
           }
@@ -661,8 +661,8 @@ export default {
     initialiseMeasureToolEvents() {},
     //layer can be layer id, layer object
     register: function (layer, features, filter) {
-      this._measureLayers = this._measureLayers || [];
-      this._measureLayers.push([
+      this.measureLayers = this.measureLayers || [];
+      this.measureLayers.push([
         layer['id'] || layer,
         features || null,
         filter || null,
@@ -682,12 +682,12 @@ export default {
     clickAssistantButton: function () {
       this.clearMeasure();
     },
-    //layer can be layerid, layer object, and memeber of this._measureLayers
+    //layer can be layerid, layer object, and memeber of this.measureLayers
     enableLayerMeasurement: function (layer, enable) {
       var vm = this;
       layer = Array.isArray(layer)
         ? layer
-        : this._measureLayers.find(function (l) {
+        : this.measureLayers.find(function (l) {
             return l[0] === (layer['id'] || layer);
           });
       if (!layer) return;

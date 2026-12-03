@@ -375,8 +375,6 @@
 <script>
 import { debounce } from 'lodash-es';
 
-import { isProxy, toRaw } from 'vue';
-
 import localforage from 'localforage';
 import hash from 'object-hash';
 import kjua from 'kjua';
