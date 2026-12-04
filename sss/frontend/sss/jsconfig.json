@@ -1,11 +1,15 @@
 {
   "compilerOptions": {
-    "ignoreDeprecations": "6.0",
+    "target": "ESNext",
+    "module": "ESNext",
     "moduleResolution": "Bundler",
-    "baseUrl": ".",
+    "checkJs": true,
+    "allowJs": true,
     "paths": {
-      "@/*": ["src/*"]
-    }
+      "@/*": ["./src/*"]
+    },
+    "types": ["vite/client"]
   },
-  "include": ["src/**/*.js", "src/**/*.vue"]
+  "include": ["src/**/*.js", "src/**/*.vue"],
+  "exclude": ["node_modules", "../../static/sss_vue"]
 }
