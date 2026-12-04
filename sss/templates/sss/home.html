@@ -3,52 +3,36 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <!-- Cordova CSP -->
-    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob: filesystem: mediastream:;">
-    
-    <!-- Unicode is great -->
-    <meta charset="utf-8" />
-    <title>gokart - Loading</title>
+    <head>   
+        <meta charset="utf-8" />
+        <title>Spatial Support System | Department of Biodiversity, Conservation and Attractions</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon"
+            href="{% static 'sss/images/favicon.svg' %}"
+            sizes="any"
+            type="image/svg+xml" />
 
-    <!-- Disable awful IE compatibility mode -->
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <link rel="icon"
+            href="{% static 'sss/images/favicon-256.png' %}"
+            type="image/png" />
+        {% vite_hmr_client app='default' %}
+        {% vite_asset vue3_entry_script app='default' %}
+    </head>
 
-    <!-- Force fit-to-viewport sizing on mobile -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <body>
+        <!-- 
+        TODO: Is this really necessary? Was it just to pre-warm the geoserver?
+        If so, we should probably just do that in the backend instead of loading an iframe in the frontend.
+        <iframe src="{{ kmi_url }}/web/" style="width:100%;" hidden></iframe> -->
 
-    
-    <link rel="icon"
-          href="{% static 'sss/images/favicon.svg' %}"
-          sizes="any"
-          type="image/svg+xml" />
-
-    <link rel="icon"
-          href="{% static 'sss/images/favicon-256.png' %}"
-          type="image/png" />
-
-    {% vite_hmr_client app='default' %}
-    {% vite_asset vue3_entry_script app='default' %}
-</head>
-
-<body>
-
-
-    <!-- 
-    TODO: Is this really necessary? Was it just to pre-warm the geoserver?
-    If so, we should probably just do that in the backend instead of loading an iframe in the frontend.
-    <iframe src="{{ kmi_url }}/web/" style="width:100%;" hidden></iframe> -->
-
-    <script>
-        window._env = {
-            {% if weatherforecast_url %}
-            weatherForecastUrl: "{{ weatherforecast_url }}",
-            {% endif %}
-        };
-    </script>
-
-    <app id="app"></app>
-
-    <script src="/api/environment_config.js"></script>
-</body>
+        <script>
+            window._env = {
+                {% if weatherforecast_url %}
+                weatherForecastUrl: "{{ weatherforecast_url }}",
+                {% endif %}
+            };
+        </script>
+        <app id="app"></app>
+        <script src="/api/environment_config.js"></script>
+    </body>
 </html>
