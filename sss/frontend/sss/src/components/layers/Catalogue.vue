@@ -580,16 +580,24 @@ export default {
       const id = (l.id || '').toLowerCase().trim();
       return id.startsWith('kaartdijin-boodja');
     },
-
+    /**
+     * @param {{ name: string }[]} tags
+     * @param {string} search
+     * @returns {boolean}
+     */
     containsTag(tags, search) {
-      for (let tag of tags) {
+      if (!tags) {
+        return false;
+      }
+
+      for (const tag of tags) {
         if (tag.name.toLowerCase().includes(search)) {
           return true;
         }
       }
+
       return false;
     },
-
     // helper to populate the catalogue from a remote service
     loadRemoteCatalogue: function (callback, failedCallback) {
       var vm = this;
