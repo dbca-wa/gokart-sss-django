@@ -900,7 +900,8 @@ export default {
               // load svg
               //console.log('addSVG: Cache miss for '+ self.key)
               var req = new window.XMLHttpRequest();
-              req.withCredentials = true;
+              // TODO: Remove the withCredentials as not sure we really need it for a generic svg symbol image?
+              // req.withCredentials = true;
               req.onload = function () {
                 if (!this.responseText) {
                   return;
