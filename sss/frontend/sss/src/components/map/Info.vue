@@ -141,13 +141,8 @@ export default {
   // methods callable from inside the template
   methods: {
     initialiseInfo() {
-      this.infoStatus.phaseEnd('gk-init');
-      this.infoStatus.phaseBegin('initialize', 20, 'Initialize', true, false);
-
       // display hover popups
       this.map.olMap.on('pointermove', this.onPointerMove);
-
-      this.infoStatus.phaseEnd('initialize');
     },
     // update the panel content
     onPointerMove: function (event) {
