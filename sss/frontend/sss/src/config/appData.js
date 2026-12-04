@@ -7,3 +7,13 @@ export const importSpatialFileTypes = ''; //".json,.geojson,.gpx,.gpkg" TODO: Lo
 
 export const importSpatialFileTypeDesc =
   'Support GeoJSON(.geojson .json), GPS data(.gpx), GeoPackage(.gpkg), 7zip(.7z), TarFile(.tar.gz,tar.bz,tar.xz),ZipFile(.zip)';
+
+export const matrixSets = {
+  'EPSG:4326': {
+    1024: {
+      name: 'gda94',
+      minLevel: 0,
+      maxLevel: 17,
+    },
+  },
+};
