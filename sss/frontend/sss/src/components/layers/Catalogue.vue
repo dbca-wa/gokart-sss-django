@@ -37,7 +37,7 @@
                 class="switch-input"
                 title="Toggle all filtered layers"
                 type="checkbox"
-                @change="toggleAll($event.target.checked, $event)"
+                @change="toggleAll"
               />
               <label class="switch-paddle" for="ctlgswall">
                 <span class="show-for-sr">Toggle all</span>
@@ -175,6 +175,7 @@ import { useUserStore } from '@/stores/user';
 import { useStateStore } from '@/stores/state';
 import { useSettingsStore } from '@/stores/settings';
 import { useExportStore } from '@/stores/export';
+import { useLayoutStore } from '@/stores/layout';
 
 // TODO: Discard if unused (looks unused)
 // Vue.filter("lessThan", function (value, length) {
@@ -182,12 +183,6 @@ import { useExportStore } from '@/stores/export';
 // });
 
 export default {
-  store: {
-    screenHeight: 'layout.screenHeight',
-    leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
-    activeMenu: 'activeMenu',
-    activeSubmenu: 'activeSubmenu',
-  },
   setup() {
     return {
       env,
@@ -242,11 +237,23 @@ export default {
     layers() {
       return useLayersStore().component;
     },
+    leftPanelHeadHeight() {
+      return useLayoutStore().leftPanelHeadHeight;
+    },
     activeReady() {
       return useActiveStore().ready;
     },
     active() {
       return useActiveStore().component;
+    },
+    activeMenu() {
+      return useStateStore().activeMenu;
+    },
+    activeSubmenu() {
+      return useStateStore().activeSubmenu;
+    },
+    screenHeight() {
+      return useLayoutStore().screenHeight;
     },
     isReady() {
       return this.olMapReady && this.layersReady && this.activeReady;
@@ -436,68 +443,75 @@ export default {
     setup: function () {
       this.adjustHeight();
     },
-    preview: function (l) {
-      if (
-        !l ||
-        !l.mapLayerId ||
-        !l.mapLayerId.includes('resource_tracking_history')
-      ) {
-        if (this.layer === l) {
-          return;
-        }
-        if (this.layer.preview) {
-          this.layer.preview.setMap(null);
-        }
-        if (!l) {
-          this.layer = {};
-          return;
-        }
-        if (!l.preview) {
-          l.preview = new OverviewMap({
-            className: 'ol-overviewmap ol-previewmap',
-            layers: [
-              this.map['create' + l.type](
-                $.extend({}, l, { refresh: 0, previewLayer: true }),
-              ),
-            ],
-            collapsed: false,
-            collapsible: false,
-            minRatio: 1,
-            maxRatio: 1,
-            view: new View({
-              projection: 'EPSG:4326',
-            }),
-          });
-        }
-        let previewMap =
-          l.preview.element.getElementsByClassName('ol-overviewmap-map');
-        if (previewMap.length > 0) {
-          previewMap[0].style.width = '100%';
-          previewMap[0].style.height = '100%';
-          previewMap[0].style.border = '0';
-          previewMap[0].style.margin = '0';
-        }
-        l.preview.setMap(this.map.olMap);
-        var previewEl = $(l.preview.getOverviewMap().getViewport());
-        this.layer = l;
-        if (!previewEl.find('.layerdetails').length > 0) {
-          this.$nextTick(function () {
+    preview(layer) {
+      if (layer?.mapLayerId?.includes('resource_tracking_history')) {
+        return;
+      }
+
+      if (this.layer === layer) {
+        return;
+      }
+
+      this.layer?.preview?.setMap(null);
+
+      if (!layer) {
+        this.layer = {};
+        return;
+      }
+
+      if (!layer.preview) {
+        layer.preview = new OverviewMap({
+          className: 'ol-overviewmap ol-previewmap',
+          layers: [this.map[`create${layer.type}`](layer)],
+          collapsed: false,
+          collapsible: false,
+          view: new View({
+            projection: 'EPSG:4326',
+          }),
+        });
+      }
+
+      const previewMap = layer.preview.element.querySelector(
+        '.ol-overviewmap-map',
+      );
+
+      if (previewMap instanceof HTMLElement) {
+        previewMap.style.width = '100%';
+        previewMap.style.height = '100%';
+        previewMap.style.border = '0';
+        previewMap.style.margin = '0';
+      }
+
+      layer.preview.setMap(this.map.olMap);
+
+      const previewEl = $(layer.preview.getOverviewMap().getViewport());
+
+      this.layer = layer;
+
+      if (previewEl.find('.layerdetails').length === 0) {
+        this.$nextTick(() => {
+          if (this.$refs.layerdetails instanceof HTMLElement) {
             previewEl.prepend(this.$refs.layerdetails.innerHTML);
-          });
-        }
-        let stopeventElement = document.getElementsByClassName(
-          'ol-overlaycontainer-stopevent',
-        );
-        if (stopeventElement.length > 0) {
-          stopeventElement[0].style.zIndex = '';
-        }
+          }
+        });
+      }
+
+      const stopEventElement = document.querySelector(
+        '.ol-overlaycontainer-stopevent',
+      );
+
+      if (stopEventElement instanceof HTMLElement) {
+        stopEventElement.style.zIndex = '';
       }
     },
-    toggleAll: function (checked) {
-      var switches = $(this.$el).find('input.ctlgsw');
-      switches.attr('checked', !checked).trigger('click');
-    },
+    toggleAll(event) {
+      const checked = event.target.checked;
 
+      $(this.$el)
+        .find('input.ctlgsw')
+        .prop('checked', !checked)
+        .trigger('click');
+    },
     // helper function to simulate a <label> style click on a row
     onToggle: function (index) {
       $(this.$el)
@@ -580,7 +594,6 @@ export default {
       var req = new window.XMLHttpRequest();
       req.withCredentials = true;
       req.onload = function () {
-        var checkingLayer = null;
         var layers = [];
 
         JSON.parse(this.responseText).forEach(function (l) {
@@ -622,11 +635,10 @@ export default {
           ) {
             l.refresh = 120;
           }
-          if (!checkingLayer) {
-            checkingLayer = l;
-          }
           layers.push(l);
         });
+
+        const checkingLayer = layers[0] ?? null;
 
         if (checkingLayer) {
           checkPermission(
@@ -636,7 +648,7 @@ export default {
               '/change/',
             'GET',
             function (allowed) {
-              vm.whoami.editLayer = allowed;
+              useUserStore().setEditLayer(allowed);
               vm.catalogue.extend(layers);
               /*var my_array = vm.catalogue.getArray()
                 var arrayLength = my_array.length;
@@ -646,7 +658,7 @@ export default {
             },
           );
         } else {
-          vm.whoami.editLayer = false;
+          useUserStore().setEditLayer(false);
           vm.catalogue.extend(layers);
           callback();
         }
