@@ -120,13 +120,13 @@
                   @click.stop
                 >
                   <input
-                    id="ctlgsw{{ $index }}"
+                    :id="`ctlgsw${index}`"
                     class="switch-input ctlgsw"
                     :checked="getMapLayer(l) !== undefined"
                     type="checkbox"
                     @change="onLayerChange(l, $event.target.checked, $event)"
                   />
-                  <label class="switch-paddle" for="ctlgsw{{ $index }}">
+                  <label class="switch-paddle" :for="`ctlgsw${index}`">
                     <span class="show-for-sr">Toggle layer</span>
                   </label>
                 </div>
