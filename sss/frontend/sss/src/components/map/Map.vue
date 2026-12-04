@@ -16,6 +16,7 @@
 </template>
 
 <script>
+// @ts-nocheck
 import OlMap from 'ol/Map';
 
 import Feature from 'ol/Feature';
@@ -86,7 +87,7 @@ const bgPng = assetUrl('../../assets/images/bg.png', import.meta.url);
 
 import { isKbLayer, getLayerId, getLayerUrl } from '@/utils';
 
-import { fixedScales } from '@/config/appData.js';
+import { fixedScales, matrixSets } from '@/config/appData.js';
 
 import gkInfo from './Info.vue';
 import gkScales from './Scales.vue';
@@ -107,7 +108,6 @@ import { useStateStore } from '@/stores/state';
 export default {
   store: {
     resolutions: 'resolutions',
-    matrixSets: 'matrixSets',
     dpmm: 'dpmm',
     view: 'view',
     displayGraticule: 'settings.graticule',
@@ -296,7 +296,7 @@ export default {
       };
 
       // generate matrix IDs from name and level number
-      $.each(this.matrixSets, function (projection, innerMatrixSets) {
+      $.each(matrixSets, function (projection, innerMatrixSets) {
         $.each(innerMatrixSets, function (tileSize, matrixSet) {
           var matrixIds = new Array(
             matrixSet.maxLevel - matrixSet.minLevel + 1,
@@ -2425,7 +2425,7 @@ export default {
       // });
 
       // create a tile grid using the stock KMI resolutions
-      var matrixSet = this.matrixSets[layer.projection][layer.tileSize];
+      var matrixSet = matrixSets[layer.projection][layer.tileSize];
       var tileGrid = new WMTSTileGrid({
         origin: getTopLeft([-180, -90, 180, 90]),
         resolutions: this.resolutions,
@@ -2626,7 +2626,7 @@ export default {
       }
       // wmts_url: env.kmiService+ "/gwc/service/wmts"
       // create a tile grid using the stock KMI resolutions
-      var matrixSet = this.matrixSets[layer.projection][layer.tileSize];
+      var matrixSet = matrixSets[layer.projection][layer.tileSize];
       var tileGrid = new WMTSTileGrid({
         origin: getTopLeft([-180, -90, 180, 90]),
         resolutions: this.resolutions,
