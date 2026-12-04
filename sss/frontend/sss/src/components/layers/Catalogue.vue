@@ -331,6 +331,8 @@ export default {
       true,
       true,
     );
+    // TODO: There may be a better place to do this
+    useLayoutStore().initialise();
   },
   methods: {
     getLayerId,
