@@ -77,7 +77,6 @@ class Command(BaseCommand):
                     ):
                         csw_obj.identifier = cd["identifier"]
                         csw_obj.json_data = json.dumps(cd)
-                        # csw_obj.active=True
                         csw_obj.updated = timezone.now()
                         csw_obj.removed_from_csw = False
                         csw_obj.save()
@@ -117,8 +116,6 @@ class Command(BaseCommand):
             logger.info(
                 f"CSW catalogue synced successfully in {duration_seconds} seconds."
             )
-
-        #            print (data)
 
         except Exception:
             logger.exception(
