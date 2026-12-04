@@ -13,6 +13,7 @@ export const useUserStore = defineStore('user', {
       email: null,
       username: null,
       isInternalDBCA: false,
+      editLayer: false,
     },
   }),
 
@@ -23,11 +24,16 @@ export const useUserStore = defineStore('user', {
       this.error = null;
     },
 
+    setEditLayer(value) {
+      this.whoami.editLayer = value;
+    },
+
     loadMockUser() {
       this.setWhoami({
         email: 'oak@example.com',
         username: 'oak',
         isInternalDBCA: true,
+        editLayer: true,
       });
     },
 
