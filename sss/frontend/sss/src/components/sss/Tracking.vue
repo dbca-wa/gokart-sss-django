@@ -484,6 +484,7 @@ import { useInfoStore } from '@/stores/info';
 import { useCatalogueStore } from '@/stores/catalogue';
 import { useExportStore } from '@/stores/export';
 import { useUserStore } from '@/stores/user';
+import { assetUrl } from '@/utils/assets';
 
 export default {
   store: {
@@ -957,11 +958,24 @@ export default {
         } else if (f.get('source_device_type') === 'tracplus') {
           f.set(
             'icon',
-            [externalESvg, '/symbols/device/' + f.get('symbolid') + '.svg'],
+            [
+              externalESvg,
+              assetUrl(
+                `../../assets/symbols/device/${f.get('symbolid')}.svg`,
+                import.meta.url,
+              ),
+            ],
             true,
           );
         } else {
-          f.set('icon', '/symbols/device/' + f.get('symbolid') + '.svg', true);
+          f.set(
+            'icon',
+            assetUrl(
+              `../../assets/symbols/device/${f.get('symbolid')}.svg`,
+              import.meta.url,
+            ),
+            true,
+          );
         }
         f.set('tint', tint, true);
         f.set('originalTint', tint, true);
