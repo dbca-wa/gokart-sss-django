@@ -466,10 +466,10 @@ import { editResource, getDateRange, nextDate, checkPermission } from '@/utils';
 
 import env from '@/config/env';
 
-import directionSvg from '/symbols/device/direction.svg';
-import externalDSvg from '/symbols/device/external_d.svg';
-import dfesGenericSvg from '/symbols/device/dfes_generic.svg';
-import externalESvg from '/symbols/device/external_e.svg';
+import directionSvg from '@/assets/symbols/device/direction.svg';
+import externalDSvg from '@/assets/symbols/device/external_d.svg';
+import dfesGenericSvg from '@/assets/symbols/device/dfes_generic.svg';
+import externalESvg from '@/assets/symbols/device/external_e.svg';
 
 import { useActiveStore } from '@/stores/active';
 import { useSystemSettingStore } from '@/stores/systemSetting';
