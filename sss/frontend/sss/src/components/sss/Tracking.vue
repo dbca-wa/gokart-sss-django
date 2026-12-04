@@ -448,11 +448,14 @@ class="expanded secondary button" :class="{'selected': t.name == annotations.too
   </div>
 </template>
 <script>
+// @ts-nocheck
+
 import { debounce } from 'lodash-es';
 
 import Feature from 'ol/Feature';
 import Collection from 'ol/Collection';
 
+import Text from 'ol/style/Text';
 import Style from 'ol/style/Style';
 import Stroke from 'ol/style/Stroke';
 import Icon from 'ol/style/Icon';
@@ -585,7 +588,7 @@ export default {
       return useMapStore()?.component;
     },
     active: function () {
-      return useActiveStore();
+      return useActiveStore().component;
     },
     whoami() {
       return useUserStore().whoami;
@@ -627,10 +630,10 @@ export default {
       return moment().format('YYYY-MM-DD') + 'T23:59';
     },
     isTrackingMapLayerHidden: function () {
-      return this.active.component?.isHidden(this.trackingMapLayer);
+      return this.active?.isHidden(this.trackingMapLayer);
     },
     isHistoryMapLayerHidden: function () {
-      return this.active.component?.isHidden(this.historyMapLayer);
+      return this.active?.isHidden(this.historyMapLayer);
     },
     selectedFeatures: function () {
       return this.annotations?.getSelectedFeatures('tracking');
@@ -878,7 +881,7 @@ export default {
           if (
             res < 0.003 &&
             vm.resourceLabels &&
-            !vm.active.component?.isHidden(vm.map.getMapLayer(layerId))
+            !vm.active?.isHidden(vm.map.getMapLayer(layerId))
           ) {
             style[0].getText().setText(feat.get('label'));
           } else {
@@ -1589,7 +1592,7 @@ export default {
       $.each(
         [this.trackingMapLayer, this.historyMapLayer],
         function (index, mapLayer) {
-          if (mapLayer && !vm.active.component?.isHidden(mapLayer)) {
+          if (mapLayer && !vm.active?.isHidden(mapLayer)) {
             mapLayer.changed();
           }
         },
@@ -1836,7 +1839,7 @@ export default {
       // enable resource tracking layer, if disabled
       if (!this.trackingMapLayer) {
         this.catalogue.onLayerChange(this.trackingLayer, true);
-      } else if (this.active.component?.isHidden(this.trackingMapLayer)) {
+      } else if (this.active?.isHidden(this.trackingMapLayer)) {
         this.active.toggleHidden(this.trackingMapLayer);
       }
 
