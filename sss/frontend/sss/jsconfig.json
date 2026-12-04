@@ -5,10 +5,20 @@
     "moduleResolution": "Bundler",
     "checkJs": true,
     "allowJs": true,
+    "strict": false,
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "noImplicitThis": false,
+    "useUnknownInCatchVariables": false,
     "paths": {
       "@/*": ["./src/*"]
     },
     "types": ["vite/client"]
+  },
+  "vueCompilerOptions": {
+    "target": 3,
+    "extensions": [".vue"],
+    "strictTemplates": false
   },
   "include": ["src/**/*.js", "src/**/*.vue"],
   "exclude": ["node_modules", "../../static/sss_vue"]
