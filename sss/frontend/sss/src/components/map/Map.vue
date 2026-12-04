@@ -87,7 +87,7 @@ const bgPng = assetUrl('../../assets/images/bg.png', import.meta.url);
 
 import { isKbLayer, getLayerId, getLayerUrl } from '@/utils';
 
-import { fixedScales, matrixSets } from '@/config/appData.js';
+import { fixedScales, matrixSets, resolutions } from '@/config/appData.js';
 
 import gkInfo from './Info.vue';
 import gkScales from './Scales.vue';
@@ -107,7 +107,6 @@ import { useStateStore } from '@/stores/state';
 
 export default {
   store: {
-    resolutions: 'resolutions',
     dpmm: 'dpmm',
     view: 'view',
     displayGraticule: 'settings.graticule',
@@ -1336,6 +1335,7 @@ export default {
       var badTiles = 0;
       var tileLoader = tileSource.getTileLoadFunction();
       return function (tile, src) {
+        console.log('WMTS', src);
         if (numLoadingTiles === 0) {
           tileLayer.progress = 'loading';
           badTiles = 0;
@@ -1629,7 +1629,7 @@ export default {
         params: options.params,
         tileGrid: new TileGrid({
           extent: [-180, -90, 180, 90],
-          resolutions: this.resolutions,
+          resolutions: resolutions,
           tileSize: [1024, 1024],
         }),
       });
@@ -2426,12 +2426,37 @@ export default {
 
       // create a tile grid using the stock KMI resolutions
       var matrixSet = matrixSets[layer.projection][layer.tileSize];
+
+      console.log(layer.projection);
+      console.log(layer.tileSize);
+      console.log(matrixSets[layer.projection]);
+      console.log(matrixSets[layer.projection][layer.tileSize]);
+
       var tileGrid = new WMTSTileGrid({
         origin: getTopLeft([-180, -90, 180, 90]),
-        resolutions: this.resolutions,
+        resolutions: resolutions,
         matrixIds: matrixSet.matrixIds,
         tileSize: layer.tileSize,
       });
+
+
+      const orig = tileGrid.getTileCoordForCoordAndResolution;
+
+      tileGrid.getTileCoordForCoordAndResolution = function (
+        coord,
+        resolution,
+      ) {
+        const result = orig.call(this, coord, resolution);
+
+        console.log({
+          coord,
+          resolution,
+          tileCoord: result,
+          origin: this.getOrigin(),
+        });
+
+        return result;
+      };
 
       // override getZForResolution on tile grid object;
       // for weird zoom levels, the default is to round up or down to the
@@ -2629,7 +2654,7 @@ export default {
       var matrixSet = matrixSets[layer.projection][layer.tileSize];
       var tileGrid = new WMTSTileGrid({
         origin: getTopLeft([-180, -90, 180, 90]),
-        resolutions: this.resolutions,
+        resolutions: resolutions,
         matrixIds: matrixSet.matrixIds,
         tileSize: layer.tileSize,
       });
