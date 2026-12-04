@@ -3,6 +3,14 @@ export const fixedScales = [
   3000, 5000, 10000, 25000,
 ];
 
+export const resolutions = [
+  0.17578125, 0.087890625, 0.0439453125, 0.02197265625, 0.010986328125,
+  0.0054931640625, 0.00274658203125, 0.001373291015625, 0.0006866455078125,
+  0.0003433227539062, 0.0001716613769531, 858306884766e-16, 429153442383e-16,
+  214576721191e-16, 107288360596e-16, 53644180298e-16, 26822090149e-16,
+  13411045074e-16,
+];
+
 export const importSpatialFileTypes = ''; //".json,.geojson,.gpx,.gpkg" TODO: Looks like this was disabled in legacy. Can we bring some filetype strictness back in?
 
 export const importSpatialFileTypeDesc =
