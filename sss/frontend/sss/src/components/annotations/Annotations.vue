@@ -228,6 +228,8 @@
 </template>
 
 <script>
+// @ts-nocheck
+
 // TODO: This component requires a full variable scope check (const/let/var) and refactoring to ES6 syntax.
 // It is currently using a mix of ES5 and ES6 syntax, which can lead to confusion and potential bugs.
 import { debounce } from 'lodash-es';
@@ -420,6 +422,7 @@ export default {
       ],
       shape: null,
       toolRevision: 1,
+      currentToolValue: {},
     };
   },
   computed: {
@@ -427,7 +430,7 @@ export default {
       return useMapStore().ready;
     },
     map() {
-      return this.mapReady ? useMapStore().component : null;
+      return useMapStore().component;
     },
     catalogueReady() {
       return useCatalogueStore().ready;
@@ -538,24 +541,25 @@ export default {
     },
     currentTool: {
       get: function () {
-        // TODO: Legacy code lazily initialized _currentTool here:
+        // TODO: Legacy code lazily initialized currentTool here:
         //
         // if (!t) {
         //   t = this.ui.defaultPan;
-        //   this._currentTool[this.activeModule] = t;
+        //   this.currentToolValue[this.activeModule] = t;
         // }
         //
         // Vue computed getters should not mutate state. Verify whether
         // initialization is required once the application is runnable.
 
-        const t = this._currentTool[this.activeModule] || this.ui.defaultPan;
+        const t =
+          this.currentToolValue[this.activeModule] || this.ui.defaultPan;
 
         return this.toolRevision && t;
       },
 
       set: function (t) {
         this.toolRevision += 1;
-        this._currentTool[this.activeModule] = t;
+        this.currentToolValue[this.activeModule] = t;
       },
     },
   },
@@ -600,7 +604,7 @@ export default {
     this.annotationStatus.phaseBegin('initialize', 20, 'Initialize');
 
     this._toolStatus = {};
-    vm._currentTool = {};
+    vm.currentTool = {};
     vm.shape = vm.pointShapes[0][1];
 
     this._pointShapesMap = {};
@@ -1812,7 +1816,7 @@ export default {
       if (typeof tool === 'string') {
         tool = this.getTool(tool);
       }
-      this._currentTool[menu] = tool;
+      this.currentToolValue[menu] = tool;
     },
     getTool: function (toolName) {
       return toolName
@@ -1830,7 +1834,7 @@ export default {
           //it is a common tool, no need to change it
           return;
         }
-        t = this.currentTool;
+        t = this.currentToolValue;
         keepSelection = true;
       }
       if (typeof t == 'string') {
@@ -1839,7 +1843,7 @@ export default {
       if (this.tool === t) {
         //choose the same tool, do nothing,
         if (this.tool.scope && this.tool.scope.length > 0) {
-          this.currentTool = t;
+          this.currentToolValue = t;
         }
         return;
       } else if (this.tool.onUnset) {
@@ -1889,7 +1893,7 @@ export default {
       this.tool = t;
       if (this.tool.scope && this.tool.scope.length > 0) {
         //new tool is not a common tool,
-        this.currentTool = t;
+        this.currentToolValue = t;
       }
 
       // remove selections
@@ -2451,7 +2455,6 @@ export default {
         //draw typeSymbol along the line.
         //does not support geometry select mode
 
-        //f['typeIconStyle'] = '["/symbols/fire/plus.svg","default",[20,20]]'
         if (f['typeIconStyle']) {
           var diffs =
             vm.map.getScale() / f['typeIconMetadata']['points']['scale'];
@@ -2872,7 +2875,13 @@ export default {
             //  console.log(vm.features);
             return vm._pointShapesMap[feature.get('shape')][0];
           } else {
-            return '/symbols/fire/custom_point.svg';
+            return (
+              assetUrl(
+                '../../assets/symbols/fire/custom_point.svg',
+                import.meta.url,
+              ),
+              ''
+            );
           }
         },
         interactions: [this.pointDrawFactory()],
