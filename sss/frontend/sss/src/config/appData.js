@@ -1,0 +1,27 @@
+export const fixedScales = [
+  0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 80, 100, 125, 250, 500, 1000, 2000,
+  3000, 5000, 10000, 25000,
+];
+
+export const resolutions = [
+  0.17578125, 0.087890625, 0.0439453125, 0.02197265625, 0.010986328125,
+  0.0054931640625, 0.00274658203125, 0.001373291015625, 0.0006866455078125,
+  0.0003433227539062, 0.0001716613769531, 858306884766e-16, 429153442383e-16,
+  214576721191e-16, 107288360596e-16, 53644180298e-16, 26822090149e-16,
+  13411045074e-16,
+];
+
+export const importSpatialFileTypes = ''; //".json,.geojson,.gpx,.gpkg" TODO: Looks like this was disabled in legacy. Can we bring some filetype strictness back in?
+
+export const importSpatialFileTypeDesc =
+  'Support GeoJSON(.geojson .json), GPS data(.gpx), GeoPackage(.gpkg), 7zip(.7z), TarFile(.tar.gz,tar.bz,tar.xz),ZipFile(.zip)';
+
+export const matrixSets = {
+  'EPSG:4326': {
+    1024: {
+      name: 'gda94',
+      minLevel: 0,
+      maxLevel: 17,
+    },
+  },
+};

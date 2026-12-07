@@ -1,11 +1,12 @@
 # Third-Party
-from django import http
 from django import shortcuts
-from django.views.generic import base
-from django.contrib import auth
-from django import conf
 from django.shortcuts import redirect
+from django.utils.decorators import method_decorator
+from django.views.decorators.clickjacking import xframe_options_exempt
+from django.views.generic import base
 
+
+@method_decorator(xframe_options_exempt, name="dispatch")
 class HomePage(base.TemplateView):
     """Home page view."""
 
@@ -26,15 +27,16 @@ class HomePage(base.TemplateView):
         """
         # Construct Context
         context: dict[str, Any] = {}
-        
+
         if request.user.is_authenticated:
             return shortcuts.render(request, self.template_name, context)
         else:
             return shortcuts.render(request, self.error_template, context)
         # Render Template and Return
 
+
 def sss_redirect(request):
-    return redirect('home')
+    return redirect("home")
 
 
 def debug_page(request):
@@ -42,6 +44,3 @@ def debug_page(request):
     if request.user.is_authenticated:
         return shortcuts.render(request, "sss/debug.html", context)
     return shortcuts.render(request, "sss/error_message.html", context)
-
-
-        
