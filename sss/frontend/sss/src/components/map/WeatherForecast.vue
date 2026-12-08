@@ -104,34 +104,12 @@ export default {
     },
   },
   mounted() {
-    this._weatherforecastStatus = this.loading.register(
-      'weatherforecast',
-      'Weather Forecast Component',
-    );
-
-    this._weatherforecastStatus.phaseBegin(
-      'gk-init',
-      80,
-      "Listen 'gk-init' event",
-      true,
-      true,
-    );
     useWeatherForecastStore().setComponent(this);
   },
   // methods callable from inside the template
   methods: {
     initialiseWeatherForecast() {
       const vm = this;
-      vm._weatherforecastStatus.phaseEnd('gk-init');
-
-      vm._weatherforecastStatus.phaseBegin(
-        'initialize',
-        20,
-        'Initialize',
-        true,
-        false,
-      );
-
       vm._features = new Collection();
       vm._features.on('add', function (event) {
         vm.getWeatherForecast(event.element.getGeometry().getCoordinates());
@@ -175,8 +153,6 @@ export default {
       };
 
       vm.annotations.tools.push(this._weatherforecastTool);
-
-      vm._weatherforecastStatus.phaseEnd('initialize');
     },
     toggleTool: function (enable) {
       this.warning = false;
