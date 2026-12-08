@@ -104,12 +104,12 @@ import { useAnnotationsStore } from '@/stores/annotations';
 import { useActiveStore } from '@/stores/active';
 import { useMeasureStore } from '@/stores/measure';
 import { useStateStore } from '@/stores/state';
+import { useSettingsStore } from '@/stores/settings';
 
 export default {
   store: {
     dpmm: 'dpmm',
     view: 'view',
-    displayGraticule: 'settings.graticule',
     displayResolution: 'displayResolution',
   },
   components: {
@@ -198,6 +198,9 @@ export default {
     },
     measure: function () {
       return useMeasureStore().component;
+    },
+    displayGraticule() {
+      return useSettingsStore().settings.displayGraticule;
     },
     // because the viewport size changes when the tab pane opens, don't cache the map width and height
     width: {
@@ -340,7 +343,7 @@ export default {
               100,
           ) / 100;
       }
-      vm.showGraticule(vm.displayGraticule);
+      // vm.showGraticule(vm.displayGraticule);
 
       this.mapStatus.phaseEnd('post-init');
       return true;
@@ -2438,7 +2441,6 @@ export default {
         matrixIds: matrixSet.matrixIds,
         tileSize: layer.tileSize,
       });
-
 
       const orig = tileGrid.getTileCoordForCoordAndResolution;
 
