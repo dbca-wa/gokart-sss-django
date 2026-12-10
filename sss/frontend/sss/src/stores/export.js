@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
  * @typedef {Object} ExportComponent
  * @property {string} title
  * @property {() => unknown} legendInfo
+ * @property {() => Promise<void>} saveState
  */
 
 export const useExportStore = defineStore('export', {
