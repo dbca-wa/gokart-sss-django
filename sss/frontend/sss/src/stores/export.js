@@ -1,10 +1,14 @@
-// stores/export.js
-
 import { defineStore } from 'pinia';
+
+/**
+ * @typedef {Object} ExportComponent
+ * @property {string} title
+ * @property {() => unknown} legendInfo
+ */
 
 export const useExportStore = defineStore('export', {
   state: () => ({
-    component: null,
+    component: /** @type {ExportComponent | null} */ (null),
     ready: false,
   }),
 
