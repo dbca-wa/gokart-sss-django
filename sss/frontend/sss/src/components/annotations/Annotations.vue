@@ -344,7 +344,7 @@ export default {
       iDSpriteSvg,
     };
   },
-  data () {
+  data() {
     return {
       importSpatialFileTypes,
       importSpatialFileTypeDesc,
@@ -441,36 +441,36 @@ export default {
     mapAndCatalogueReady() {
       return this.mapReady && this.catalogueReady;
     },
-    export () {
+    export() {
       return useExportStore().component;
     },
-    active () {
+    active() {
       return useActiveStore().component;
     },
-    search () {
+    search() {
       return useSearchStore().component;
     },
-    measure () {
+    measure() {
       return useMeasureStore().component;
     },
-    loading () {
+    loading() {
       return useLoadingStore();
     },
-    drawinglogs () {
+    drawinglogs() {
       return this.$refs.drawinglogs;
     },
     state() {
       return useStateStore();
     },
-    activeModule () {
+    activeModule() {
       return useStateStore().activeModule;
     },
-    selectedAnnotations () {
+    selectedAnnotations() {
       return this.getSelectedFeatures('annotations');
     },
-    featureEditing () {
+    featureEditing() {
       if (
-        this.tool == this.ui.editStyle &&
+        this.tool === this.ui.editStyle &&
         this.selectedAnnotations.getLength() > 0
       ) {
         return this.selectedAnnotations.item(0);
@@ -478,7 +478,7 @@ export default {
         return null;
       }
     },
-    shouldShowNoteEditor () {
+    shouldShowNoteEditor() {
       if (!this.tool || !this.tool.name) {
         return false;
       }
@@ -491,20 +491,20 @@ export default {
             this.ui.defaultText)
       );
     },
-    shouldShowShapePicker () {
+    shouldShowShapePicker() {
       if (!this.tool || !this.tool.name) {
         return false;
       }
       // FIXME: replace this with a tool property
       return (
         this.tool === this.ui.defaultPoint ||
-        (this.tool == this.ui.editStyle &&
+        (this.tool === this.ui.editStyle &&
           this.featureEditing &&
           this.getTool(this.featureEditing.get('toolName')) ===
             this.ui.defaultPoint)
       );
     },
-    shouldShowSizePicker () {
+    shouldShowSizePicker() {
       if (!this.tool || !this.tool.name) {
         return false;
       }
@@ -512,12 +512,14 @@ export default {
       return (
         this.tool === this.ui.defaultLine ||
         this.tool === this.ui.defaultPolygon ||
-        (this.tool == this.ui.editStyle &&
+        (this.tool === this.ui.editStyle &&
           this.featureEditing &&
-          [this.ui.defaultLine, this.ui.defaultPolygon].includes(this.getTool(this.featureEditing.get('toolName'))))
+          [this.ui.defaultLine, this.ui.defaultPolygon].includes(
+            this.getTool(this.featureEditing.get('toolName')),
+          ))
       );
     },
-    shouldShowColourPicker () {
+    shouldShowColourPicker() {
       if (!this.tool || !this.tool.name) {
         return false;
       }
@@ -525,8 +527,8 @@ export default {
       return (
         this.tool === this.ui.defaultLine ||
         this.tool === this.ui.defaultPolygon ||
-        this.tool == this.ui.defaultText ||
-        this.tool == this.ui.defaultPoint ||
+        this.tool === this.ui.defaultText ||
+        this.tool === this.ui.defaultPoint ||
         (this.tool === this.ui.editStyle &&
           this.featureEditing &&
           [
@@ -538,7 +540,7 @@ export default {
       );
     },
     currentTool: {
-      get () {
+      get() {
         // TODO: Legacy code lazily initialized currentTool here:
         //
         // if (!t) {
@@ -555,7 +557,7 @@ export default {
         return this.toolRevision && t;
       },
 
-      set (t) {
+      set(t) {
         this.toolRevision += 1;
         this.currentToolValue[this.activeModule] = t;
       },
@@ -570,7 +572,7 @@ export default {
         }
       },
     },
-    featureEditing (val) {
+    featureEditing(val) {
       if (val && val instanceof Feature && val.get) {
         if (val.get('note')) {
           //it is a text note
@@ -588,7 +590,7 @@ export default {
       }
       this.adjustHeight();
     },
-    tool () {
+    tool() {
       this.adjustHeight();
     },
   },
@@ -603,12 +605,16 @@ export default {
 
     this._toolStatus = {};
     vm.currentTool = {};
-    vm.shape = vm.pointShapes[0][1];
+
+    const [firstShape] = vm.pointShapes;
+    const [, selectedShape] = firstShape;
+    vm.shape = selectedShape;
 
     this._pointShapesMap = {};
 
     $.each(this.pointShapes, (index, shape) => {
-      vm._pointShapesMap[shape[1]] = shape;
+      const [, shapeName] = shape;
+      vm._pointShapesMap[shapeName] = shape;
     });
 
     this._rotateAll = debounce(() => {
@@ -624,7 +630,7 @@ export default {
     }, 500);
   },
   methods: {
-    adjustHeight () {
+    adjustHeight() {
       if (this.activeModule === 'annotations') {
         $('#annotations-flexible-part').height(
           this.screenHeight -
@@ -635,8 +641,8 @@ export default {
         );
       }
     },
-    getSelectedFeatures (menu, submenu) {
-      const key = submenu ? `${menu  }.${  submenu}` : menu;
+    getSelectedFeatures(menu, submenu) {
+      const key = submenu ? `${menu}.${submenu}` : menu;
       let selectedFeatures = this._cachedSelectedFeatures?.[key];
 
       if (selectedFeatures) {
@@ -663,13 +669,15 @@ export default {
       });
       return selectedFeatures;
     },
-    restoreSelectedFeatures () {
+    restoreSelectedFeatures() {
       const selectedFeatures = this.getSelectedFeatures(
         this.activeMenu,
         this.activeSubmenu,
       );
 
-      if (this.selectedFeatures === selectedFeatures) {return;}
+      if (this.selectedFeatures === selectedFeatures) {
+        return;
+      }
       const vm = this;
 
       //untint the previous selected features
@@ -683,12 +691,13 @@ export default {
         vm.tintSelectedFeature(feat);
       });
     },
-    importAnnotations () {
+    importAnnotations() {
       if (this.$refs.annotationsfile.files.length === 0) {
         return;
       }
       const vm = this;
-      const file = this.$refs.annotationsfile.files[0];
+      const [file] = this.$refs.annotationsfile.files;
+
       this.$refs.annotationsfile.value = null;
       this.export.importVector(file, (features, fileFormat) => {
         const ignoredFeatures = [];
@@ -784,8 +793,9 @@ export default {
         }
         if (ignoredFeatures.length) {
           console.warn(
-            `The following features are ignored.\r\n${ 
-              geojson.writeFeatures(features)}`,
+            `The following features are ignored.\r\n${geojson.writeFeatures(
+              features,
+            )}`,
           );
         }
         if (features && features.length > 0) {
@@ -798,10 +808,10 @@ export default {
         }
       });
     },
-    downloadAnnotations (fmt) {
+    downloadAnnotations(fmt) {
       this.export.exportVector(this.features.getArray(), 'annotations', fmt);
     },
-    getPerpendicular (coords) {
+    getPerpendicular(coords) {
       // find the nearest Polygon or lineString in the annotations layer
       const nearestFeature = this.annotations.featureOverlay
         .getSource()
@@ -818,7 +828,7 @@ export default {
       let segLength;
       // if a Polygon, join the last segment to the first
       if (nearestFeature.getGeometry() instanceof Polygon) {
-        source = nearestFeature.getGeometry().getCoordinates()[0];
+        [source] = nearestFeature.getGeometry().getCoordinates();
         segLength = source.length;
       } else {
         // if a LineString, don't include the last segment
@@ -844,13 +854,12 @@ export default {
       const normal = Math.atan2(-offset[1], offset[0]);
       return normal;
     },
-    snapToLineFactory (options) {
+    snapToLineFactory(options) {
       const inter = new Snap({
-        features: (options && options.features) || this.features,
-        edge: !options || options.edge === undefined ? true : options.edge,
-        vertex:
-          !options || options.vertex == undefined ? false : options.vertex,
-        pixelTolerance: (options && options.pixelTolerance) || 16,
+        features: options?.features ?? this.features,
+        edge: options?.edge ?? true,
+        vertex: options?.vertex ?? false,
+        pixelTolerance: options?.pixelTolerance ?? 16,
       });
 
       inter.on('addtomap', function () {
@@ -859,7 +868,7 @@ export default {
 
       return inter;
     },
-    linestringDrawFactory (options) {
+    linestringDrawFactory(options) {
       const vm = this;
       return function (tool) {
         const draw = new Draw(
@@ -889,7 +898,7 @@ export default {
         return draw;
       };
     },
-    polygonDrawFactory (options) {
+    polygonDrawFactory(options) {
       const vm = this;
       return function (tool) {
         const draw = new Draw(
@@ -916,8 +925,9 @@ export default {
 
         draw.on('drawstart', function (ev) {
           this.drawing = true;
-          if (options && options.listeners && options.listeners.drawstart)
-            {options.listeners.drawstart(ev);}
+          if (options && options.listeners && options.listeners.drawstart) {
+            options.listeners.drawstart(ev);
+          }
         });
 
         draw.on('drawend', function (ev) {
@@ -929,14 +939,15 @@ export default {
           ev.feature.set('author', vm.whoami.email);
           ev.feature.set('createTime', Date.now());
           this.drawing = false;
-          if (options && options.listeners && options.listeners.drawend)
-            {options.listeners.drawend(ev);}
+          if (options && options.listeners && options.listeners.drawend) {
+            options.listeners.drawend(ev);
+          }
         });
 
         return draw;
       };
     },
-    pointDrawFactory (options) {
+    pointDrawFactory(options) {
       const vm = this;
       return function (tool) {
         let sketchStyle = undefined;
@@ -986,7 +997,7 @@ export default {
         return draw;
       };
     },
-    translateInterFactory () {
+    translateInterFactory() {
       const vm = this;
       return function (tool) {
         // allow translating of features by click+dragging
@@ -1021,8 +1032,8 @@ export default {
           vm._toolStatus['selectTool'] = null;
           ev.features.forEach((f) => {
             if (f.get('toolName')) {
-              tool = vm.getTool(f.get('toolName'));
-              if (tool && tool.typeIcon) {
+              const featureTool = vm.getTool(f.get('toolName'));
+              if (featureTool?.typeIcon) {
                 delete f['typeIconStyle'];
                 delete f['typeIconMetadata'];
                 f.changed();
@@ -1043,8 +1054,8 @@ export default {
             vm._rotateAll();
           } else {
             $.each(ev.features.getArray(), (index, f) => {
-              tool = vm.getTool(f.get('toolName'));
-              if (tool.perpendicular) {
+              const featureTool = vm.getTool(f.get('toolName'));
+              if (featureTool?.perpendicular) {
                 f.set(
                   'rotation',
                   vm.getPerpendicular(f.getGeometry().getCoordinates()),
@@ -1056,7 +1067,7 @@ export default {
         return translateInter;
       };
     },
-    polygonSelectInterFactory (options) {
+    polygonSelectInterFactory(options) {
       const vm = this;
       if (!vm._features4Selection) {
         vm._features4Selection = new Collection();
@@ -1137,9 +1148,9 @@ export default {
           style: vm._style4Selection,
           stopClick: true,
           minPoints: 3,
-          freehandCondition (mapBrowserEvent) {
+          freehandCondition(mapBrowserEvent) {
             //ctrl and shift key
-            const {originalEvent} = mapBrowserEvent;
+            const { originalEvent } = mapBrowserEvent;
             const isMac = navigator.platform.toUpperCase().includes('MAC');
             return (
               (!vm._toolStatus['selectTool'] ||
@@ -1183,35 +1194,33 @@ export default {
                 const turfPolygon = polygon(
                   ev.element.getGeometry().getCoordinates(),
                 );
-                const multi = this.multi_ == undefined ? true : this.multi_;
+                const multi = this.multi_ ?? true;
                 selectedFeatures.clear();
                 $.each(vm.selectable, (index, layer) => {
                   if (!multi && selectedFeatures.getLength() > 0) {
                     return false;
                   }
-                  if (layer == vm.featureOverlay) {
+                  if (layer === vm.featureOverlay) {
                     //select all annotation features except text note
                     layer
                       .getSource()
-                      .forEachFeatureIntersectingExtent(
-                        extent,
-                        (feature) => {
-                          if (!multi && selectedFeatures.getLength() > 0) {
-                            return true;
-                          }
-                          if (!feature.get('note')) {
-                            if (
-                              !vm._isGeometryInPolygon(
-                                feature.getGeometry(),
-                                turfPolygon,
-                              )
+                      .forEachFeatureIntersectingExtent(extent, (feature) => {
+                        if (!multi && selectedFeatures.getLength() > 0) {
+                          return true;
+                        }
+                        if (!feature.get('note')) {
+                          if (
+                            !vm._isGeometryInPolygon(
+                              feature.getGeometry(),
+                              turfPolygon,
                             )
-                              {return;}
-                            selectedFeatures.push(feature);
-                            return !multi;
+                          ) {
+                            return;
                           }
-                        },
-                      );
+                          selectedFeatures.push(feature);
+                          return !multi;
+                        }
+                      });
                     //select text note
                     $.each(vm.features.getArray(), (index2, feature) => {
                       if (!multi && selectedFeatures.getLength() > 0) {
@@ -1231,23 +1240,21 @@ export default {
                   } else {
                     layer
                       .getSource()
-                      .forEachFeatureIntersectingExtent(
-                        extent,
-                        (feature) => {
-                          if (!multi && selectedFeatures.getLength() > 0) {
-                            return true;
-                          }
-                          if (
-                            !vm._isGeometryInPolygon(
-                              feature.getGeometry(),
-                              turfPolygon,
-                            )
+                      .forEachFeatureIntersectingExtent(extent, (feature) => {
+                        if (!multi && selectedFeatures.getLength() > 0) {
+                          return true;
+                        }
+                        if (
+                          !vm._isGeometryInPolygon(
+                            feature.getGeometry(),
+                            turfPolygon,
                           )
-                            {return;}
-                          selectedFeatures.push(feature);
-                          return !multi;
-                        },
-                      );
+                        ) {
+                          return;
+                        }
+                        selectedFeatures.push(feature);
+                        return !multi;
+                      });
                   }
                 });
                 if (
@@ -1282,20 +1289,20 @@ export default {
         return drawInter;
       };
     },
-    dragSelectInterFactory (options) {
+    dragSelectInterFactory(options) {
       const vm = this;
       return function (tool) {
         const selectedFeatures_ = (tool && tool.selectedFeatures) || null;
         // allow dragbox selection of features
         const dragSelectInter = new DragBox({
-          condition (ev) {
+          condition(ev) {
             return (
               (!vm._toolStatus['selectTool'] ||
                 vm._toolStatus['selectTool'] === this) &&
               noModifierKeys(ev)
             );
           },
-          boxEndCondition (mapBrowserEvent) {
+          boxEndCondition(mapBrowserEvent) {
             if (vm._toolStatus['selectTool'] === this) {
               vm._toolStatus['selectTool'] = null;
             }
@@ -1316,12 +1323,12 @@ export default {
           const selectedFeatures = selectedFeatures_ || vm.selectedFeatures;
           selectedFeatures.clear();
           const extent = event.target.getGeometry().getExtent();
-          const multi = this.multi_ == undefined ? true : this.multi_;
+          const multi = this.multi_ ?? true;
           $.each(vm.selectable, (index, layer) => {
             if (!multi && selectedFeatures.getLength() > 0) {
               return false;
             }
-            if (layer == vm.featureOverlay) {
+            if (layer === vm.featureOverlay) {
               //select all annotation features except text note
               layer
                 .getSource()
@@ -1372,7 +1379,7 @@ export default {
         return dragSelectInter;
       };
     },
-    isGeometrySelected (geom, mapBrowserEvent) {
+    isGeometrySelected(geom, mapBrowserEvent) {
       if (geom instanceof Point) {
         const geomPosition = this.map.olMap.getPixelFromCoordinate(
           geom.getCoordinates(),
@@ -1386,53 +1393,61 @@ export default {
         return geom.intersectsCoordinate(mapBrowserEvent.coordinate);
       }
     },
-    getSelectedGeometry (f, indexes, end) {
-      indexes = indexes || f['selectedIndex'];
-      if (indexes) {
-        end = end === null || end === undefined ? indexes.length - 1 : end;
-        if (end >= indexes.length) {
-          return null;
-        }
-        if (end < 0) {
-          return f.getGeometry();
-        }
-        let geom = f.getGeometry();
-        for (let i = 0; i <= end; i++) {
-          if (geom instanceof GeometryCollection) {
-            if (indexes[i] < geom.getGeometriesArray().length) {
-              geom = geom.getGeometriesArray()[indexes[i]];
-            } else {
-              return null;
-            }
-          } else if (geom instanceof MultiPolygon) {
-            if (indexes[i] < geom.getPolygons().length) {
-              geom = geom.getPolygon(indexes[i]);
-            } else {
-              return null;
-            }
-          } else if (geom instanceof MultiPoint) {
-            if (indexes[i] < geom.getPoints().length) {
-              geom = geom.getPoint(indexes[i]);
-            } else {
-              return null;
-            }
-          } else if (geom instanceof MultiLineString) {
-            if (indexes[i] < geom.getLineStrings().length) {
-              geom = geom.getLineString(indexes[i]);
-            } else {
-              return null;
-            }
-          } else {
-            return null;
-          }
-        }
-        return geom;
-      } else {
-        //no in geometry select mode
+    getSelectedGeometry(f, indexes, end) {
+      const selectedIndexes = indexes || f['selectedIndex'];
+
+      if (!selectedIndexes) {
+        // Not in geometry selection mode
         return null;
       }
+
+      const endIndex = end ?? selectedIndexes.length - 1;
+
+      if (endIndex >= selectedIndexes.length) {
+        return null;
+      }
+
+      if (endIndex < 0) {
+        return f.getGeometry();
+      }
+
+      let geom = f.getGeometry();
+
+      for (let i = 0; i <= endIndex; i++) {
+        const index = selectedIndexes[i];
+
+        if (geom instanceof GeometryCollection) {
+          if (index >= geom.getGeometriesArray().length) {
+            return null;
+          }
+
+          geom = geom.getGeometriesArray()[index];
+        } else if (geom instanceof MultiPolygon) {
+          if (index >= geom.getPolygons().length) {
+            return null;
+          }
+
+          geom = geom.getPolygon(index);
+        } else if (geom instanceof MultiPoint) {
+          if (index >= geom.getPoints().length) {
+            return null;
+          }
+
+          geom = geom.getPoint(index);
+        } else if (geom instanceof MultiLineString) {
+          if (index >= geom.getLineStrings().length) {
+            return null;
+          }
+
+          geom = geom.getLineString(index);
+        } else {
+          return null;
+        }
+      }
+
+      return geom;
     },
-    deleteSelectedGeometry (f, interaction) {
+    deleteSelectedGeometry(f, interaction) {
       const indexes = f['selectedIndex'];
       if (!indexes) {
         return;
@@ -1477,7 +1492,7 @@ export default {
         }
       }
     },
-    getSelectedGeometryIndex (geom, mapBrowserEvent) {
+    getSelectedGeometryIndex(geom, mapBrowserEvent) {
       const vm = this;
       let indexes = null;
       if (geom instanceof GeometryCollection) {
@@ -1526,20 +1541,20 @@ export default {
       }
       return indexes;
     },
-    selectInterFactory (options) {
+    selectInterFactory(options) {
       const vm = this;
       return function () {
-        const {selectedFeatures} = vm;
+        const { selectedFeatures } = vm;
         // allow selecting multiple features by clicking
         const selectInter = new Select({
-          layers (layer) {
+          layers(layer) {
             return vm.selectable.includes(layer);
           },
           features: selectedFeatures,
           condition:
             (options && options.condition) ||
             function (ev) {
-              const {originalEvent} = ev;
+              const { originalEvent } = ev;
               return (
                 !vm._toolStatus['selectTool'] &&
                 singleClick(ev) &&
@@ -1616,7 +1631,7 @@ export default {
         deleteSelected: the function to delete selected feature or feature geometry
       }
       */
-    keyboardInterFactory (options) {
+    keyboardInterFactory(options) {
       const vm = this;
       // OpenLayers3 hook for keyboard input
       vm._deleteSelected =
@@ -1635,11 +1650,12 @@ export default {
         };
 
       return function (tool) {
-        var keyboardInter = new Interaction({
-          handleEvent (mapBrowserEvent) {
+        const keyboardInter = new Interaction({
+          handleEvent(mapBrowserEvent) {
             let stopEvent = false;
+            const keyEvent = mapBrowserEvent.originalEvent;
+
             if (mapBrowserEvent.type === EventType.KEYDOWN) {
-              var keyEvent = mapBrowserEvent.originalEvent;
               switch (keyEvent.keyCode) {
                 case 65: // a
                   if (
@@ -1682,10 +1698,10 @@ export default {
                   break;
               }
             }
-            // if we intercept a key combo, disable any browser behaviour
             if (stopEvent) {
               keyEvent.preventDefault();
             }
+
             return !stopEvent;
           },
         });
@@ -1699,12 +1715,12 @@ export default {
         return keyboardInter;
       };
     },
-    modifyInterFactory () {
+    modifyInterFactory() {
       const vm = this;
       return function (tool) {
         // allow modifying features by click+dragging
         const modifyInter = new Modify({
-          features: (tool && tool.features) || vm.features,
+          features: tool?.features || vm.features,
         });
 
         modifyInter.on('addtomap', function () {
@@ -1722,7 +1738,7 @@ export default {
             ev.features.getArray().filter((feature) => {
               //console.log("Modifyend : " + feature.get('label') + "\t" + feature.geometryRevision + "\t" + feature.getGeometry().getRevision())
               return (
-                feature.geometryRevision != feature.getGeometry().getRevision()
+                feature.geometryRevision !== feature.getGeometry().getRevision()
               );
             }),
           );
@@ -1740,8 +1756,8 @@ export default {
             vm._rotateAll();
           } else {
             $.each(modifiedFeatures.getArray(), (index, f) => {
-              tool = vm.getTool(f.get('toolName'));
-              if (tool.perpendicular) {
+              const featureTool = vm.getTool(f.get('toolName'));
+              if (featureTool.perpendicular) {
                 f.set(
                   'rotation',
                   vm.getPerpendicular(f.getGeometry().getCoordinates()),
@@ -1759,8 +1775,8 @@ export default {
         modifyInter.on('featuresmodified', (ev) => {
           ev.features.forEach((f) => {
             if (f.get('toolName')) {
-              tool = vm.getTool(f.get('toolName'));
-              if (tool && tool.typeIcon) {
+              const featureTool = vm.getTool(f.get('toolName'));
+              if (featureTool?.typeIcon) {
                 delete f['typeIconStyle'];
                 delete f['typeIconMetadata'];
                 f.changed();
@@ -1771,7 +1787,7 @@ export default {
         return modifyInter;
       };
     },
-    icon (t) {
+    icon(t) {
       let iconUrl;
       if (typeof t.icon === 'function') {
         iconUrl = t.icon();
@@ -1779,18 +1795,16 @@ export default {
         iconUrl = t.icon;
       }
       if (iconUrl.startsWith('fa-')) {
-        return `<i class="fa ${  iconUrl  }" aria-hidden="true"></i>`;
+        return `<i class="fa ${iconUrl}" aria-hidden="true"></i>`;
       } else if (iconUrl.search('#') === -1) {
         // plain svg/image
-        return `<img class="icon" src="${  iconUrl  }" />`;
+        return `<img class="icon" src="${iconUrl}" />`;
       } else {
         // svg reference
-        return (
-          `<svg class="icon"><use xlink:href="${  iconUrl  }"></use></svg>`
-        );
+        return `<svg class="icon"><use xlink:href="${iconUrl}"></use></svg>`;
       }
     },
-    getCustomPointTint (shape, colours) {
+    getCustomPointTint(shape, colours) {
       const tint = [];
       $.each(this._pointShapesMap[shape][2], (index, srcColour) => {
         const targetColour = Array.isArray(colours) ? colours[index] : colours;
@@ -1800,7 +1814,7 @@ export default {
       });
       return tint;
     },
-    setProp (prop, value) {
+    setProp(prop, value) {
       this[prop] = value;
       //note's property will be set by updateNote
       if (
@@ -1810,111 +1824,117 @@ export default {
         this.featureEditing.set(prop, value);
       }
     },
-    setDefaultTool (menu, tool) {
-      if (typeof tool === 'string') {
-        tool = this.getTool(tool);
-      }
-      this.currentToolValue[menu] = tool;
+    setDefaultTool(menu, tool) {
+      const selectedTool = typeof tool === 'string' ? this.getTool(tool) : tool;
+
+      this.currentToolValue[menu] = selectedTool;
     },
-    getTool (toolName) {
+    getTool(toolName) {
       return toolName
         ? this.tools.find((t) => {
             return t.name === toolName;
           })
         : null;
     },
-    setTool (t, keepSelection) {
+    setTool(t, keepSelection = false) {
       const vm = this;
-      keepSelection = keepSelection || false;
-      if (!t) {
-        //called when change components
+      let selectedTool = t;
+      let preserveSelection = keepSelection;
+
+      if (!selectedTool) {
+        // Called when changing components
         if (!this.tool.scope || this.tool.scope.length === 0) {
-          //it is a common tool, no need to change it
+          // Common tool, no need to change it
           return;
         }
-        t = this.currentToolValue;
-        keepSelection = true;
+
+        selectedTool = this.currentToolValue;
+        preserveSelection = true;
       }
-      if (typeof t === 'string') {
-        t = this.getTool(t);
+
+      if (typeof selectedTool === 'string') {
+        selectedTool = this.getTool(selectedTool);
       }
-      if (this.tool === t) {
-        //choose the same tool, do nothing,
+
+      if (this.tool === selectedTool) {
+        // Same tool selected, do nothing
         if (this.tool.scope && this.tool.scope.length > 0) {
-          this.currentToolValue = t;
+          this.currentToolValue = selectedTool;
         }
         return;
-      } else if (this.tool.onUnset) {
+      }
+
+      if (this.tool.onUnset) {
         this.tool.onUnset();
       }
-      const {map} = this;
-      // remove all custom tool interactions from map
-      if (this.tool && this.tool.interactions) {
+
+      const { map } = this;
+
+      // Remove all custom tool interactions from map
+      if (this.tool?.interactions) {
         this.tool.interactions.forEach((inter) => {
           map.olMap.removeInteraction(inter);
           inter.dispatchEvent(vm.map.createEvent(inter, 'removefrommap'));
         });
       }
 
-      // add interactions for this tool
-      t.interactions.forEach((inter) => {
+      // Add interactions for the selected tool
+      selectedTool.interactions.forEach((inter) => {
         map.olMap.addInteraction(inter);
         inter.dispatchEvent(vm.map.createEvent(inter, 'addtomap'));
       });
 
-      //change the cursor
-      if (t.cursor && typeof t.cursor === 'string') {
-        $(map.olMap.getTargetElement())
-          .find('.ol-viewport')
-          .css('cursor', t.cursor);
-      } else if (t.cursor && Array.isArray(t.cursor)) {
-        $.each(t.cursor, (index, value) => {
-          $(map.olMap.getTargetElement())
-            .find('.ol-viewport')
-            .css('cursor', value);
+      // Change the cursor
+      const viewport = $(map.olMap.getTargetElement()).find('.ol-viewport');
+
+      if (typeof selectedTool.cursor === 'string') {
+        viewport.css('cursor', selectedTool.cursor);
+      } else if (Array.isArray(selectedTool.cursor)) {
+        selectedTool.cursor.forEach((value) => {
+          viewport.css('cursor', value);
         });
       } else {
-        $(map.olMap.getTargetElement())
-          .find('.ol-viewport')
-          .css('cursor', 'default');
+        viewport.css('cursor', 'default');
       }
 
       if (
-        (keepSelection || t.keepSelection) &&
-        t.selectMode !== this.tool.selectMode
+        (preserveSelection || selectedTool.keepSelection) &&
+        selectedTool.selectMode !== this.tool.selectMode
       ) {
-        this.selectedFeatures.forEach((f) => {
-          f.changed();
+        this.selectedFeatures.forEach((feature) => {
+          feature.changed();
         });
       }
 
-      this.tool = t;
+      this.tool = selectedTool;
+
       if (this.tool.scope && this.tool.scope.length > 0) {
-        //new tool is not a common tool,
-        this.currentToolValue = t;
+        // New tool is not a common tool
+        this.currentToolValue = selectedTool;
       }
 
-      // remove selections
-      if (!(keepSelection || t.keepSelection)) {
-        //remove selections only if the current tool is not the same tool as the previous tool.
+      // Remove selections when changing tools unless preservation is requested
+      if (!(preserveSelection || selectedTool.keepSelection)) {
         this.selectedFeatures.clear();
       }
 
-      if (t.onSet) {
-        t.onSet(this.tool);
+      if (selectedTool.onSet) {
+        selectedTool.onSet(this.tool);
       }
-      this.setHints(t.comments);
+
+      this.setHints(selectedTool.comments);
     },
-    selectAll (features, selectedFeatures) {
-      features = features || this.features;
-      selectedFeatures = selectedFeatures || this.selectedFeatures;
-      features.forEach((feature) => {
-        if (!(feature in selectedFeatures)) {
-          selectedFeatures.push(feature);
+    selectAll(features, selectedFeatures) {
+      const availableFeatures = features || this.features;
+      const selection = selectedFeatures || this.selectedFeatures;
+
+      availableFeatures.forEach((feature) => {
+        if (!selection.getArray().includes(feature)) {
+          selection.push(feature);
         }
       });
     },
-    updateNote (save) {
+    updateNote(save) {
       let note;
       if (this.tool === this.ui.editStyle) {
         //edit mode
@@ -1925,7 +1945,7 @@ export default {
         note = this.featureEditing.get('note');
       } else {
         //draw mode
-        note = this.note;
+        ({ note } = this);
       }
       const previousColour = note.colour;
       note.text = this.$refs.notecontent.value;
@@ -1941,7 +1961,7 @@ export default {
         );
       }
     },
-    drawNote (note, save) {
+    drawNote(note, save) {
       if (!note) {
         return;
       }
@@ -1964,8 +1984,7 @@ export default {
         16 + notePadding + noteOffset,
       ];
 
-      noteCanvas.width = note.size[0];
-      noteCanvas.height = note.size[1];
+      [noteCanvas.width, noteCanvas.height] = note.size;
 
       // Canvas resize resets context state
       ctx.font = font;
@@ -2002,21 +2021,21 @@ export default {
         }, 'image/png');
       }
     },
-    getNoteUrl (note) {
+    getNoteUrl(note) {
       const key = JSON.stringify(note);
       if (!(key in this.notes)) {
         this.drawNote(note, true);
       }
       return this.notes[key];
     },
-    setup () {
+    setup() {
       const vm = this;
 
       //restore the selected features
       this.restoreSelectedFeatures();
 
       // enable annotations layer, if disabled
-      const {catalogue} = this;
+      const { catalogue } = this;
       if (!this.map.getMapLayer('annotations')) {
         catalogue.onLayerChange(catalogue.getLayer('annotations'), true);
       } else if (this.active.isHidden(this.map.getMapLayer('annotations'))) {
@@ -2030,7 +2049,12 @@ export default {
         if (
           vm.tool &&
           ['DMS', 'MGA'].includes(searchMethod) &&
-          ['Origin Point', 'Spot Fire', 'Road Closure', 'Custom Point'].includes(vm.tool.name)
+          [
+            'Origin Point',
+            'Spot Fire',
+            'Road Closure',
+            'Custom Point',
+          ].includes(vm.tool.name)
         ) {
           let feat = null;
           vm.map.olMap.forEachFeatureAtPixel(
@@ -2083,16 +2107,19 @@ export default {
         }
       });
     },
-    teardown () {
+    teardown() {
       this.search.setSearchPointFunc(null);
       this.selectable.splice(0, this.selectable.length);
     },
-    getNoteExtent (feature) {
+    getNoteExtent(feature) {
       const note = feature.get('note');
-      if (!note) {return null;}
+      if (!note) {
+        return null;
+      }
       const map = this.map.olMap;
       const bottomLeftCoordinate = feature.getGeometry().getFirstCoordinate();
-      const bottomLeftPosition = map.getPixelFromCoordinate(bottomLeftCoordinate);
+      const bottomLeftPosition =
+        map.getPixelFromCoordinate(bottomLeftCoordinate);
       const upRightCoordinate = map.getCoordinateFromPixel([
         bottomLeftPosition[0] + note.size[0],
         bottomLeftPosition[1] - note.size[1],
@@ -2104,7 +2131,7 @@ export default {
         upRightCoordinate[1],
       ];
     },
-    tintSelectedFeature (feature) {
+    tintSelectedFeature(feature) {
       const tool = feature.get('toolName')
         ? this.getTool(feature.get('toolName'))
         : false;
@@ -2123,7 +2150,7 @@ export default {
 
       feature.changed();
     },
-    tintUnselectedFeature (feature) {
+    tintUnselectedFeature(feature) {
       delete feature['tint'];
       const tool = feature.get('toolName')
         ? this.getTool(feature.get('toolName'))
@@ -2133,7 +2160,7 @@ export default {
       }
       feature.changed();
     },
-    getStyleProperty (f, property, defaultValue, tool) {
+    getStyleProperty(f, property, defaultValue, tool) {
       const result =
         f[property] ||
         f.get(property) ||
@@ -2142,7 +2169,7 @@ export default {
       return typeof result === 'function' ? result(f) : result;
     },
 
-    getStylePropertyOLD (f, property, defaultValue, tool) {
+    getStylePropertyOLD(f, property, defaultValue, tool) {
       let toolName;
 
       if (Object.hasOwn(f, 'tool')) {
@@ -2158,19 +2185,15 @@ export default {
 
       return typeof result === 'function' ? result(f) : result;
     },
-    getIconStyleFunction (tints) {
+    getIconStyleFunction(tints) {
       const vm = this;
 
       return function (res) {
-        // var f = this;
-        let f = this;
-        if (res) {
-          f = res;
-        }
+        const feature = res || this;
 
         let selectMode = 'none';
         let keySuffix;
-        if (f['tint'] === undefined || f['tint'] === '') {
+        if (feature['tint'] === undefined || feature['tint'] === '') {
           //not selected
           selectMode = 'none';
           keySuffix = 'none';
@@ -2179,33 +2202,37 @@ export default {
           selectMode = 'all';
           keySuffix = 'all';
         } else {
-          const selectedGeometry = vm.getSelectedGeometry(f);
+          const selectedGeometry = vm.getSelectedGeometry(feature);
           if (!selectedGeometry) {
             selectMode = 'none';
-            keySuffix = `${f.get('tint')  }:none`;
+            keySuffix = `${feature.get('tint')}:none`;
           } else if (selectedGeometry instanceof Point) {
             selectMode = 'partial';
-            keySuffix = `${f.get('tint')  }:partial`;
+            keySuffix = `${feature.get('tint')}:partial`;
           } else {
             selectMode = 'none';
-            keySuffix = `${f.get('tint')  }:none`;
+            keySuffix = `${feature.get('tint')}:none`;
           }
         }
         const style = vm.map.cacheStyle(
-          (f) => {
+          (cachedFeature) => {
             let tint = null;
-            let style;
+            let iconStyle;
 
             try {
               if (
-                (selectMode === 'none' && f['tint']) ||
+                (selectMode === 'none' && cachedFeature['tint']) ||
                 selectMode === 'partial'
               ) {
-                tint = f['tint'];
-                delete f['tint'];
+                ({ tint } = cachedFeature);
+                delete cachedFeature['tint'];
               }
 
-              const src = vm.map.getBlob(f, ['icon', 'tint'], tints || {});
+              const src = vm.map.getBlob(
+                cachedFeature,
+                ['icon', 'tint'],
+                tints || {},
+              );
 
               if (!src) {
                 // console.log("Unable to find blob file 1");
@@ -2214,12 +2241,12 @@ export default {
               }
 
               let rot = 0.0;
-              if (Object.prototype.hasOwnProperty.call(f, 'rotation')) {
-                rot = f.get('rotation');
+              if (Object.hasOwn(cachedFeature, 'rotation')) {
+                rot = cachedFeature.get('rotation');
               }
               // console.log("SRC vm.map.cacheStyle 1" +src);
               // console.log(src);
-              style = new Style({
+              iconStyle = new Style({
                 image: new Icon({
                   src,
                   scale: 0.5,
@@ -2230,23 +2257,27 @@ export default {
               });
             } finally {
               if (tint) {
-                f['tint'] = tint;
+                cachedFeature['tint'] = tint;
               }
             }
             if (selectMode === 'partial') {
-              const src = vm.map.getBlob(f, ['icon', 'tint'], tints || {});
+              const src = vm.map.getBlob(
+                cachedFeature,
+                ['icon', 'tint'],
+                tints || {},
+              );
               // src = "/static/sss/img/redpin.png";
               if (!src) {
                 // console.log("Unable to find blob file 2");
                 return false;
               }
-              const rot = f.get('rotation') || 0.0;
+              const rot = cachedFeature.get('rotation') || 0.0;
               // console.log("SRC vm.map.cacheStyle 2"+src);
               // console.log(src);
-              style = [
-                style,
+              iconStyle = [
+                iconStyle,
                 new Style({
-                  geometry (f) {
+                  geometry(f) {
                     return vm.getSelectedGeometry(f);
                   },
 
@@ -2260,9 +2291,9 @@ export default {
                 }),
               ];
             }
-            return style;
+            return iconStyle;
           },
-          f,
+          feature,
           ['icon', 'tint', 'rotation'],
           keySuffix,
         );
@@ -2270,25 +2301,24 @@ export default {
         return style;
       };
     },
-    getLabelStyleFunc (tints, labelProperty) {
+    getLabelStyleFunc(tints, labelProperty = 'label') {
       const vm = this;
-      labelProperty = labelProperty || 'label';
+
       return function () {
-        const f = this;
-        let tool;
-        if (f.get('toolName')) {
-          tool = vm.getTool(f.get('toolName')) || vm.tool;
-        } else {
-          tool = vm.tool;
-        }
-        const strokeTint =
-          `${vm.getStyleProperty(f, 'tint', '', tool)  }.textStroke`;
-        const fillTint = `${vm.getStyleProperty(f, 'tint', '', tool)  }.textFill`;
+        const feature = this;
+        const tool = feature.get('toolName')
+          ? vm.getTool(feature.get('toolName')) || vm.tool
+          : vm.tool;
+
+        const tint = vm.getStyleProperty(feature, 'tint', '', tool);
+        const strokeTint = `${tint}.textStroke`;
+        const fillTint = `${tint}.textFill`;
         const labelStyle = tool.labelStyle || {};
+
         return new Style({
           text: new Text({
             offsetX: labelStyle.offsetX || 12,
-            text: f.get(labelProperty),
+            text: feature.get(labelProperty),
             textAlign: 'left',
             font: labelStyle.font || '12px Helvetica,Roboto,Arial,sans-serif',
             fill: new Fill({
@@ -2302,7 +2332,7 @@ export default {
         });
       };
     },
-    getVectorStyleFunc (tints) {
+    getVectorStyleFunc(tints) {
       const vm = this;
       // return function() { console.log("getVectorStyleFunc function");};
       return function (featone) {
@@ -2312,7 +2342,7 @@ export default {
         if (f.get('toolName')) {
           tool = vm.getTool(f.get('toolName')) || vm.tool;
         } else {
-          tool = vm.tool;
+          ({ tool } = vm);
         }
         let selectMode = 'none';
         if (f['tint'] === undefined || f['tint'] === '') {
@@ -2333,13 +2363,13 @@ export default {
         }
 
         const baseStyle = vm.map.cacheStyle(
-          (f) => {
+          (cachedFeature) => {
             if (selectMode === 'partial') {
               return [
                 new Style({
                   fill: new Fill({
                     color: vm.getStyleProperty(
-                      f,
+                      cachedFeature,
                       'fillColour',
                       'rgba(255, 255, 255, 0.2)',
                       tool,
@@ -2347,17 +2377,18 @@ export default {
                   }),
                   stroke: new Stroke({
                     color: vm.getStyleProperty(
-                      f,
+                      cachedFeature,
                       'colour',
                       'rgba(0,0,0,1.0)',
                       tool,
                     ),
-                    width: 2 * vm.getStyleProperty(f, 'size', 1, tool),
+                    width:
+                      2 * vm.getStyleProperty(cachedFeature, 'size', 1, tool),
                   }),
                 }),
                 new Style({
-                  geometry (f) {
-                    return vm.getSelectedGeometry(f);
+                  geometry(geometryFeature) {
+                    return vm.getSelectedGeometry(geometryFeature);
                   },
                   fill: new Fill({
                     color: vm.getStyleProperty(
@@ -2369,7 +2400,7 @@ export default {
                   }),
                   stroke: new Stroke({
                     color: vm.getStyleProperty(
-                      f,
+                      cachedFeature,
                       'selectedColour',
                       '#2199e8',
                       tool,
@@ -2378,13 +2409,14 @@ export default {
                   }),
                 }),
                 new Style({
-                  geometry (f) {
+                  geometry(geometryFeature) {
                     //console.log("===============" + f.get('label'))
-                    return vm.getSelectedGeometry(f);
+                    return vm.getSelectedGeometry(geometryFeature);
                   },
                   stroke: new Stroke({
                     color: '#ffffff',
-                    width: 2 * vm.getStyleProperty(f, 'size', 1, tool),
+                    width:
+                      2 * vm.getStyleProperty(cachedFeature, 'size', 1, tool),
                   }),
                 }),
               ];
@@ -2460,12 +2492,10 @@ export default {
             tool['typeIconTint'] ||
             'default';
           if (diffs >= 0.5 && diffs <= 1.5) {
-            if (typeIconTint === f['typeIconMetadata']['points']['tint']) {
-              typeIconStyle = f['typeIconStyle'];
-            } else {
-              typeIconStyle = f['typeIconStyle'];
+            ({ typeIconStyle } = f);
+            if (typeIconTint !== f['typeIconMetadata']['points']['tint']) {
               const newStyle = [];
-              var src = vm.map.getBlob(
+              const src = vm.map.getBlob(
                 f,
                 ['typeIcon', 'typeIconTint', 'typeIconDims'],
                 tints || {},
@@ -2505,7 +2535,7 @@ export default {
             return baseStyle;
           }
 
-          src = vm.map.getBlob(
+          const src = vm.map.getBlob(
             f,
             ['typeIcon', 'typeIconTint', 'typeIconDims'],
             tints || {},
@@ -2515,7 +2545,7 @@ export default {
           }
 
           typeIconStyle = [];
-          let segmentMetadata = null;
+          let currentSegmentMetadata = null;
           let metadata = f['typeIconMetadata'];
           if (!metadata) {
             metadata = {};
@@ -2525,14 +2555,14 @@ export default {
           if (!metadata['segments']) {
             const segmentsMetadata = [];
             linestring.forEachSegment((start, end) => {
-              segmentMetadata = {
+              currentSegmentMetadata = {
                 length: vm.measure.getLength([start, end]),
                 rotation:
                   -1 * Math.atan2(end[1] - start[1], end[0] - start[0]) +
-                  (Math.PI * 1) / 4,
+                  (Number(Math.PI) * 1) / 4,
               };
-              segmentsMetadata.push(segmentMetadata);
-              perimeter += segmentMetadata['length'];
+              segmentsMetadata.push(currentSegmentMetadata);
+              perimeter += currentSegmentMetadata['length'];
             });
             metadata['perimeter'] = perimeter;
             metadata['closed'] =
@@ -2550,7 +2580,9 @@ export default {
           }
           if (!metadata['points']) {
             const pointsMetadata = {};
-            const iconSize = tool['typeIconDims'] ? tool['typeIconDims'][0] : 48;
+            const iconSize = tool['typeIconDims']
+              ? tool['typeIconDims'][0]
+              : 48;
             pointsMetadata['scale'] = vm.map.getScale();
             const perimeterInPixes = parseInt(
               (metadata['perimeter'] / (pointsMetadata['scale'] * 1000)) *
@@ -2581,15 +2613,11 @@ export default {
               'default';
             metadata['points'] = pointsMetadata;
           }
-          const symbolSize = metadata['points']['symbolSize'];
-          const symbolPercentage = metadata['points']['symbolPercentage'];
-
-          if (symbolSize == 1) {
-            const segmentIndex = metadata['segments'].findIndex(
-              (segment) => {
-                return segment.position >= symbolPercentage;
-              },
-            );
+          const { symbolSize, symbolPercentage } = metadata.points;
+          if (symbolSize === 1) {
+            const segmentIndex = metadata['segments'].findIndex((segment) => {
+              return segment.position >= symbolPercentage;
+            });
 
             typeIconStyle.push(
               new Style({
@@ -2606,30 +2634,30 @@ export default {
             );
           } else {
             let segmentIndex = 0;
-            segmentMetadata = metadata['segments'][segmentIndex];
+            currentSegmentMetadata = metadata['segments'][segmentIndex];
             let symbolPoints = [];
             let fraction;
             for (let i = 0; i <= symbolSize; i++) {
               if (
-                i == symbolSize ||
-                segmentMetadata['position'] < i * symbolPercentage
+                i === symbolSize ||
+                currentSegmentMetadata['position'] < i * symbolPercentage
               ) {
                 typeIconStyle.push(
                   new Style({
                     geometry: new MultiPoint(symbolPoints),
                     image: new Icon({
                       src,
-                      rotation: segmentMetadata['rotation'],
+                      rotation: currentSegmentMetadata['rotation'],
                       rotateWithView: true,
                       snapToPixel: true,
                     }),
                   }),
                 );
-                if (i == symbolSize) {
+                if (i === symbolSize) {
                   break;
                 }
                 segmentIndex += 1;
-                segmentMetadata = metadata['segments'][segmentIndex];
+                currentSegmentMetadata = metadata['segments'][segmentIndex];
                 symbolPoints = [];
               }
               fraction = Math.min(Math.max(i * symbolPercentage, 0), 1);
@@ -2641,7 +2669,7 @@ export default {
         return baseStyle.concat(typeIconStyle);
       };
     },
-    initFeature (feature) {
+    initFeature(feature) {
       const tool = feature.get('toolName')
         ? this.getTool(feature.get('toolName'))
         : false;
@@ -2652,7 +2680,7 @@ export default {
     },
     initialiseMapInteractions() {
       const vm = this;
-      const {map} = this;
+      const { map } = this;
 
       // collection to store all annotation features
       this.features.on('add', (ev) => {
@@ -2720,7 +2748,7 @@ export default {
         icon: 'fa-pencil-square-o',
         scope: ['annotation'],
         interactions: [this.ui.dragSelectInter, this.ui.selectInter],
-        onSet () {
+        onSet() {
           vm.ui.dragSelectInter.setMulti(false);
           vm.ui.selectInter.setMulti(false);
         },
@@ -2743,7 +2771,7 @@ export default {
           this.ui.selectInter,
           this.ui.translateInter,
         ],
-        onSet () {
+        onSet() {
           vm.ui.dragSelectInter.setMulti(true);
           vm.ui.selectInter.setMulti(true);
         },
@@ -2769,7 +2797,7 @@ export default {
           this.ui.dragSelectInter,
           this.ui.modifyInter,
         ],
-        onSet () {
+        onSet() {
           vm.ui.dragSelectInter.setMulti(false);
           vm.ui.selectInter.setMulti(false);
         },
@@ -2804,7 +2832,7 @@ export default {
           noteStyleCache[url] = [];
         }
         if (!noteStyleCache[url][tint]) {
-          const color = tint == 'selected' ? '#70BDF0' : undefined;
+          const color = tint === 'selected' ? '#70BDF0' : undefined;
           noteStyleCache[url][tint] = new Style({
             image: new Icon({
               anchorOrigin: 'bottom-left',
@@ -2823,7 +2851,7 @@ export default {
         interactions: [vm.pointDrawFactory()],
         showName: true,
         scope: ['annotation'],
-        onAdd (f) {
+        onAdd(f) {
           f.getGeometry().defaultGetExtent =
             f.getGeometry().defaultGetExtent || f.getGeometry().getExtent;
           f.getGeometry().getExtent = function () {
@@ -2866,7 +2894,7 @@ export default {
 
       this.ui.defaultPoint = {
         name: 'Custom Point',
-        icon (feature) {
+        icon(feature) {
           if (feature) {
             //  console.log(vm.features);
             return vm._pointShapesMap[feature.get('shape')][0];
@@ -2885,18 +2913,22 @@ export default {
         scope: ['annotation'],
         onAdd: customPointAdd,
         style: vm.getIconStyleFunction(vm.tints),
-        sketchStyle () {
+        sketchStyle() {
           const feat = this;
 
           feat.set('shape', vm.shape, true);
           feat.set('colour', vm.colour, true);
           const style = vm.map.cacheStyle(
-            (feat) => {
-              const src = vm.map.getBlob(feat, ['icon', 'tint'], vm.tints || {});
+            (cachedFeature) => {
+              const src = vm.map.getBlob(
+                cachedFeature,
+                ['icon', 'tint'],
+                vm.tints || {},
+              );
               if (!src) {
                 return false;
               }
-              const rot = feat.get('rotation') || 0.0;
+              const rot = cachedFeature.get('rotation') || 0.0;
               return new Style({
                 image: new Icon({
                   src,
@@ -2913,7 +2945,7 @@ export default {
 
           return style;
         },
-        tint (feature) {
+        tint(feature) {
           const shape = feature.get('shape');
           const colour = feature.get('colour');
           if (shape) {
@@ -2922,7 +2954,7 @@ export default {
             return 'default';
           }
         },
-        selectedTint (feature) {
+        selectedTint(feature) {
           // console.log("Custom Point defaultPoint selectedTint");
           const shape = feature.get('shape');
           if (shape) {
@@ -2981,7 +3013,7 @@ export default {
 
       const getFeatureInfo = function (feature) {
         const tool = vm.getTool(feature.get('toolName'));
-        let {icon} = tool;
+        let { icon } = tool;
         if (typeof icon === 'function') {
           icon = icon(feature);
         }
@@ -2989,7 +3021,7 @@ export default {
         if (!icon) {
           return { name: tool.name };
         } else if (icon.startsWith('fa-')) {
-          return { name: tool.name, icon: `fa ${  icon}` };
+          return { name: tool.name, icon: `fa ${icon}` };
         } else if (icon.search('#') === -1) {
           // plain svg/image
           return { name: tool.name, img: icon };
@@ -3061,7 +3093,7 @@ export default {
         tool.keepSelection =
           tool.keepSelection === undefined ? false : tool.keepSelection;
         tool.selectMode =
-          tool.selectMode == undefined ? 'feature' : tool.selectMode;
+          tool.selectMode === undefined ? 'feature' : tool.selectMode;
         if (!tool.label) {
           tool.label = tool.name;
         }
