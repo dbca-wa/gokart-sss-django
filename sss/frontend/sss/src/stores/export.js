@@ -3,6 +3,8 @@ import { defineStore } from 'pinia';
 /**
  * @typedef {Object} ExportComponent
  * @property {string} title
+ * @property {string} finalTitle
+ * @property {Record<string, number[]>} paperSizes
  * @property {() => unknown} legendInfo
  * @property {() => Promise<void>} saveState
  */
