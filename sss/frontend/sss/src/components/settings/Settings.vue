@@ -24,24 +24,24 @@
 </template>
 
 <script>
+import { mapWritableState } from 'pinia';
+
 import gkSystemsetting from '@/components/settings/SystemSetting.vue';
 import gkWeatheroutlook from '@/components/weather/WeatherOutlook.vue';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useInfoStore } from '@/stores/info';
+import { useStateStore } from '@/stores/state';
 
 export default {
-  store: {
-    activeMenu: 'activeMenu',
-    activeSubmenu: 'activeSubmenu',
-  },
   components: { gkSystemsetting, gkWeatheroutlook },
-  data () {
+  data() {
     return {
       menu: null,
     };
   },
   computed: {
-    info () {
+    ...mapWritableState(useStateStore, ['activeSubmenu']),
+    info() {
       return useInfoStore().component;
     },
     annotations() {
@@ -49,38 +49,43 @@ export default {
     },
   },
   mounted() {
-    const vm = this;
-    $('#settings-tabs').on('change.zf.tabs', (_, selectedTab) => {
+    $('#settings-tabs').on('change.zf.tabs.sssSettings', (_, selectedTab) => {
       const menu = selectedTab.attr('menu');
-      vm.info.hoverable.splice(0, vm.info.hoverable.length);
-      vm.switchMenu(menu);
-      vm.$root.menuChanged();
+
+      this.info.hoverable.splice(0, this.info.hoverable.length);
+      this.switchMenu(menu);
+
+      // TODO: Verify that Pinia reactivity has replaced the legacy
+      // menuRevision mechanism. Remove once menu switching is tested.
+      // this.$root.menuChanged();
     });
   },
+  beforeUnmount() {
+    $('#settings-tabs').off('.sssSettings');
+  },
   methods: {
-    setup () {
+    setup() {
       this.annotations.setTool();
       this.switchMenu(this.menu);
     },
-    teardown () {
-      if (this.activeSubmenu && this.$root[this.activeSubmenu].teardown) {
-        this.$root[this.activeSubmenu].teardown();
-      }
+    teardown() {
+      // TODO: Verify whether any submenu teardown is required
+      // when Settings.vue is functionally tested.
     },
-    switchMenu (menu) {
-      menu = menu || 'systemsetting';
-      if (this.activeSubmenu === menu || (!this.activeSubmenu && !menu)) {
-        //new active submenu is equal to current active submenu, do nothing
+    /**
+     * Switches the active settings submenu.
+     *
+     * @param {string | null} menu - Submenu identifier.
+     */
+    switchMenu(menu) {
+      const selectedMenu = menu || 'systemsetting';
+
+      if (this.activeSubmenu === selectedMenu) {
         return;
       }
-      if (this.activeSubmenu && this.$root[this.activeSubmenu].teardown) {
-        this.$root[this.activeSubmenu].teardown();
-      }
-      this.activeSubmenu = menu;
-      if (this.activeSubmenu && this.$root[this.activeSubmenu].setup) {
-        this.$root[this.activeSubmenu].setup();
-      }
-      this.menu = menu;
+
+      this.activeSubmenu = selectedMenu;
+      this.menu = selectedMenu;
     },
   },
 };
