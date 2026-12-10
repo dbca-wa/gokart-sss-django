@@ -52,8 +52,8 @@ RUN python3 -m venv $VIRTUAL_ENV && \
     uv pip install --no-cache -r requirements.txt
 
 # 2) Frontend dependencies (cached until package*.json changes)
-COPY --chown=oim:oim sss/frontend/package.json sss/frontend/package-lock.json ./sss/frontend/
-RUN cd /app/sss/frontend && npm ci
+COPY --chown=oim:oim sss/frontend/sss/package.json sss/frontend/sss/package-lock.json ./sss/frontend/sss/
+RUN cd /app/sss/frontend/sss && npm ci
 
 # 3) Copy remaining application & frontend source code
 COPY --chown=oim:oim manage.py gunicorn.ini uwsgi_prod.ini profile.py python-cron ./
@@ -62,7 +62,7 @@ COPY --chown=oim:oim .git ./.git
 COPY --chown=oim:oim sss ./sss
 
 # 4) Build frontend assets and discard node_modules
-RUN cd /app/sss/frontend && \
+RUN cd /app/sss/frontend/sss && \
     npm run build && \
     rm -rf node_modules && \
     npm cache clean --force
