@@ -27,95 +27,109 @@ export function verifyDate(event, inputPattern, pattern) {
   }
 }
 
-//Return a list of moment object whose time is specified in timesInDay array
-//timesInDay: specify the time part in format "HH:mm:ss" ,required
-//size: the number of the datetimes , required
-//stragegy: the way to get the first datetime, default is 2
-//  1: The first datetime is consisted with current date and first time in timesInDay
-//  2: The first datetime is consisted with current date and the nearest time before current time in timesInDay
-//  3: The first datetime is consisted with current date and the nearest time after current time in timesInDay
-//startDate: the start datetime of the forecast,if missing, current datetime will be used
-export function getDatetimes(timesInDay, size, strategy, startDate) {
-  startDate = startDate || moment().tz('Australia/Perth');
-  const currentDate = startDate.format('YYYY-MM-DD');
-  strategy = strategy || 2;
+/**
+ * Returns an array of Moment objects at the specified times of day.
+ *
+ * @param {string[]} timesInDay - Times in HH:mm:ss format, sorted ascending.
+ * @param {number} size - Number of datetimes to return.
+ * @param {number} [strategy=2] - How to select the first datetime:
+ *   1: First time of the current date.
+ *   2: Nearest time before the reference datetime.
+ *   3: Nearest time after the reference datetime.
+ * @param {moment.Moment} [startDate] - Reference datetime.
+ * @returns {moment.Moment[]} Datetimes in Australia/Perth.
+ */
+export function getDatetimes(
+  timesInDay,
+  size,
+  strategy = 2,
+  startDate = moment().tz('Australia/Perth'),
+) {
+  const timezone = 'Australia/Perth';
+  const referenceDate = startDate.clone();
+  const currentDate = referenceDate.format('YYYY-MM-DD');
 
-  let result;
-  let timeIndex = -1;
+  let timeIndex = 0;
+
   if (strategy === 2 || strategy === 3) {
-    $.each(timesInDay, (index, time) => {
-      if (
-        strategy === 2 &&
-        startDate < moment.tz(`${currentDate  } ${  time}`, 'Australia/Perth')
-      ) {
-        if (index === 0) {
-          timeIndex = timesInDay.length - 1;
-          startDate.date(startDate.date() - 1);
-        } else {
-          timeIndex = index - 1;
-        }
-        return false;
-      } else if (
-        strategy === 3 &&
-        startDate < moment.tz(`${currentDate  } ${  time}`, 'Australia/Perth')
-      ) {
-        // Legacy code had "furstIndex" here.
-        // Appears to be a typo; timeIndex is used throughout the method.
-        timeIndex = index;
-        return false;
-      }
-    });
-    if (strategy === 3 && timeIndex === -1) {
-      timeIndex = 0;
-      startDate.date(startDate.date() + 1);
-    }
-  } else {
-    timeIndex = 0;
-  }
-  result = [];
-  while (result.length < size) {
-    result.push(
-      moment.tz(
-        `${startDate.format('YYYY-MM-DD')  } ${  timesInDay[timeIndex]}`,
-        'Australia/Perth',
-      ),
+    // Find the first time after the reference datetime.
+    const nextIndex = timesInDay.findIndex((time) =>
+      referenceDate.isBefore(moment.tz(`${currentDate} ${time}`, timezone)),
     );
+
+    if (strategy === 2) {
+      // Nearest preceding time.
+      if (nextIndex === 0) {
+        timeIndex = timesInDay.length - 1;
+        referenceDate.subtract(1, 'day');
+      } else if (nextIndex === -1) {
+        timeIndex = timesInDay.length - 1;
+      } else {
+        timeIndex = nextIndex - 1;
+      }
+    } else if (nextIndex === -1) {
+      // Legacy code had "furstIndex" here.
+      // Appears to be a typo; timeIndex is used throughout the method.
+      referenceDate.add(1, 'day');
+    } else {
+      timeIndex = nextIndex;
+    }
+  }
+
+  const result = [];
+
+  while (result.length < size) {
+    const date = referenceDate.format('YYYY-MM-DD');
+    const time = timesInDay[timeIndex];
+
+    result.push(moment.tz(`${date} ${time}`, timezone));
+
     timeIndex += 1;
+
     if (timeIndex >= timesInDay.length) {
       timeIndex = 0;
-      startDate.date(startDate.date() + 1);
+      referenceDate.add(1, 'day');
     }
   }
+
   return result;
 }
 
 const _precisionMap = {};
 
 export function getDateFormatPrecision(format) {
-  let precision = _precisionMap[format];
-  if (!precision) {
-    const d = moment('2018-02-02 01:01:01.001', 'YYYY-MM-DD HH:mm:ss.SSS');
-    const d2 = moment(d.format(format), format);
-    const diff = d - d2;
-    if (diff === 0) {
-      precision = 'milliseconds';
-    } else if (diff === 1) {
-      precision = 'seconds';
-    } else if (diff === 1001) {
-      precision = 'minutes';
-    } else if (diff === 61001) {
-      precision = 'hours';
-    } else if (diff === 3661001) {
-      precision = 'days';
-    } else if (diff === 90061001) {
-      precision = 'months';
-    } else if (diff === 2768461001) {
-      precision = 'years';
-    } else {
-      throw `Precision time interval (${  precision  }) Not Support`;
-    }
-    _precisionMap[format] = precision;
+  if (_precisionMap[format]) {
+    return _precisionMap[format];
   }
+
+  const referenceDate = moment(
+    '2018-02-02 01:01:01.001',
+    'YYYY-MM-DD HH:mm:ss.SSS',
+  );
+
+  const formattedDate = moment(referenceDate.format(format), format);
+  const difference = referenceDate.diff(formattedDate);
+
+  const precisionByDifference = {
+    0: 'milliseconds',
+    1: 'seconds',
+    1001: 'minutes',
+    61001: 'hours',
+    3661001: 'days',
+    90061001: 'months',
+    2768461001: 'years',
+  };
+
+  const precision = precisionByDifference[difference];
+
+  if (!precision) {
+    throw new RangeError(
+      `Unsupported date format precision: '${format}' (difference: ${difference}).`,
+    );
+  }
+
+  _precisionMap[format] = precision;
+
   return precision;
 }
 
@@ -124,124 +138,107 @@ export function nextDate(d, format) {
   return moment(d).add(1, precision);
 }
 
-//dateRange consists of 5 digits XXXXX or 6 digits XXXXXX
-//The sixth digit(optional) is the precision type; 1 : minute; 2: hour; 3: day; 4:week; 5: month; 6: year,7:financial year, 8:seconds, 9 milliseconds
-//The fifth digit is the range type; 1 : minute; 2: hour; 3: day; 4:week; 5: month; 6: year,7:financial year
-//The fourth digit is the range mode: 0: current ; 1: last
-//the first three digit is the range value
-//For example last 24 hours; dateRange is 21024
-//return an array [startDate(inclusive),endDate(inclusive)], if endDate is current time, set endDate to null
-export function getDateRange(range, format) {
-  let dateRange = parseInt(range);
+// Date range: XXXXX or XXXXXX
+// Sixth digit: precision (1=minute, 2=hour, 3=day, 5=month,
+//                         6=year, 8=second, 9=millisecond)
+// Fifth digit: range type (2=hour, 3=day, 4=week, 7=financial year)
+// Fourth digit: range mode (0=current, 1=last)
+// First three digits: range value
+//
+// Returns [startDate (inclusive), endDate (inclusive)].
+// A null endDate represents the current time.
+export function getDateRange(range, format = 'YYYY-MM-DD') {
+  let dateRange = Number.parseInt(range, 10);
+
   if (dateRange === -1) {
-    //customized
     return null;
-  } else if (isNaN(dateRange)) {
-    throw `Invalid date range '${  range  }'.`;
-  } else if (dateRange >= 1000000 || dateRange < 10000) {
-    throw `Range (${  range  }) Not Support`;
   }
 
-  format = format || 'YYYY-MM-DD';
-  let resultFormat;
-  let precision;
-  if (dateRange >= 100000) {
-    //precision type is specified
-    precision = Math.floor(dateRange / 100000);
-    dateRange = dateRange % 100000;
-    resultFormat = format || null;
-    if (precision === 1) {
-      precision = 'minutes';
-      format = 'YYYY-MM-DD HH:mm';
-    } else if (precision === 2) {
-      precision = 'hours';
-      format = 'YYYY-MM-DD HH';
-    } else if (precision === 3) {
-      precision = 'days';
-      format = 'YYYY-MM-DD';
-    } else if (precision === 5) {
-      precision = 'months';
-      format = 'YYYY-MM';
-    } else if (precision === 6) {
-      precision = 'years';
-      format = 'YYYY';
-    } else if (precision === 8) {
-      precision = 'seconds';
-      format = 'YYYY-MM-DD HH:mm:ss';
-    } else if (precision === 9) {
-      precision = 'milliseconds';
-      format = 'YYYY-MM-DD HH:mm:ss.SSS';
-    } else {
-      throw `Precision type (${  precision  }) Not Support`;
-    }
-    if (!resultFormat) {
-      resultFormat = format;
-    }
-  } else {
-    format = format || 'YYYY-MM-DD';
-    resultFormat = format;
-    precision = getDateFormatPrecision(format);
+  if (Number.isNaN(dateRange)) {
+    throw new TypeError(`Invalid date range '${range}'.`);
   }
+
+  if (dateRange < 10000 || dateRange >= 1000000) {
+    throw new RangeError(`Date range (${range}) not supported.`);
+  }
+
+  const precisionTypes = {
+    1: ['minutes', 'YYYY-MM-DD HH:mm'],
+    2: ['hours', 'YYYY-MM-DD HH'],
+    3: ['days', 'YYYY-MM-DD'],
+    5: ['months', 'YYYY-MM'],
+    6: ['years', 'YYYY'],
+    8: ['seconds', 'YYYY-MM-DD HH:mm:ss'],
+    9: ['milliseconds', 'YYYY-MM-DD HH:mm:ss.SSS'],
+  };
+
+  let precision;
+  let dateFormat = format;
+  const resultFormat = format;
+
+  if (dateRange >= 100000) {
+    const precisionCode = Math.floor(dateRange / 100000);
+    const precisionConfig = precisionTypes[precisionCode];
+
+    if (!precisionConfig) {
+      throw new RangeError(`Precision type (${precisionCode}) not supported.`);
+    }
+
+    [precision, dateFormat] = precisionConfig;
+    dateRange %= 100000;
+  } else {
+    precision = getDateFormatPrecision(dateFormat);
+  }
+
   let startDate;
-  let endDate;
+  let endDate = null;
+
   if (dateRange > 21000 && dateRange <= 21999) {
-    //Last XX hours
-    endDate = moment(moment().format(format), format);
-    if (precision === 'hours') {
-      startDate = moment(endDate).subtract(dateRange - 21000 - 1, 'hours');
-    } else if (['milliseconds', 'seconds', 'minutes'].includes(precision)) {
-      startDate = moment(endDate).subtract(dateRange - 21000, 'hours');
-    } else {
-      startDate = moment(endDate).subtract(dateRange - 21000, 'hours');
-    }
-    endDate = null;
+    // Last N hours
+    const hours = dateRange - 21000;
+    const adjustment = precision === 'hours' ? 1 : 0;
+
+    startDate = moment(moment().format(dateFormat), dateFormat).subtract(
+      hours - adjustment,
+      'hours',
+    );
   } else if (dateRange === 30001) {
-    //today
+    // Today
     startDate = moment().startOf('day');
-    endDate = null;
   } else if (dateRange > 31000 && dateRange <= 31999) {
-    //last XXX days
-    endDate = moment(moment().format(format), format);
-    if (precision === 'days') {
-      startDate = moment(endDate).subtract(dateRange - 31000 - 1, 'days');
-    } else if (
-      ['milliseconds', 'seconds', 'minutes', 'hours'].includes(precision)
-    ) {
-      startDate = moment(endDate).subtract(dateRange - 31000, 'days');
-    } else {
-      startDate = moment(endDate).subtract(dateRange - 31000, 'days');
-    }
-    endDate = null;
+    // Last N days
+    const days = dateRange - 31000;
+    const adjustment = precision === 'days' ? 1 : 0;
+
+    startDate = moment(moment().format(dateFormat), dateFormat).subtract(
+      days - adjustment,
+      'days',
+    );
   } else if (dateRange === 40001) {
-    //current week
+    // Current week
     startDate = moment().startOf('week');
-    endDate = null;
   } else if (dateRange > 41000 && dateRange <= 41999) {
-    //last XXX weeks
-    endDate = moment(moment().format(format), format);
-    if (precision === 'days') {
-      startDate = moment(endDate).subtract((dateRange - 41000) * 7 - 1, 'days');
-    } else if (
-      ['milliseconds', 'seconds', 'minutes', 'hours'].includes(precision)
-    ) {
-      startDate = moment(endDate).subtract((dateRange - 41000) * 7, 'days');
-    } else {
-      startDate = moment(endDate).subtract((dateRange - 41000) * 7, 'days');
-    }
-    endDate = null;
+    // Last N weeks
+    const days = (dateRange - 41000) * 7;
+    const adjustment = precision === 'days' ? 1 : 0;
+
+    startDate = moment(moment().format(dateFormat), dateFormat).subtract(
+      days - adjustment,
+      'days',
+    );
   } else if (dateRange === 70001) {
+    // Current financial year (July to June)
     const now = moment();
-    if (now.month() >= 6) {
-      startDate = moment(`${now.year()}-07-01`);
-    } else {
-      startDate = moment(`${now.year() - 1}-07-01`);
-    }
+    const financialYear = now.month() >= 6 ? now.year() : now.year() - 1;
+
+    startDate = moment(`${financialYear}-07-01`);
     endDate = moment(startDate).add(1, 'year').subtract(1, 'day').endOf('day');
   } else {
-    throw `Date range (${  dateRange  }) Not Support`;
+    throw new RangeError(`Date range (${dateRange}) not supported.`);
   }
+
   return [
-    startDate ? startDate.format(resultFormat) : null,
-    endDate ? endDate.format(resultFormat) : null,
+    startDate.format(resultFormat),
+    endDate?.format(resultFormat) ?? null,
   ];
 }
