@@ -12,7 +12,12 @@
             class="row feature-row status-row"
             :class="layerRefreshProgress(l)"
             :data-id="l.get('id')"
+            draggable="true"
             @click="layer = getLayer(l.get('id'))"
+            @dragstart="onDragStart($event, l)"
+            @dragover.prevent
+            @drop.prevent="onDrop(l)"
+            @dragend="onDragEnd"
           >
             <div class="small-9">
               <div class="layer-title">
@@ -127,25 +132,19 @@
 </template>
 
 <script>
+import { mapState } from 'pinia';
 import { debounce } from 'lodash-es';
-
-import dragula from 'dragula';
-import 'dragula/dist/dragula.css';
 
 import { useMapStore } from '@/stores/map';
 import { useActiveStore } from '@/stores/active';
 import { useCatalogueStore } from '@/stores/catalogue';
+import { useStateStore } from '@/stores/state';
+import { useLayoutStore } from '@/stores/layout';
 
 export default {
-  store: {
-    screenHeight: 'layout.screenHeight',
-    leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
-    activeMenu: 'activeMenu',
-    activeSubmenu: 'activeSubmenu',
-  },
-  // variables
-  data () {
+  data() {
     return {
+      draggedLayer: null,
       sliderOpacity: 0,
       layer: {},
       layerRefreshStopped: false,
@@ -156,19 +155,22 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
+    ...mapState(useLayoutStore, ['screenHeight', 'leftPanelHeadHeight']),
+
+    ...mapState(useStateStore, ['activeMenu', 'activeSubmenu']),
     olMapReady() {
       return useMapStore().olMapReady;
     },
-    olMap () {
+    olMap() {
       return useMapStore().olMap;
     },
-    map () {
+    map() {
       return useMapStore().component;
     },
-    catalogueReady () {
+    catalogueReady() {
       return useCatalogueStore().ready;
     },
-    catalogue () {
+    catalogue() {
       return useCatalogueStore().component;
     },
     sliderTimeline: {
@@ -182,15 +184,17 @@ export default {
         this.timeIndex = val; // TODO: determine whether this is still needed
       },
     },
-    olLayers () {
+    olLayers() {
       const layers = [];
       for (let index = this.allMapLayers.length - 1; index >= 0; index--) {
-        if (this.allMapLayers[index].dependentLayer === true) {continue;}
+        if (this.allMapLayers[index].dependentLayer === true) {
+          continue;
+        }
         layers.push(this.allMapLayers[index]);
       }
       return layers;
     },
-    timelineTS () {
+    timelineTS() {
       const mapLayer = this.mapLayer();
       try {
         return (
@@ -201,22 +205,22 @@ export default {
         return this.refreshRevision && '';
       }
     },
-    sliderMax () {
+    sliderMax() {
       return this.layer.timeline.length - 1;
     },
     layerOpacity: {
-      get () {
+      get() {
         return Math.round(this.mapLayer().getOpacity() * 100);
       },
-      set (val) {
+      set(val) {
         this.mapLayer().setOpacity(val / 100);
       },
     },
     layerRefreshInterval: {
-      get () {
+      get() {
         return this.refreshRevision && this.layer.refresh;
       },
-      set (val) {
+      set(val) {
         const vm = this;
         this.refreshRevision += 1;
         vm.map.setRefreshInterval(vm.layer, val);
@@ -233,7 +237,7 @@ export default {
         vm.layer.changeRefreshInterval();
       },
     },
-    formattedLayerRefreshInterval () {
+    formattedLayerRefreshInterval() {
       if (this.layerRefreshStopped) {
         return this.refreshRevision && 'Stopped';
       } else {
@@ -257,11 +261,12 @@ export default {
       immediate: true,
       handler(ready) {
         if (ready) {
-          this.allMapLayers = this.map.olMap.getLayers().getArray();
+          // TODO: During functional testing make sure allMapLayers works as vue proxy object
+          this.allMapLayers = this.olMap.getLayers().getArray();
         }
       },
     },
-    layer () {
+    layer() {
       if (this.layer) {
         this.layerRefreshStopped = this.layer.refresh
           ? this.layer.autoRefreshStopped || false
@@ -271,15 +276,10 @@ export default {
   },
   mounted() {
     useActiveStore().setComponent(this);
-
-    dragula([document.querySelector('#layers-active-list')]).on(
-      'drop',
-      this.updateOrder,
-    );
   },
   // methods callable from inside the template
   methods: {
-    adjustHeight () {
+    adjustHeight() {
       if (this.activeMenu === 'layers' && this.activeSubmenu === 'active') {
         const height = this.screenHeight - this.leftPanelHeadHeight - 180;
         if (height > 65) {
@@ -300,27 +300,27 @@ export default {
         }
       }
     },
-    isHidden (layer) {
+    isHidden(layer) {
       return layer ? layer.getOpacity() === 0 : undefined;
     },
-    toggleHidden (layer) {
+    toggleHidden(layer) {
       if (this.isHidden(layer)) {
         layer.setOpacity(1);
       } else {
         layer.setOpacity(0);
       }
     },
-    stopLayerRefresh () {
+    stopLayerRefresh() {
       this.mapLayer().stopAutoRefresh();
       this.layer.autoRefreshStopped = true;
       this.layerRefreshStopped = true;
     },
-    startLayerRefresh () {
+    startLayerRefresh() {
       this.mapLayer().startAutoRefresh();
       this.layer.autoRefreshStopped = false;
       this.layerRefreshStopped = false;
     },
-    layerRefreshConfigable (id) {
+    layerRefreshConfigable(id) {
       const layer = id ? this.getLayer(id) : this.layer;
       return layer &&
         this.mapLayer(layer) &&
@@ -329,7 +329,7 @@ export default {
         ? true
         : false;
     },
-    layerRefreshIntervalConfigable (id) {
+    layerRefreshIntervalConfigable(id) {
       const layer = id ? this.getLayer(id) : this.layer;
       return (layer.type === 'WFSLayer' || layer.type === 'TileLayer') &&
         layer.refresh &&
@@ -338,14 +338,14 @@ export default {
         ? true
         : false;
     },
-    layerRefreshProgress (l) {
+    layerRefreshProgress(l) {
       return this.refreshRevision && (l.progress || '');
     },
-    layerRefreshStatus (l) {
+    layerRefreshStatus(l) {
       return (this.refreshRevision && l && l.get('updated')) || '';
     },
-    activeLayers () {
-      const {catalogue} = this;
+    activeLayers() {
+      const { catalogue } = this;
       const results = [];
       const success = this.olLayers.every((layer) => {
         // catlayer doesn't exist at startup, need to
@@ -368,20 +368,20 @@ export default {
       }
       return results;
     },
-    mapLayer (id) {
+    mapLayer(id) {
       if (!this.map) {
         return null;
       }
       return this.map.getMapLayer(id || this.layer);
     },
-    getLayer (id) {
-      if (id == 'hotspots:hotspot_centroids_two') {
+    getLayer(id) {
+      if (id === 'hotspots:hotspot_centroids_two') {
         return this.catalogue.getLayer('hotspots:hotspot_centroids');
       }
       return this.catalogue.getLayer(id);
     },
-    removeLayer (olLayer) {
-      const {layer} = olLayer;
+    removeLayer(olLayer) {
+      const { layer } = olLayer;
       if (this.layer === layer) {
         this.layer = {};
       }
@@ -394,21 +394,43 @@ export default {
         }),
       );
     },
-    // change order of OL layers based on "Map Layers" list order
-    updateOrder (el) {
-      const {map} = this;
-      Array.prototype.slice
-        .call(el.parentNode.children)
-        .reverse()
-        .forEach((row) => {
-          const mapLayer = map.getMapLayer(row.dataset.id);
-          map.olMap.removeLayer(mapLayer);
-          map.olMap.addLayer(mapLayer);
+    // TODO: Complete and test the native HTML5 drag-and-drop replacement
+    // for Dragula. Ensure OpenLayers layer ordering preserves reversed
+    // display order, dependent layers, drop positioning, and
+    // changeLayerOrder events. Verify touchscreen compatibility before
+    // removing Dragula and its dependency.
+    onDragStart(event, layer) {
+      this.draggedLayer = layer;
+      event.dataTransfer.effectAllowed = 'move';
+    },
+    onDrop(targetLayer) {
+      const { draggedLayer } = this;
 
-          map.olMap.dispatchEvent(
-            map.createEvent(map, 'changeLayerOrder', { mapLayer }),
-          );
-        });
+      if (!draggedLayer || draggedLayer === targetLayer) {
+        return;
+      }
+
+      const layers = this.olMap.getLayers();
+      const sourceIndex = layers.getArray().indexOf(draggedLayer);
+      const targetIndex = layers.getArray().indexOf(targetLayer);
+
+      if (sourceIndex < 0 || targetIndex < 0) {
+        return;
+      }
+
+      layers.removeAt(sourceIndex);
+      layers.insertAt(targetIndex, draggedLayer);
+
+      this.olMap.dispatchEvent(
+        this.map.createEvent(this.map, 'changeLayerOrder', {
+          mapLayer: draggedLayer,
+        }),
+      );
+
+      this.draggedLayer = null;
+    },
+    onDragEnd() {
+      this.draggedLayer = null;
     },
   },
 };
