@@ -290,6 +290,7 @@ import { debounce } from 'lodash-es';
 
 import Collection from 'ol/Collection';
 
+import Text from 'ol/style/Text';
 import Style from 'ol/style/Style';
 import Fill from 'ol/style/Fill';
 import Stroke from 'ol/style/Stroke';
@@ -318,24 +319,24 @@ import env from '@/config/env';
 
 export default {
   store: {
-    hotspotLabels: true, //boolean defining whether to show labels (can be later changed to use settings.
     hintsHeight: 'layout.hintsHeight',
     screenHeight: 'layout.screenHeight',
     leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
     activeMenu: 'activeMenu',
-    whoami: 'whoami',
   },
   components: {
     DateTimeInput,
   },
   data: function () {
     return {
+      thermalComponentInitialised: false,
       clicked: false,
       showFlightFootprint: false,
       showRawImageMosaic: false,
       showDateRange: false,
       showEmailComposer: false,
       flights: [],
+      footprintList: null,
       //clippedOnly: false,
       search: '',
       groupFilter: '',
@@ -389,17 +390,17 @@ export default {
     systemsetting: function () {
       return useSystemSettingStore();
     },
-    setting() {
+    settings() {
       return useSettingsStore();
     },
     viewportOnly() {
-      return this.setting?.viewportOnly;
+      return this.settings?.settings.viewportOnly;
     },
     catalogue: function () {
       return useCatalogueStore().component;
     },
     export: function () {
-      return useExportStore().comp;
+      return useExportStore().component;
     },
     loading: function () {
       return useLoadingStore();
@@ -580,7 +581,7 @@ export default {
     mapAndAnnotationsReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this._thermalInitialised) {
+        if (ready && !this.thermalComponentInitialised) {
           this.initialiseThermal();
         }
       },
@@ -591,24 +592,11 @@ export default {
   },
   mounted() {
     var vm = this;
-    this.thermalStatus = this.loading.register(
-      'thermal',
-      'Thermal Imaging Component',
-    );
     vm.featureList = new Collection();
-    vm._footprintlist = new Collection();
-
-    this.thermalStatus.phaseBegin('initialize', 20, 'Initialize');
+    vm.footprintList = new Collection();
 
     this.changeThermalDateRange();
 
-    this.thermalStatus.phaseBegin(
-      'load_hotspots',
-      30,
-      'Load hotspots',
-      false,
-      true,
-    );
     useStateStore().fixedLayers.push({
       //   type: 'WFSLayer',
       type: 'ImageLayer',
@@ -623,7 +611,7 @@ export default {
         };
       },
       onerror: function (status, message) {
-        this.thermalStatus.phaseFailed(
+        this.thermalStatus.failedMessage(
           'load_hotspots',
           status + ' : ' + message,
         );
@@ -661,12 +649,12 @@ export default {
       type: 'WFSLayer',
       name: 'Thermal Imaging Flight Footprints',
       id: 'hotspots:hotspot_flight_footprints',
-      features: vm._footprintlist,
+      features: vm.footprintList,
       getFeatureInfo: function (f) {
         return { flight_datetime: f.get('flight_datetime') };
       },
       onerror: function (status, message) {
-        this.thermalStatus.phaseFailed(
+        this.thermalStatus.failedMessage(
           'load_hotspots',
           status + ' : ' + message,
         );
@@ -688,23 +676,11 @@ export default {
         });
       },
     });
-
-    this.thermalStatus.phaseEnd('load_hotspots');
-
-    this.thermalStatus.phaseEnd('initialize');
-
-    this.thermalStatus.phaseBegin('gk-init', 30, "Listen 'gk-init' event");
   },
   methods: {
     initialiseThermal() {
       const vm = this;
-
-      this._thermalInitialised = true;
-
-      this.thermalStatus.phaseEnd('gk-init');
-
-      this.thermalStatus.phaseBegin('attach_events', 10, 'Attach events');
-
+      this.thermalComponentInitialised = true;
       vm.map.olMap.getView().on('propertychange', function () {
         vm.updateViewport();
       });
@@ -725,7 +701,7 @@ export default {
           ev.mapLayer.get('id') === 'hotspots:hotspot_flight_footprints'
         ) {
           vm.footprints.clear();
-          vm._footprintlist.clear();
+          vm.footprintList.clear();
         }
       });
 
@@ -741,10 +717,6 @@ export default {
       vm.map.olMap.getView().on('change:resolution', function () {
         vm._resolutionChanged();
       });
-
-      this.thermalStatus.phaseEnd('attach_events');
-
-      this.thermalStatus.phaseBegin('init_tools', 10, 'Initialize tools');
 
       $.each([vm.annotations.ui.defaultPan], function (index, t) {
         t.scope = t.scope || [];
@@ -807,8 +779,6 @@ export default {
       tools.forEach(function (tool) {
         vm.annotations.tools.push(tool);
       });
-
-      this.thermalStatus.phaseEnd('init_tools');
     },
     adjustHeight: function () {
       if (this.activeMenu === 'thermal') {
@@ -1353,8 +1323,8 @@ export default {
               }
             }
           }
-          vm._footprintlist.clear();
-          vm._footprintlist.extend(list);
+          vm.footprintList.clear();
+          vm.footprintList.extend(list);
 
           //get extent of filtered features and set extent of map to this
           var extent = list[0].getGeometry().getExtent(); //.slice(0)
