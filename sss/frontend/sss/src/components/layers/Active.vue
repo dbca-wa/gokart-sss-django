@@ -300,9 +300,6 @@ export default {
         }
       }
     },
-    setup () {
-      this.adjustHeight();
-    },
     isHidden (layer) {
       return layer ? layer.getOpacity() === 0 : undefined;
     },

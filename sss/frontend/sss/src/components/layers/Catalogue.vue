@@ -442,9 +442,6 @@ export default {
         );
       }
     },
-    setup () {
-      this.adjustHeight();
-    },
     preview(layer) {
       if (layer?.mapLayerId?.includes('resource_tracking_history')) {
         return;
