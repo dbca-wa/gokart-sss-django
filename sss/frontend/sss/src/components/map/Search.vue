@@ -8,7 +8,12 @@
       placeholder="Search (places, °, MGA, FD)"
       @keyup.enter="runSearch"
     />
-    <button id="map-search-button" class="map-control" @click="runSearch">
+    <button
+      id="map-search-button"
+      class="map-control"
+      type="button"
+      @click="runSearch"
+    >
       <i class="fa fa-search"></i>
     </button>
   </div>
@@ -85,6 +90,13 @@ export default {
       },
     },
   },
+  // TODO: During functional testing:
+  // - Evaluate using markRaw() for OpenLayers objects (features, source,
+  //   overlay) to prevent unwanted Vue reactivity/proxying.
+  // - Test all supported search coordinate formats: decimal degrees,
+  //   DMS, MGA/UTM, Forestry Department (FD), and Pilbara (PIL) grids.
+  // - Verify coordinate normalization, map animation, and marker placement
+  //   use the correct map projection.
   mounted() {
     this.style = function (feature) {
       return new Style({
@@ -126,9 +138,15 @@ export default {
   },
   methods: {
     initialiseSearch() {
-      if (this.searchInitialised) {
+      if (
+        this.searchInitialised ||
+        !this.overlay ||
+        !this.mapComponent?.mapControls ||
+        !this.olMap
+      ) {
         return;
       }
+
       this.mapComponent.mapControls.search = {
         enabled: false,
         controls: [
@@ -162,13 +180,13 @@ export default {
         return;
       }
 
-      const victory = function (searchMethod, coords, name, updateName) {
+      const victory = (searchMethod, coords, name, updateName) => {
         $('#map-search, #map-search-button').addClass('success');
         const coordinate =
           Array.isArray(coords) && Array.isArray(coords[0])
             ? coords[0]
             : coords;
-        mapComponent.animate(coords);
+        mapComponent.animate(coordinate);
         if (updateName) {
           $('#map-search').val(updateName);
         }
@@ -198,12 +216,10 @@ export default {
             }),
           );
         }
-        //console.log([name, coords[0], coords[1]])
       };
 
-      const failure = function () {
+      const failure = () => {
         $('#map-search, #map-search-button').addClass('alert');
-        //console.log(reason)
       };
 
       // check for EPSG:4326 coordinates
