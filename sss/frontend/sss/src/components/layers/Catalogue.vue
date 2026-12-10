@@ -188,7 +188,7 @@ export default {
       env,
     };
   },
-  data () {
+  data() {
     return {
       layer: {},
       catalogue: new Collection(),
@@ -222,7 +222,7 @@ export default {
     olMapReady() {
       return useMapStore().olMapReady;
     },
-    map () {
+    map() {
       return useMapStore().component;
     },
     settings() {
@@ -258,7 +258,7 @@ export default {
     isReady() {
       return this.olMapReady && this.layersReady && this.activeReady;
     },
-    loading () {
+    loading() {
       return useLoadingStore();
     },
     whoami() {
@@ -285,7 +285,7 @@ export default {
         }
       },
     },
-    search () {
+    search() {
       this.adjustHeight();
     },
   },
@@ -430,10 +430,10 @@ export default {
         },
       );
     },
-    editable (layer) {
+    editable(layer) {
       return layer.systemid && this.whoami.editLayer;
     },
-    adjustHeight () {
+    adjustHeight() {
       if (this.activeMenu === 'layers' && this.activeSubmenu === 'catalogue') {
         $('#catalogue-list-container').height(
           this.screenHeight -
@@ -504,7 +504,7 @@ export default {
       }
     },
     toggleAll(event) {
-      const {checked} = event.target;
+      const { checked } = event.target;
 
       $(this.$el)
         .find('input.ctlgsw')
@@ -512,21 +512,19 @@ export default {
         .trigger('click');
     },
     // helper function to simulate a <label> style click on a row
-    onToggle (index) {
-      $(this.$el)
-        .find(`#ctlgsw${  index}`)
-        .trigger('click');
+    onToggle(index) {
+      $(this.$el).find(`#ctlgsw${index}`).trigger('click');
     },
 
     // toggle a layer in the Layer Catalogue
     //return true if layer's state is changed; otherwise return false
-    onLayerChange (layer, checked, event) {
+    onLayerChange(layer, checked, event) {
       // console.log("onLayerChange");
       // console.log(layer);
 
       const vm = this;
-      const {active} = this;
-      const {map} = this;
+      const { active } = this;
+      const { map } = this;
       // if layer matches state, return
       if (checked === (map.getMapLayer(layer) !== undefined)) {
         return false;
@@ -544,7 +542,7 @@ export default {
           event.target.checked = false;
           return;
         } else {
-          const olLayer = map[`create${  layer.type}`](layer);
+          const olLayer = map[`create${layer.type}`](layer);
           olLayer.setOpacity(layer.opacity || 1);
           if (layer.base) {
             // "Switch out base layers automatically" is enabled, remove
@@ -552,7 +550,9 @@ export default {
             if (this.swapBaseLayers) {
               active.olLayers.forEach((mapLayer) => {
                 if (vm.getLayer(mapLayer)) {
-                  if (mapLayer.get('dependentLayer')) {return;}
+                  if (mapLayer.get('dependentLayer')) {
+                    return;
+                  }
                   if (vm.getLayer(mapLayer).base) {
                     active.removeLayer(mapLayer);
                   }
@@ -596,7 +596,7 @@ export default {
       return false;
     },
     // helper to populate the catalogue from a remote service
-    loadRemoteCatalogue (callback, failedCallback) {
+    loadRemoteCatalogue(callback, failedCallback) {
       const vm = this;
       const req = new window.XMLHttpRequest();
       req.withCredentials = true;
@@ -649,10 +649,9 @@ export default {
 
         if (checkingLayer) {
           checkPermission(
-            `${env.catalogueAdminService 
-              }/admin/catalogue/record/${ 
-              checkingLayer.systemid 
-              }/change/`,
+            `${env.catalogueAdminService}/admin/catalogue/record/${
+              checkingLayer.systemid
+            }/change/`,
             'GET',
             (allowed) => {
               useUserStore().setEditLayer(allowed);
@@ -672,9 +671,9 @@ export default {
       };
 
       req.onerror = function () {
-        const msg =
-          `Couldn't load layer catalogue!${ 
-          req.statusText ? ` (${  req.statusText  })` : ''}`;
+        const msg = `Couldn't load layer catalogue!${
+          req.statusText ? ` (${req.statusText})` : ''
+        }`;
         if (failedCallback) {
           failedCallback(msg);
         } else {
@@ -685,16 +684,15 @@ export default {
 
       req.send();
     },
-    getLayer (id) {
-      // handle openlayers layers as well as raw ids
-      if (id && id.get) {
-        id = id.get('id');
-      }
-      return this.catalogue.getArray().find((layer) => {
-        return layer.mapLayerId === id;
-      });
+    getLayer(id) {
+      const layerId = id?.get ? id.get('id') : id;
+
+      return this.catalogue
+        .getArray()
+        .find((layer) => layer.mapLayerId === layerId);
     },
-    getMapLayer (id) {
+
+    getMapLayer(id) {
       return this.map.getMapLayer(id);
     },
   },
