@@ -1,11 +1,5 @@
 <template>
   <div v-show="features" v-cloak id="info" :style="css">
-    <!--div class="row collapse">
-      <div class="columns title">
-        <h5>{{ featuresLength }} {{ featuresLength | pluralize 'feature' }} <small>{{ coordinate }}</small></h5>
-      </div>
-      <button class="close-button float-right" aria-label="Dismiss info" type="button" v-on:click="features = false"><span aria-hidden="true">&times;</span></button>
-    </div-->
     <div class="row">
       <div class="columns content">
         <div
@@ -41,22 +35,30 @@
 </template>
 
 <script>
+import { mapState } from 'pinia';
+
 import { toStringXY } from 'ol/coordinate';
+import { unByKey } from 'ol/Observable';
 
 import { useMapStore } from '@/stores/map';
 import { useLoadingStore } from '@/stores/loading';
 import { useCatalogueStore } from '@/stores/catalogue';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useInfoStore } from '@/stores/info';
+import { useSettingsStore } from '@/stores/settings';
 
 export default {
-  store: {
-    hoverInfo: 'settings.hoverInfo',
-  },
-  data () {
+  data() {
     return {
+      infoInitialised: false,
+      pointerMoveListener: null,
       infoStatus: null,
-      features: false,
+      features:
+        /** @type {Array<[import('ol/Feature').default, any]> | false} */ (
+          false
+        ),
+      cachedFeature: null,
+      cachedFeatureInfo: null,
       hoverable: [],
       coordinate: '',
       offset: 0,
@@ -65,44 +67,47 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    mapReady() {
-      return useMapStore().ready;
+    ...mapState(useSettingsStore, {
+      hoverInfo: (store) => store.settings.hoverInfo,
+    }),
+    olMapReady() {
+      return useMapStore().olMapReady;
     },
-    map() {
-      return useMapStore()?.component;
+    olMap() {
+      return useMapStore().olMap;
     },
-    catalogue () {
+    mapComponent() {
+      return useMapStore().component;
+    },
+    catalogue() {
       return useCatalogueStore().component;
     },
-    annotations () {
+    annotations() {
       return useAnnotationsStore().component;
     },
-    loading () {
+    loading() {
       return useLoadingStore();
     },
-    featuresLength () {
-      return Object.keys(this.features).length;
-    },
     // info panel should be positioned near the mouse in the quadrant furthest away from the viewport edges
-    css () {
-      if (!this.map) {
+    css() {
+      if (!this.mapComponent) {
         return {
           display: 'none',
         };
       }
       const css = {
-        left: `${this.pixel[0] + this.offset  }px`,
-        top: `${this.pixel[1] + this.offset  }px`,
-        bottom: `${this.map.height - this.pixel[1] + this.offset  }px`,
-        right: `${this.map.width - this.pixel[0] + this.offset  }px`,
+        left: `${this.pixel[0] + this.offset}px`,
+        top: `${this.pixel[1] + this.offset}px`,
+        bottom: `${this.mapComponent.height - this.pixel[1] + this.offset}px`,
+        right: `${this.mapComponent.width - this.pixel[0] + this.offset}px`,
         display: 'none',
       };
-      if (this.pixel[0] < this.map.width / 2) {
+      if (this.pixel[0] < this.mapComponent.width / 2) {
         delete css.right;
       } else {
         delete css.left;
       }
-      if (this.pixel[1] < this.map.height / 2) {
+      if (this.pixel[1] < this.mapComponent.height / 2) {
         delete css.bottom;
       } else {
         delete css.top;
@@ -112,15 +117,15 @@ export default {
       }
       return css;
     },
-    enabled () {
-      return this.hoverInfo && this.annotations.tool.name === 'Pan';
+    enabled() {
+      return this.hoverInfo && this.annotations?.tool?.name === 'Pan';
     },
   },
   watch: {
-    mapReady: {
+    olMapReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this._trackingInitialized) {
+        if (ready && !this.infoInitialised) {
           this.initialiseInfo();
         }
       },
@@ -138,14 +143,22 @@ export default {
     );
     useInfoStore().setComponent(vm);
   },
+  beforeUnmount() {
+    if (this.pointerMoveListener) {
+      unByKey(this.pointerMoveListener);
+    }
+  },
   // methods callable from inside the template
   methods: {
     initialiseInfo() {
-      // display hover popups
-      this.map.olMap.on('pointermove', this.onPointerMove);
+      this.pointerMoveListener = this.olMap.on(
+        'pointermove',
+        this.onPointerMove,
+      );
+      this.infoInitialised = true;
     },
     // update the panel content
-    onPointerMove (event) {
+    onPointerMove(event) {
       const vm = this;
       if (event.dragging || !this.enabled) {
         return;
@@ -154,9 +167,9 @@ export default {
         return;
       }
 
-      const pixel = this.map.olMap.getEventPixel(event.originalEvent);
+      const pixel = this.olMap.getEventPixel(event.originalEvent);
       const features = [];
-      this.map.olMap.forEachFeatureAtPixel(pixel, (f, layer) => {
+      this.mapComponent.olMap.forEachFeatureAtPixel(pixel, (f, layer) => {
         if (vm.hoverable.includes(layer)) {
           features.push([f, layer]);
         }
@@ -164,28 +177,32 @@ export default {
       if (features.length > 0) {
         this.features = features;
         this.coordinate = toStringXY(
-          this.map.olMap.getCoordinateFromPixel(pixel),
+          this.olMap.getCoordinateFromPixel(pixel),
           3,
         );
         this.pixel = pixel;
       } else {
         // hide when no features
-        this.pixel.$set(0, 0);
+        this.pixel = [0, 0];
         this.features = false;
       }
     },
-    selected (f) {
+    selected(f) {
       return this.annotations.selectedFeatures.getArray().includes(f);
     },
-    featureInfo (feature, mapLayer) {
-      if (this._feature === feature) {
-        return this._featureInfo;
+    featureInfo(feature, mapLayer) {
+      if (this.cachedFeature === feature) {
+        return this.cachedFeatureInfo;
       }
-      const layer = mapLayer ? this.catalogue.getLayer(mapLayer.get('id')) : null;
-      if (layer && layer.getFeatureInfo) {
-        this._featureInfo = layer.getFeatureInfo(feature);
+
+      const layer = mapLayer
+        ? this.catalogue.getLayer(mapLayer.get('id'))
+        : null;
+
+      if (layer?.getFeatureInfo) {
+        this.cachedFeatureInfo = layer.getFeatureInfo(feature);
       } else {
-        this._featureInfo = {
+        this.cachedFeatureInfo = {
           name: feature.getId(),
           img: false,
           svg: false,
@@ -194,14 +211,15 @@ export default {
         };
       }
 
-      this._feature = feature;
-      return this._featureInfo;
+      this.cachedFeature = feature;
+
+      return this.cachedFeatureInfo;
     },
   },
 };
 </script>
 
-<style>
+<style scoped>
 .feature-icon {
   width: 24px;
   height: 24px;
