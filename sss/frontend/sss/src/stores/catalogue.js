@@ -6,6 +6,7 @@ export const useCatalogueStore = defineStore('catalogue', {
   state: () => ({
     component: null,
     ready: false,
+    error: '';
     filters: [
       ['basemap', 'Base Imagery'],
       ['boundaries', 'Admin Boundaries'],
