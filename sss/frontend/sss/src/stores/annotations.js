@@ -4,7 +4,7 @@ export const useAnnotationsStore = defineStore('annotations', {
   state: () => ({
     component: null,
     ready: false,
-    error: '';
+    error: '',
   }),
 
   actions: {

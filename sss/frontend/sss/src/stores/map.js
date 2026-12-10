@@ -5,7 +5,7 @@ export const useMapStore = defineStore('map', {
     component: null,
     olMap: null,
     ready: false,
-    error: '';
+    error: '',
     olMapReady: false,
   }),
 
