@@ -25,3 +25,7 @@ export const matrixSets = {
     },
   },
 };
+
+export const WA_BBOX = [112.5, -36, 129, -13];
+
+export const PERTH_COORDINATES = [115.8605, -31.9527];
