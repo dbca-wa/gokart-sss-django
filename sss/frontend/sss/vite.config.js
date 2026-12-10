@@ -1,6 +1,6 @@
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
-import path from 'path';
+import path from 'node:path';
 
 const applicationNameShort = 'sss';
 const port = process.env.PORT ? parseInt(process.env.PORT) : 5173;
@@ -10,8 +10,8 @@ export default defineConfig({
   base: `/static/${applicationNameShort}_vue/`,
   server: {
     origin: `http://localhost:${port}`,
-    host: host,
-    port: port,
+    host,
+    port,
     strictPort: true,
     open: false,
     headers: {
@@ -22,7 +22,7 @@ export default defineConfig({
     hmr: {
       protocol: 'ws',
       host: 'localhost',
-      port: port,
+      port,
     },
   },
   plugins: [vue()],
