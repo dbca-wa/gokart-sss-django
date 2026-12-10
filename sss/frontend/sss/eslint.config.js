@@ -90,10 +90,6 @@ export default [
       // Console logging
       'no-console': 'off',
 
-      // Relax during migration
-      eqeqeq: 'off',
-      curly: 'off',
-
       'no-empty': 'warn',
       'no-prototype-builtins': 'warn',
       'no-useless-assignment': 'warn',

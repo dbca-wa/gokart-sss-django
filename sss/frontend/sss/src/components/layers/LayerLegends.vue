@@ -80,7 +80,7 @@ import { useExportStore } from '@/stores/export';
 
 export default {
   store: ['dpmm'],
-  data: function () {
+  data () {
     return {
       legendLayers: [],
       filteredLegendLayers: [],
@@ -98,16 +98,16 @@ export default {
     export() {
       return useExportStore().component;
     },
-    displayLegendLayers: function () {
+    displayLegendLayers () {
       return this.filteredLegendLayers || this.legendLayers;
     },
-    disableShowall: function () {
+    disableShowall () {
       return this.filteredLegendLayers ? false : true;
     },
-    disablePrint: function () {
+    disablePrint () {
       return this.displayLegendLayers.length == 0;
     },
-    legendsPanel: function () {
+    legendsPanel () {
       // TODO: computed was mutation value:
       //   this._legendsPanel =
       //     this._legendsPanel || new Foundation.Reveal($("#active-layer-legends"));
@@ -119,11 +119,11 @@ export default {
     },
     loadFinished: {
       cache: false,
-      get: function () {
-        var finished = true;
+      get () {
+        let finished = true;
         $('#active-layer-legend-list')
           .find('img')
-          .each(function (index, img) {
+          .each((index, img) => {
             if (
               img.naturalWidth === 0 ||
               img.naturalWidth === undefined ||
@@ -139,9 +139,9 @@ export default {
     },
   },
   mounted() {
-    var vm = this;
+    const vm = this;
     vm._position = null;
-    $('#active-layer-legends').on('open.zf.reveal', function () {
+    $('#active-layer-legends').on('open.zf.reveal', () => {
       if (vm._position == null) {
         vm._position = [null, null, null, null];
         vm.setPosition(null, parseInt($(document.body).css('width')), 0, null);
@@ -212,19 +212,19 @@ export default {
     // vm._interact.draggable(false);
   },
   methods: {
-    enableMove: function (enable) {
+    enableMove (enable) {
       this._interact.draggable(enable);
     },
-    showAll: function () {
+    showAll () {
       this.hiddenLayers = {};
       this.filteredLegendLayers = null;
     },
-    hideLegend: function (l) {
-      if (this.hiddenLayers[l.id]) return;
+    hideLegend (l) {
+      if (this.hiddenLayers[l.id]) {return;}
       this.hiddenLayers[l.id] = true;
       if (this.filteredLegendLayers == null) {
-        var vm = this;
-        this.filteredLegendLayers = this.legendLayers.filter(function (layer) {
+        const vm = this;
+        this.filteredLegendLayers = this.legendLayers.filter((layer) => {
           return !vm.hiddenLayers[layer.id];
         });
       } else {
@@ -235,12 +235,12 @@ export default {
       }
     },
     //return true if changed, otherwise return false
-    syncLegendLayers: function () {
-      var vm = this;
-      var catalogue = vm.catalogue;
-      var results = [];
-      vm.active.olLayers.every(function (layer) {
-        var catLayer = catalogue.getLayer(layer);
+    syncLegendLayers () {
+      const vm = this;
+      const {catalogue} = vm;
+      let results = [];
+      vm.active.olLayers.every((layer) => {
+        const catLayer = catalogue.getLayer(layer);
         if (catLayer) {
           if (
             catLayer.legend &&
@@ -256,8 +256,8 @@ export default {
       });
       if (results.length == vm.legendLayers) {
         results = results.reverse();
-        var changed = false;
-        for (var i = 0; i < results.length; i++) {
+        let changed = false;
+        for (let i = 0; i < results.length; i++) {
           if (results[i].id != vm.legendLayers.id) {
             changed = true;
             break;
@@ -271,11 +271,11 @@ export default {
       }
       vm.legendLayers = results;
       if (
-        vm.legendLayers.find(function (layer) {
+        vm.legendLayers.find((layer) => {
           return vm.hiddenLayers[layer.id];
         })
       ) {
-        vm.filteredLegendLayers = vm.legendLayers.filter(function (layer) {
+        vm.filteredLegendLayers = vm.legendLayers.filter((layer) => {
           return !vm.hiddenLayers[layer.id];
         });
       } else {
@@ -283,8 +283,8 @@ export default {
       }
       return true;
     },
-    toggleLegends: function () {
-      var vm = this;
+    toggleLegends () {
+      const vm = this;
       if (vm.legendsPanel.isActive) {
         vm.legendsPanel.close();
         vm.unwatchActiveLayers();
@@ -293,29 +293,29 @@ export default {
       }
       if (!vm.unwatchActiveLayers) {
         this.syncLegendLayers();
-        vm.unwatchActiveLayers = this.active.$watch('olLayers', function () {
+        vm.unwatchActiveLayers = this.active.$watch('olLayers', () => {
           vm.syncLegendLayers();
         });
       }
       vm.legendsPanel.open();
     },
-    loadLegendFailed: function (index, l) {
+    loadLegendFailed (index, l) {
       this.legendLayers.splice(index, 1);
       l.loadLegendFailed = true;
       if (this.filteredLegendLayers) {
-        let index = this.filteredLegendLayers.indexOf(l);
+        const index = this.filteredLegendLayers.indexOf(l);
         if (index >= 0) {
           this.filteredLegendLayers.splice(index, 1);
         }
       }
     },
-    getImageDataURL: function (img, format) {
+    getImageDataURL (img, format) {
       format = format || 'image/jpeg';
-      var canvas = document.createElement('canvas');
+      const canvas = document.createElement('canvas');
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
       $(document.body).append($(canvas));
-      var ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d');
       ctx.drawImage(
         img,
         0,
@@ -329,20 +329,20 @@ export default {
       );
       return canvas.toDataURL(format, 1);
     },
-    printLegends: function () {
-      var vm = this;
-      this.getLegendBlob(false, false, function (blobData) {
-        var filename = vm.export.finalTitle.replace(' ', '_') + '.legend.pdf';
+    printLegends () {
+      const vm = this;
+      this.getLegendBlob(false, false, (blobData) => {
+        const filename = `${vm.export.finalTitle.replace(' ', '_')  }.legend.pdf`;
         saveAs(blobData, filename);
       });
     },
-    getLegendBlob: function (printAll, sync, callback) {
-      var vm = this;
+    getLegendBlob (printAll, sync, callback) {
+      const vm = this;
       printAll = printAll || false;
       sync = sync || false;
-      var hiddenLayers = null;
-      var filteredLegendLayers = null;
-      var nextTick = false;
+      let hiddenLayers = null;
+      let filteredLegendLayers = null;
+      let nextTick = false;
       if (!vm.legendsPanel.isActive) {
         //legend panel is not active, data is outdated.
         nextTick = vm.syncLegendLayers();
@@ -356,15 +356,15 @@ export default {
         vm.showAll();
         nextTick = true;
       }
-      var printFunc = function () {
+      const printFunc = function () {
         try {
           if ($('#active-layer-legend-list .layer-legend-row').length === 0) {
             //no legend;
             callback(null);
             return;
           }
-          var paperSize = vm.export.paperSizes['A4'];
-          var style = {
+          const paperSize = vm.export.paperSizes['A4'];
+          const style = {
             top: 20,
             bottom: 20,
             left: 20,
@@ -380,14 +380,14 @@ export default {
             lineWidth: 1,
             lineColor: [77, 77, 77],
           };
-          var getImageSize = function (img, textHeight) {
-            var width;
-            var height;
-            var maxImageSize = [
+          const getImageSize = function (img, textHeight) {
+            let width;
+            let height;
+            const maxImageSize = [
               style.width - style.left - style.right,
               style.height - style.top - style.bottom - textHeight,
             ];
-            var imgSize = [
+            const imgSize = [
               Math.floor(img.naturalWidth / vm.dpmm),
               Math.floor(img.naturalHeight / vm.dpmm),
             ];
@@ -411,7 +411,7 @@ export default {
             }
             return [width, height];
           };
-          var doc = new jsPDF();
+          const doc = new jsPDF();
           doc.setFontSize(style.fontSize);
           doc.setFont(style.font, style.fontType);
           doc.setTextColor(
@@ -425,11 +425,11 @@ export default {
             style.lineColor[1],
             style.lineColor[2],
           );
-          var top = style.top;
+          let {top} = style;
           $('#active-layer-legend-list .layer-legend-row').each(
-            function (index, element) {
-              var imgElement = $(element).find('img').get(0);
-              var imageSize = getImageSize(imgElement, style.fontHeight);
+            (index, element) => {
+              const imgElement = $(element).find('img').get(0);
+              const imageSize = getImageSize(imgElement, style.fontHeight);
               if (
                 top != style.top &&
                 top +
@@ -471,7 +471,7 @@ export default {
           }
         }
       };
-      var syncedFunc = null;
+      let syncedFunc = null;
       syncedFunc = function () {
         if (!sync) {
           printFunc();
@@ -489,7 +489,7 @@ export default {
         syncedFunc();
       }
     },
-    setPosition: function (left, right, top, bottom) {
+    setPosition (left, right, top, bottom) {
       if (left == null) {
         this._position[0] =
           right - parseInt($('#active-layer-legends').css('width'));
@@ -514,10 +514,10 @@ export default {
       } else {
         this._position[3] = bottom;
       }
-      $('#active-layer-legends').get(0).style.left = this._position[0] + 'px';
-      $('#active-layer-legends').get(0).style.right = this._position[1] + 'px';
-      $('#active-layer-legends').get(0).style.top = this._position[2] + 'px';
-      $('#active-layer-legends').get(0).style.bottom = this._position[3] + 'px';
+      $('#active-layer-legends').get(0).style.left = `${this._position[0]  }px`;
+      $('#active-layer-legends').get(0).style.right = `${this._position[1]  }px`;
+      $('#active-layer-legends').get(0).style.top = `${this._position[2]  }px`;
+      $('#active-layer-legends').get(0).style.bottom = `${this._position[3]  }px`;
     },
   },
 };

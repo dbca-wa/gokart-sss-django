@@ -1,4 +1,4 @@
-let FeatureTask = function (
+const FeatureTask = function (
   manager,
   scope,
   taskId,
@@ -80,20 +80,20 @@ FeatureTask.prototype.setStatus = function (status, message) {
   this.statusText = this._getStatusText();
   this.icon = this._getIcon();
   if (this.manager && this.manager.changeCallback)
-    this.manager.changeCallback();
+    {this.manager.changeCallback();}
 };
 
-let FeatureTaskManager = function (changeCallback) {
+const FeatureTaskManager = function (changeCallback) {
   //call when feature's tasks changed.
   this.changeCallback = changeCallback;
 };
 
 //return true if init succeed; otherwise return false
 FeatureTaskManager.prototype.initTasks = function (feat) {
-  if (this.changeCallback) this.changeCallback();
+  if (this.changeCallback) {this.changeCallback();}
   if (feat.tasks && feat.tasks.length > 0) {
     if (
-      feat.tasks.find(function (t) {
+      feat.tasks.find((t) => {
         return (
           t.status === FeatureTask.WAITING || t.status === FeatureTask.RUNNING
         );
@@ -107,12 +107,12 @@ FeatureTaskManager.prototype.initTasks = function (feat) {
   return true;
 };
 FeatureTaskManager.prototype.clearTasks = function (feat) {
-  var vm = this;
-  var tasks = feat.tasks;
+  const vm = this;
+  const {tasks} = feat;
   if (!tasks || tasks.length === 0) {
     return;
   }
-  var delay;
+  let delay;
   if (this.allTasksSucceed(feat)) {
     delay = 1000;
   } else if (this.allTasksNotFailed(feat)) {
@@ -120,8 +120,8 @@ FeatureTaskManager.prototype.clearTasks = function (feat) {
   } else {
     delay = 60000;
   }
-  setTimeout(function () {
-    if (vm.changeCallback) vm.changeCallback();
+  setTimeout(() => {
+    if (vm.changeCallback) {vm.changeCallback();}
     if (tasks) {
       tasks.length = 0;
     }
@@ -132,7 +132,7 @@ FeatureTaskManager.prototype.getTasks = function (feat) {
 };
 FeatureTaskManager.prototype.getTask = function (feat, scope, taskId) {
   return feat.tasks
-    ? feat.tasks.find(function (t) {
+    ? feat.tasks.find((t) => {
         return t.id === taskId && t.scope === scope;
       })
     : null;
@@ -145,20 +145,18 @@ FeatureTaskManager.prototype.addTask = function (
   description,
   status,
 ) {
-  var task = new FeatureTask(this, scope, taskId, description, status);
+  const task = new FeatureTask(this, scope, taskId, description, status);
 
   feat.tasks.push(task);
-  if (this.changeCallback) this.changeCallback();
+  if (this.changeCallback) {this.changeCallback();}
   return task;
 };
 
 FeatureTaskManager.prototype.allTasksSucceed = function (feat, scope) {
-  return feat.tasks.find(function (t) {
+  return feat.tasks.find((t) => {
     return (
       (!scope || t.scope === scope) &&
-      [FeatureTask.SUCCEED, FeatureTask.IGNORED, FeatureTask.MERGED].indexOf(
-        t.status,
-      ) === -1
+      ![FeatureTask.SUCCEED, FeatureTask.IGNORED, FeatureTask.MERGED].includes(t.status)
     );
   })
     ? false
@@ -166,15 +164,15 @@ FeatureTaskManager.prototype.allTasksSucceed = function (feat, scope) {
 };
 
 FeatureTaskManager.prototype.allTasksNotFailed = function (feat, scope) {
-  return feat.tasks.find(function (t) {
+  return feat.tasks.find((t) => {
     return (
       (!scope || t.scope === scope) &&
-      [
+      ![
         FeatureTask.SUCCEED,
         FeatureTask.IGNORED,
         FeatureTask.MERGED,
         FeatureTask.WARNING,
-      ].indexOf(t.status) === -1
+      ].includes(t.status)
     );
   })
     ? false
@@ -182,10 +180,10 @@ FeatureTaskManager.prototype.allTasksNotFailed = function (feat, scope) {
 };
 
 FeatureTaskManager.prototype.allTasksFinished = function (feat, scope) {
-  return feat.tasks.find(function (t) {
+  return feat.tasks.find((t) => {
     return (
       (!scope || t.scope === scope) &&
-      [FeatureTask.RUNNING, FeatureTask.WAITING].indexOf(t.status) >= 0
+      [FeatureTask.RUNNING, FeatureTask.WAITING].includes(t.status)
     );
   })
     ? false
@@ -194,25 +192,25 @@ FeatureTaskManager.prototype.allTasksFinished = function (feat, scope) {
 
 FeatureTaskManager.prototype.errorMessages = function (feat, scope) {
   return feat.tasks
-    .filter(function (t) {
+    .filter((t) => {
       return (
         (!scope || t.scope === scope) &&
-        [FeatureTask.FAILED, FeatureTask.WARNING].indexOf(t.status) >= 0 &&
+        [FeatureTask.FAILED, FeatureTask.WARNING].includes(t.status) &&
         t.message
       );
     })
-    .map(function (t) {
+    .map((t) => {
       return t.message;
     });
 };
 
 export { FeatureTask, FeatureTaskManager };
 
-export const FAILED = FeatureTask.FAILED;
-export const FAIL_CONFIRMED = FeatureTask.FAIL_CONFIRMED;
-export const WAITING = FeatureTask.WAITING;
-export const RUNNING = FeatureTask.RUNNING;
-export const SUCCEED = FeatureTask.SUCCEED;
-export const WARNING = FeatureTask.WARNING;
-export const IGNORED = FeatureTask.IGNORED;
-export const MERGED = FeatureTask.MERGED;
+export const {FAILED} = FeatureTask;
+export const {FAIL_CONFIRMED} = FeatureTask;
+export const {WAITING} = FeatureTask;
+export const {RUNNING} = FeatureTask;
+export const {SUCCEED} = FeatureTask;
+export const {WARNING} = FeatureTask;
+export const {IGNORED} = FeatureTask;
+export const {MERGED} = FeatureTask;

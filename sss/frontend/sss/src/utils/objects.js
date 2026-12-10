@@ -5,12 +5,12 @@ export function extend() {
   } else if (arguments.length === 1) {
     return arguments[0];
   } else {
-    var o = arguments[0];
-    var _arguments = arguments;
-    var index = 1;
-    var vm = this;
+    const o = arguments[0];
+    const _arguments = arguments;
+    let index = 1;
+    const vm = this;
     while (index < arguments.length) {
-      $.each(arguments[index], function (key, value) {
+      $.each(arguments[index], (key, value) => {
         if (value === undefined) {
           return;
         }
@@ -55,9 +55,9 @@ export function extend() {
 //if a property in json object template has a undefined value in json object, the property will be removed from the result
 //if a property whose value is a non empty json object in json object template, recusive call extract method with property value in json object template and json object.
 export function extract(jsonTemplate, obj) {
-  var result = {};
-  var vm = this;
-  $.each(jsonTemplate, function (key, value) {
+  const result = {};
+  const vm = this;
+  $.each(jsonTemplate, (key, value) => {
     if (
       value !== null &&
       value !== undefined &&
@@ -66,7 +66,7 @@ export function extract(jsonTemplate, obj) {
     ) {
       //is a json object
       if (obj[key] === undefined) {
-        return;
+        
       } else if (obj[key] === null) {
         result[key] = null;
       } else if (Object.keys(value).length === 0) {

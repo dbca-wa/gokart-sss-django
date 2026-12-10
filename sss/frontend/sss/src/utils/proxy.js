@@ -1,13 +1,13 @@
-var proxyCache = {};
+const proxyCache = {};
 export function proxy(classname, object, attrs) {
   if (!object) {
     return null;
   }
   if (!(classname in proxyCache)) {
-    var properties = [];
-    var methods = [];
-    var ProxyClass;
-    for (let key in object) {
+    const properties = [];
+    const methods = [];
+    let ProxyClass;
+    for (const key in object) {
       if (key[0] === '_') {
         continue;
       } else if (typeof object[key] !== 'function') {
@@ -16,12 +16,12 @@ export function proxy(classname, object, attrs) {
         methods.push(key);
       }
     }
-    var key = null;
+    let key = null;
     if (properties.length > 0 || methods.length > 0) {
       ProxyClass = function (object) {
         this._object = object;
         this._objectPrototype = Object.getPrototypeOf(this._object);
-        for (var i = 0; i < properties.length; i++) {
+        for (let i = 0; i < properties.length; i++) {
           key = properties[i];
           Object.defineProperty(this, key, {
             get() {
@@ -42,15 +42,15 @@ export function proxy(classname, object, attrs) {
     ProxyClass.prototype.getWrappedObject = function () {
       return this._object;
     };
-    for (let key in Object.getPrototypeOf(object)) {
-      if (['constructor'].indexOf(key) < 0 && (!attrs || !(key in attrs))) {
+    for (const key in Object.getPrototypeOf(object)) {
+      if (!['constructor'].includes(key) && (!attrs || !(key in attrs))) {
         ProxyClass.prototype[key] = function (...args) {
           return this._objectPrototype[key].apply(this._object, args);
         };
       }
     }
 
-    for (var i = 0; i < methods.length; i++) {
+    for (let i = 0; i < methods.length; i++) {
       key = methods[i];
       ProxyClass.prototype[key] = function (...args) {
         return this._object[key]
@@ -59,7 +59,7 @@ export function proxy(classname, object, attrs) {
       };
     }
 
-    for (let key in attrs) {
+    for (const key in attrs) {
       ProxyClass.prototype[key] = function (...args) {
         return attrs[key].apply(this._object, args);
       };

@@ -30,8 +30,8 @@ export function getIndependentLayerId(id, env) {
   if (!env || !env.layerMapping) {
     return id;
   }
-  var independentId = id;
-  $.each(env.layerMapping, function (key, value) {
+  let independentId = id;
+  $.each(env.layerMapping, (key, value) => {
     if (value === id) {
       independentId = key;
       return false;

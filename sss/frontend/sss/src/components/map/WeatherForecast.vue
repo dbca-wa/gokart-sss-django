@@ -46,7 +46,7 @@ export default {
       pinSvg,
     };
   },
-  data: function () {
+  data () {
     return {
       forecastTool: {},
       forecastTools: [
@@ -60,7 +60,7 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    loading: function () {
+    loading () {
       return useLoadingStore();
     },
     mapReady() {
@@ -72,10 +72,10 @@ export default {
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
-    annotations: function () {
+    annotations () {
       return useAnnotationsStore()?.component;
     },
-    isControlSelected: function () {
+    isControlSelected () {
       if (this.annotations) {
         return this.annotations.tool === this._weatherforecastTool;
       } else {
@@ -95,7 +95,7 @@ export default {
         }
       },
     },
-    isControlSelected: function (newValue) {
+    isControlSelected (newValue) {
       if (newValue) {
         this._overlay.setMap(this.map.olMap);
       } else {
@@ -111,7 +111,7 @@ export default {
     initialiseWeatherForecast() {
       const vm = this;
       vm._features = new Collection();
-      vm._features.on('add', function (event) {
+      vm._features.on('add', (event) => {
         vm.getWeatherForecast(event.element.getGeometry().getCoordinates());
       });
       vm._style = new Style({
@@ -132,7 +132,7 @@ export default {
       });
 
       //initialize the overlay and interactions
-      var weatherforecastInter = new Draw({
+      const weatherforecastInter = new Draw({
         source: vm._source,
         type: 'Point',
         style: vm._style,
@@ -140,7 +140,7 @@ export default {
 
       weatherforecastInter.on(
         'drawend',
-        function () {
+        () => {
           vm._features.clear();
         },
         vm,
@@ -154,7 +154,7 @@ export default {
 
       vm.annotations.tools.push(this._weatherforecastTool);
     },
-    toggleTool: function (enable) {
+    toggleTool (enable) {
       this.warning = false;
       if (!this._weatherforecastTool) {
         this.annotations.setTool(this.annotations.currentTool, true);
@@ -163,40 +163,40 @@ export default {
         this.annotations.tool === this._weatherforecastTool
       ) {
         //already enabled
-        return;
+        
       } else if (
         enable === false &&
         this.annotations.tool !== this._weatherforecastTool
       ) {
         //already disabled
-        return;
+        
       } else if (this.annotations.tool === this._weatherforecastTool) {
         this.annotations.setTool(this.annotations.currentTool, true);
       } else {
         this.annotations.setTool(this._weatherforecastTool);
       }
     },
-    selectTool: function (tool) {
+    selectTool (tool) {
       if (this.forecastTool === tool) {
         return;
       }
       this.forecastTool = tool;
     },
-    isToolActivated: function () {
+    isToolActivated () {
       return this.isControlSelected;
     },
-    setPosition: function (coordinate) {
+    setPosition (coordinate) {
       this._features.clear();
       this._features.push(new Feature({ geometry: new Point(coordinate) }));
     },
-    getWeatherForecast: function (coordinate) {
-      var vm = this;
+    getWeatherForecast (coordinate) {
+      const vm = this;
       vm._getWeatherForecast =
         vm._getWeatherForecast ||
         function (coordinate, position) {
-          var requestData = {
+          const requestData = {
             point: coordinate,
-            position: position,
+            position,
             forecast_url: env.weatherForecastUrl,
           };
           $('#weatherforecast_data').val(JSON.stringify(requestData));

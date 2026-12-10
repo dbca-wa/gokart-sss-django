@@ -43,14 +43,14 @@ export default {
     activeSubmenu: 'activeSubmenu',
   },
   components: { gkActive, gkCatalogue, gkExport },
-  data: function () {
+  data () {
     return {
       menu: null,
       layersInitialised: false,
     };
   },
   computed: {
-    info: function () {
+    info () {
       return useInfoStore().component;
     },
     state() {
@@ -90,9 +90,9 @@ export default {
     },
   },
   mounted() {
-    var vm = this;
-    $('#layers-tabs').on('change.zf.tabs', function (target, selectedTab) {
-      var menu = selectedTab.attr('menu');
+    const vm = this;
+    $('#layers-tabs').on('change.zf.tabs', (target, selectedTab) => {
+      const menu = selectedTab.attr('menu');
       vm.info.hoverable.splice(0, vm.info.hoverable.length);
       vm.switchMenu(menu);
       // TODO replace legacy menuChanged/layout update
@@ -101,7 +101,7 @@ export default {
     useLayersStore().setComponent(vm);
   },
   methods: {
-    initialiseLayers: function () {
+    initialiseLayers () {
       if (this.layersInitialised) {
         return;
       }
@@ -117,7 +117,7 @@ export default {
     getSubmenuComponent(menu) {
       return this.$refs[menu];
     },
-    teardown: function () {
+    teardown () {
       if (this.activeSubmenu) {
         const component = this.getSubmenuComponent(this.activeSubmenu);
 

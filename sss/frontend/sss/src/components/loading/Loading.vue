@@ -124,7 +124,7 @@ export default {
       return Math.round((this.completed / total) * 100);
     },
     initialisationFailed() {
-      return this.statuses.some((status) => !!status.error);
+      return this.statuses.some((status) => Boolean(status.error));
     },
     show() {
       return !this.allReady;

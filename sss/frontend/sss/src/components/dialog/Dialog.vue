@@ -41,7 +41,7 @@
             @click.stop.prevent="processEvent(message, 'click')"
           />
           <input
-            v-if="['radio', 'checkbox'].indexOf(messageType(message)) >= 0"
+            v-if="['radio', 'checkbox'].includes(messageType(message))"
             :type="message[2].type"
             :name="messageAttr(message, 'name')"
             :value="message[0]"
@@ -135,7 +135,7 @@
           >{{ message[0] }}</a
         >
         <input
-          v-if="['radio', 'checkbox'].indexOf(messageType(message)) >= 0"
+          v-if="['radio', 'checkbox'].includes(messageType(message))"
           :type="message[2]['type']"
           :name="messageAttr(message, 'name')"
           :value="message[0]"
@@ -170,7 +170,7 @@ import { editResource, getHeight } from '@/utils';
 import { useLoadingStore } from '@/stores/loading';
 
 export default {
-  data: function () {
+  data () {
     return {
       classes: 'small',
       title: '',
@@ -194,16 +194,16 @@ export default {
     };
   },
   computed: {
-    loading: function () {
+    loading () {
       return useLoadingStore();
     },
-    hasFooter: function () {
+    hasFooter () {
       return this.footer.length > 0;
     },
-    isProgressBar: function () {
+    isProgressBar () {
       return this.tasks > 0;
     },
-    completedTasks: function () {
+    completedTasks () {
       return (
         this.succeedTasks +
         this.failedTasks +
@@ -211,39 +211,39 @@ export default {
         this.ignoredTasks
       );
     },
-    fillstyle: function () {
-      return 'width:' + (this.completedTasks / this.tasks) * 100 + '%';
+    fillstyle () {
+      return `width:${  (this.completedTasks / this.tasks) * 100  }%`;
     },
-    messages: function () {
+    messages () {
       return this.revision && this.messagesList;
     },
-    footer: function () {
+    footer () {
       return this.revision && this.footerList;
     },
   },
   mounted() {
-    var vm = this;
+    const vm = this;
     this.messagesList = [];
     this.footerList = [];
     this.dialogStatus = this.loading.register('dialog', 'Dialog Component');
     this.dialogStatus.phaseBegin('initialize', 100, 'Initialize');
 
-    $('#userdialog').on('open.zf.reveal', function () {
+    $('#userdialog').on('open.zf.reveal', () => {
       $('#userdialog').css(
         'top',
-        Math.floor(
+        `${Math.floor(
           ($('#userdialog').parent().height() - getHeight($('#userdialog'))) /
             2,
-        ) + 'px',
+        )  }px`,
       );
     });
 
-    $('#userdialog').on('closed.zf.reveal', function () {
+    $('#userdialog').on('closed.zf.reveal', () => {
       vm.messagesList.splice(0, vm.messagesList.length);
       vm.footerList.splice(0, vm.footerList.length);
       vm.revision += 1;
       if (vm.callback) {
-        var value =
+        const value =
           vm.option === null || vm.option === undefined
             ? vm.defaultOption
             : vm.option;
@@ -269,27 +269,27 @@ export default {
     // 3. array of array of string or [message(string), columns,type(link, radio, checkbox,input,text(default),img,button), {element properies,event handlers,classes}  ]
     //defaultOption: used if user close the dialog
     //callback: called if user click one button or have a defaultOption
-    editResource: function (event) {
+    editResource (event) {
       editResource(event);
     },
-    show: function (options) {
+    show (options) {
       if (options === undefined) {
         $('#userdialog').foundation('open');
         return;
       }
-      var vm = this;
+      const vm = this;
       this.classes = options.classes || 'small';
       this.title = options.title || '';
       this.messagesList.splice(0, this.messagesList.length);
       if (Array.isArray(options.messages)) {
-        $.each(options.messages, function (index, line) {
+        $.each(options.messages, (index, line) => {
           vm.addMessage(line);
         });
       } else {
         this.messagesList.push([[options.messages, 12]]);
       }
       if (Array.isArray(options.footer)) {
-        $.each(options.footer, function (index, line) {
+        $.each(options.footer, (index, line) => {
           vm.addMessage(line, vm.footerList);
         });
       } else {
@@ -306,17 +306,17 @@ export default {
       this.ignoredTasks = this.isProgressBar ? 0 : null;
       this.mergedTasks = this.isProgressBar ? 0 : null;
       this.initData = options.initData || null;
-      var initFunc = options.initFunc;
+      const {initFunc} = options;
       this.revision += 1;
 
-      this.$nextTick(function () {
+      this.$nextTick(() => {
         if (initFunc) {
           initFunc();
         }
         $('#userdialog').foundation('open');
       });
     },
-    close: function (button) {
+    close (button) {
       if (button && button[2]['is_valid']) {
         if (button[2]['is_valid'](button, this.getData()) === false) {
           return;
@@ -326,26 +326,26 @@ export default {
         button && button[0] !== undefined ? button[0] : this.defaultOption;
       $('#userdialog').foundation('close');
     },
-    rerend: function () {
-      var messages = this.messagesList;
+    rerend () {
+      const messages = this.messagesList;
       this.messagesList = [];
-      let footerTemp = this.footerList;
+      const footerTemp = this.footerList;
       this.footerList = [];
       this.revision += 1;
-      var vm = this;
-      this.$nextTick(function () {
+      const vm = this;
+      this.$nextTick(() => {
         vm.messagesList = messages;
         vm.footerList = footerTemp;
         vm.revision += 1;
       });
     },
     //messages is optional, default is this.messages
-    addMessage: function (message, messages) {
+    addMessage (message, messages) {
       messages = messages || this.messagesList;
-      let messageLine = [];
+      const messageLine = [];
       messages.push(messageLine);
       if (Array.isArray(message)) {
-        $.each(message, function (index, column) {
+        $.each(message, (index, column) => {
           if (Array.isArray(column)) {
             messageLine.push(column);
           } else {
@@ -356,50 +356,50 @@ export default {
         messageLine.push([message, 12]);
       }
     },
-    addSucceedTask: function () {
+    addSucceedTask () {
       this.succeedTasks += 1;
     },
-    addWarningTask: function () {
+    addWarningTask () {
       this.warningTasks += 1;
     },
-    addFailedTask: function () {
+    addFailedTask () {
       this.failedTasks += 1;
     },
-    addIgnoredTask: function () {
+    addIgnoredTask () {
       this.ignoredTasks += 1;
     },
-    addMergedTask: function () {
+    addMergedTask () {
       this.mergedTasks += 1;
     },
-    addTasks: function (newTasks) {
+    addTasks (newTasks) {
       this.tasks += newTasks;
     },
-    isLink: function (msg) {
+    isLink (msg) {
       this._linkRe = this._linkRe || /^\s*https?:\/\/.+/i;
       return this._linkRe.test(msg);
     },
-    messageAttr: function (msg, attr, defaultValue) {
+    messageAttr (msg, attr, defaultValue) {
       return msg[2] && msg[2][attr] ? msg[2][attr] : defaultValue;
     },
-    messageClass: function (msg) {
+    messageClass (msg) {
       return this.messageAttr(msg, 'class', '');
     },
-    messageType: function (msg) {
+    messageType (msg) {
       return this.messageAttr(msg, 'type', 'show');
     },
-    messageName: function (msg) {
+    messageName (msg) {
       return this.messageAttr(msg, 'name', '');
     },
-    getValue: function (msg) {
+    getValue (msg) {
       if (this.initData && this.messageName(msg) in this.initData) {
         return this.initData[this.messageName(msg)];
       } else {
         return msg[0];
       }
     },
-    isChecked: function (msg) {
+    isChecked (msg) {
       if (this.initData && this.messageName(msg) in this.initData) {
-        let value = this.initData[this.messageName(msg)];
+        const value = this.initData[this.messageName(msg)];
         if (Array.isArray(value)) {
           return value.indexOf(msg[0]);
         } else {
@@ -409,18 +409,17 @@ export default {
         return this.messageAttr(msg, 'checked', false);
       }
     },
-    getData: function () {
-      let result = {};
+    getData () {
+      const result = {};
       $('#userdialog input').each(function () {
         if ($(this).prop('disabled')) {
           //is disabled,ignore
-          return;
+          
         } else if ($(this).val().trim().length === 0) {
           //is empty,ignore
-          return;
+          
         } else if (
-          ['radio', 'checkbox'].indexOf($(this).prop('type').toLowerCase()) >=
-            0 &&
+          ['radio', 'checkbox'].includes($(this).prop('type').toLowerCase()) &&
           !$(this).prop('checked')
         ) {
           //is not checked
@@ -440,10 +439,10 @@ export default {
       });
       return result;
     },
-    processEvent: function (message, eventKey, ev) {
-      var eventHandler = this.messageAttr(message, eventKey);
+    processEvent (message, eventKey, ev) {
+      const eventHandler = this.messageAttr(message, eventKey);
       if (!eventHandler) {
-        return;
+        
       } else if (eventHandler === 'close') {
         this.close(message);
       } else {

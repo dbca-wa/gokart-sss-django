@@ -21,11 +21,11 @@ export default {
       return useExportStore().component;
     },
     legendInfo: {
-      get: function () {
+      get () {
         return this.export?.legendInfo();
       },
     },
-    title: function () {
+    title () {
       return this.export?.title;
     },
   },

@@ -188,7 +188,7 @@ export default {
       env,
     };
   },
-  data: function () {
+  data () {
     return {
       layer: {},
       catalogue: new Collection(),
@@ -222,7 +222,7 @@ export default {
     olMapReady() {
       return useMapStore().olMapReady;
     },
-    map: function () {
+    map () {
       return useMapStore().component;
     },
     settings() {
@@ -258,7 +258,7 @@ export default {
     isReady() {
       return this.olMapReady && this.layersReady && this.activeReady;
     },
-    loading: function () {
+    loading () {
       return useLoadingStore();
     },
     whoami() {
@@ -285,18 +285,18 @@ export default {
         }
       },
     },
-    search: function () {
+    search () {
       this.adjustHeight();
     },
   },
   mounted() {
-    var vm = this;
-    var catalogueStatus = vm.loading.register(
+    const vm = this;
+    const catalogueStatus = vm.loading.register(
       'catalogue',
       'Catalogue Component',
     );
-    this.catalogue.on('add', function (event) {
-      var l = event.element;
+    this.catalogue.on('add', (event) => {
+      const l = event.element;
       // console.log ("MY L.TYPE");
       // console.log(l.type + ":" + l.identifier);
       l.id = l.id || l.identifier;
@@ -315,7 +315,7 @@ export default {
       }
       l.mapLayerId = l.mapLayerId || l.id;
       if (l.dependentLayers) {
-        $.each(l.dependentLayers, function (index, layer) {
+        $.each(l.dependentLayers, (index, layer) => {
           layer.mapLayerId = layer.mapLayerId || layer.id;
         });
       }
@@ -425,15 +425,15 @@ export default {
       $(vm.map.olMap.getTargetElement()).on(
         'mouseleave',
         '.ol-previewmap',
-        function () {
+        () => {
           vm.preview(false);
         },
       );
     },
-    editable: function (layer) {
+    editable (layer) {
       return layer.systemid && this.whoami.editLayer;
     },
-    adjustHeight: function () {
+    adjustHeight () {
       if (this.activeMenu === 'layers' && this.activeSubmenu === 'catalogue') {
         $('#catalogue-list-container').height(
           this.screenHeight -
@@ -442,7 +442,7 @@ export default {
         );
       }
     },
-    setup: function () {
+    setup () {
       this.adjustHeight();
     },
     preview(layer) {
@@ -507,7 +507,7 @@ export default {
       }
     },
     toggleAll(event) {
-      const checked = event.target.checked;
+      const {checked} = event.target;
 
       $(this.$el)
         .find('input.ctlgsw')
@@ -515,21 +515,21 @@ export default {
         .trigger('click');
     },
     // helper function to simulate a <label> style click on a row
-    onToggle: function (index) {
+    onToggle (index) {
       $(this.$el)
-        .find('#ctlgsw' + index)
+        .find(`#ctlgsw${  index}`)
         .trigger('click');
     },
 
     // toggle a layer in the Layer Catalogue
     //return true if layer's state is changed; otherwise return false
-    onLayerChange: function (layer, checked, event) {
+    onLayerChange (layer, checked, event) {
       // console.log("onLayerChange");
       // console.log(layer);
 
-      var vm = this;
-      var active = this.active;
-      var map = this.map;
+      const vm = this;
+      const {active} = this;
+      const {map} = this;
       // if layer matches state, return
       if (checked === (map.getMapLayer(layer) !== undefined)) {
         return false;
@@ -547,15 +547,15 @@ export default {
           event.target.checked = false;
           return;
         } else {
-          var olLayer = map['create' + layer.type](layer);
+          const olLayer = map[`create${  layer.type}`](layer);
           olLayer.setOpacity(layer.opacity || 1);
           if (layer.base) {
             // "Switch out base layers automatically" is enabled, remove
             // all other layers with the "base" option set.
             if (this.swapBaseLayers) {
-              active.olLayers.forEach(function (mapLayer) {
+              active.olLayers.forEach((mapLayer) => {
                 if (vm.getLayer(mapLayer)) {
-                  if (mapLayer.get('dependentLayer')) return;
+                  if (mapLayer.get('dependentLayer')) {return;}
                   if (vm.getLayer(mapLayer).base) {
                     active.removeLayer(mapLayer);
                   }
@@ -599,14 +599,14 @@ export default {
       return false;
     },
     // helper to populate the catalogue from a remote service
-    loadRemoteCatalogue: function (callback, failedCallback) {
-      var vm = this;
-      var req = new window.XMLHttpRequest();
+    loadRemoteCatalogue (callback, failedCallback) {
+      const vm = this;
+      const req = new window.XMLHttpRequest();
       req.withCredentials = true;
       req.onload = function () {
-        var layers = [];
+        const layers = [];
 
-        JSON.parse(this.responseText).forEach(function (l) {
+        JSON.parse(this.responseText).forEach((l) => {
           // console.log("JSON LAYERS");
           // console.log(l);
           // overwrite layers in the catalogue with the same identifier
@@ -619,12 +619,12 @@ export default {
           l.systemid = l.id;
           l.id = getIndependentLayerId(l.identifier, env);
           // add the base flag for layers tagged 'basemap'
-          l.base = l.tags.some(function (t) {
+          l.base = l.tags.some((t) => {
             return t.name === 'basemap';
           });
           // set the opacity to 50% for layers tagged 'overlaymap'
           if (
-            l.tags.some(function (t) {
+            l.tags.some((t) => {
               return t.name === 'overlaymap';
             })
           ) {
@@ -632,14 +632,14 @@ export default {
           }
           // set the live map refresh interval
           if (
-            l.tags.some(function (t) {
+            l.tags.some((t) => {
               return t.name === 'livemap_10min';
             })
           ) {
             l.refresh = 600;
           }
           if (
-            l.tags.some(function (t) {
+            l.tags.some((t) => {
               return t.name === 'livemap_2min';
             })
           ) {
@@ -652,12 +652,12 @@ export default {
 
         if (checkingLayer) {
           checkPermission(
-            env.catalogueAdminService +
-              '/admin/catalogue/record/' +
-              checkingLayer.systemid +
-              '/change/',
+            `${env.catalogueAdminService 
+              }/admin/catalogue/record/${ 
+              checkingLayer.systemid 
+              }/change/`,
             'GET',
-            function (allowed) {
+            (allowed) => {
               useUserStore().setEditLayer(allowed);
               vm.catalogue.extend(layers);
               /*var my_array = vm.catalogue.getArray()
@@ -675,9 +675,9 @@ export default {
       };
 
       req.onerror = function () {
-        var msg =
-          "Couldn't load layer catalogue!" +
-          (req.statusText ? ' (' + req.statusText + ')' : '');
+        const msg =
+          `Couldn't load layer catalogue!${ 
+          req.statusText ? ` (${  req.statusText  })` : ''}`;
         if (failedCallback) {
           failedCallback(msg);
         } else {
@@ -688,16 +688,16 @@ export default {
 
       req.send();
     },
-    getLayer: function (id) {
+    getLayer (id) {
       // handle openlayers layers as well as raw ids
       if (id && id.get) {
         id = id.get('id');
       }
-      return this.catalogue.getArray().find(function (layer) {
+      return this.catalogue.getArray().find((layer) => {
         return layer.mapLayerId === id;
       });
     },
-    getMapLayer: function (id) {
+    getMapLayer (id) {
       return this.map.getMapLayer(id);
     },
   },

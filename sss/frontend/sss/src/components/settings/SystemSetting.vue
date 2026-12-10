@@ -362,7 +362,7 @@ export default {
     },
     applyRightHandTools(show) {
       const map = this.mapStore.component;
-      if (!map?.mapControls) return;
+      if (!map?.mapControls) {return;}
 
       const excluded = [
         'overviewMap',
@@ -386,7 +386,7 @@ export default {
      */
     showOverviewMap(show) {
       const map = this.mapStore.component;
-      if (!map) return;
+      if (!map) {return;}
       if (show) {
         map.getControl?.('overviewMap')?.setCollapsed(false);
       }

@@ -35,13 +35,13 @@ export default {
     activeSubmenu: 'activeSubmenu',
   },
   components: { gkSystemsetting, gkWeatheroutlook },
-  data: function () {
+  data () {
     return {
       menu: null,
     };
   },
   computed: {
-    info: function () {
+    info () {
       return useInfoStore().component;
     },
     annotations() {
@@ -49,25 +49,25 @@ export default {
     },
   },
   mounted() {
-    var vm = this;
-    $('#settings-tabs').on('change.zf.tabs', function (_, selectedTab) {
-      var menu = selectedTab.attr('menu');
+    const vm = this;
+    $('#settings-tabs').on('change.zf.tabs', (_, selectedTab) => {
+      const menu = selectedTab.attr('menu');
       vm.info.hoverable.splice(0, vm.info.hoverable.length);
       vm.switchMenu(menu);
       vm.$root.menuChanged();
     });
   },
   methods: {
-    setup: function () {
+    setup () {
       this.annotations.setTool();
       this.switchMenu(this.menu);
     },
-    teardown: function () {
+    teardown () {
       if (this.activeSubmenu && this.$root[this.activeSubmenu].teardown) {
         this.$root[this.activeSubmenu].teardown();
       }
     },
-    switchMenu: function (menu) {
+    switchMenu (menu) {
       menu = menu || 'systemsetting';
       if (this.activeSubmenu === menu || (!this.activeSubmenu && !menu)) {
         //new active submenu is equal to current active submenu, do nothing

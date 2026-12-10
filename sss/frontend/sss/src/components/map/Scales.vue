@@ -24,7 +24,7 @@ import { fixedScales } from '@/config/appData';
 import { useMapStore } from '@/stores/map';
 
 export default {
-  data: function () {
+  data () {
     return {
       scalesInitialised: false,
     };
@@ -62,7 +62,7 @@ export default {
     initialiseScales() {
       const vm = this;
 
-      this.map.olMap.on('postrender', function () {
+      this.map.olMap.on('postrender', () => {
         vm.reset();
       });
     },

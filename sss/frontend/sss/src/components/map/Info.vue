@@ -53,7 +53,7 @@ export default {
   store: {
     hoverInfo: 'settings.hoverInfo',
   },
-  data: function () {
+  data () {
     return {
       infoStatus: null,
       features: false,
@@ -71,30 +71,30 @@ export default {
     map() {
       return useMapStore()?.component;
     },
-    catalogue: function () {
+    catalogue () {
       return useCatalogueStore().component;
     },
-    annotations: function () {
+    annotations () {
       return useAnnotationsStore().component;
     },
-    loading: function () {
+    loading () {
       return useLoadingStore();
     },
-    featuresLength: function () {
+    featuresLength () {
       return Object.keys(this.features).length;
     },
     // info panel should be positioned near the mouse in the quadrant furthest away from the viewport edges
-    css: function () {
+    css () {
       if (!this.map) {
         return {
           display: 'none',
         };
       }
-      var css = {
-        left: this.pixel[0] + this.offset + 'px',
-        top: this.pixel[1] + this.offset + 'px',
-        bottom: this.map.height - this.pixel[1] + this.offset + 'px',
-        right: this.map.width - this.pixel[0] + this.offset + 'px',
+      const css = {
+        left: `${this.pixel[0] + this.offset  }px`,
+        top: `${this.pixel[1] + this.offset  }px`,
+        bottom: `${this.map.height - this.pixel[1] + this.offset  }px`,
+        right: `${this.map.width - this.pixel[0] + this.offset  }px`,
         display: 'none',
       };
       if (this.pixel[0] < this.map.width / 2) {
@@ -112,7 +112,7 @@ export default {
       }
       return css;
     },
-    enabled: function () {
+    enabled () {
       return this.hoverInfo && this.annotations.tool.name === 'Pan';
     },
   },
@@ -127,7 +127,7 @@ export default {
     },
   },
   mounted() {
-    var vm = this;
+    const vm = this;
     vm.infoStatus = vm.loading.register('info', 'Info Component');
     vm.infoStatus.phaseBegin(
       'gk-init',
@@ -145,8 +145,8 @@ export default {
       this.map.olMap.on('pointermove', this.onPointerMove);
     },
     // update the panel content
-    onPointerMove: function (event) {
-      var vm = this;
+    onPointerMove (event) {
+      const vm = this;
       if (event.dragging || !this.enabled) {
         return;
       }
@@ -154,10 +154,10 @@ export default {
         return;
       }
 
-      var pixel = this.map.olMap.getEventPixel(event.originalEvent);
-      var features = [];
-      this.map.olMap.forEachFeatureAtPixel(pixel, function (f, layer) {
-        if (vm.hoverable.indexOf(layer) >= 0) {
+      const pixel = this.map.olMap.getEventPixel(event.originalEvent);
+      const features = [];
+      this.map.olMap.forEachFeatureAtPixel(pixel, (f, layer) => {
+        if (vm.hoverable.includes(layer)) {
           features.push([f, layer]);
         }
       });
@@ -174,14 +174,14 @@ export default {
         this.features = false;
       }
     },
-    selected: function (f) {
-      return this.annotations.selectedFeatures.getArray().indexOf(f) > -1;
+    selected (f) {
+      return this.annotations.selectedFeatures.getArray().includes(f);
     },
-    featureInfo: function (feature, mapLayer) {
+    featureInfo (feature, mapLayer) {
       if (this._feature === feature) {
         return this._featureInfo;
       }
-      var layer = mapLayer ? this.catalogue.getLayer(mapLayer.get('id')) : null;
+      const layer = mapLayer ? this.catalogue.getLayer(mapLayer.get('id')) : null;
       if (layer && layer.getFeatureInfo) {
         this._featureInfo = layer.getFeatureInfo(feature);
       } else {

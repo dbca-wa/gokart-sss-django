@@ -84,7 +84,7 @@ export default {
       nonToolSvg,
     };
   },
-  data: function () {
+  data () {
     return {
       toolBox: toolBoxSvg,
       tool: {},
@@ -95,7 +95,7 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    loading: function () {
+    loading () {
       return useLoadingStore();
     },
     mapReady() {
@@ -107,7 +107,7 @@ export default {
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
-    annotations: function () {
+    annotations () {
       return useAnnotationsStore()?.component;
     },
     measureReady() {
@@ -134,7 +134,7 @@ export default {
     featureDetail() {
       return useFeatureDetailStore()?.component;
     },
-    components: function () {
+    components () {
       if (env.weatherForecastUrl) {
         return [
           this.weatherOutlook,
@@ -146,14 +146,14 @@ export default {
         return [this.weatherOutlook, this.featureDetail, this.measure];
       }
     },
-    enabled: function () {
+    enabled () {
       return this.layers.length > 0;
     },
-    topPosition: function () {
+    topPosition () {
       return 180;
     },
-    topPositionStyle: function () {
-      return 'top:' + this.topPosition + 'px';
+    topPositionStyle () {
+      return `top:${  this.topPosition  }px`;
     },
     mapControl() {
       // TODO: Legacy code lazily cached the controller in a computed property.
@@ -165,12 +165,12 @@ export default {
         target: $('#external-controls').get(0),
       });
     },
-    isControlActivated: function () {
+    isControlActivated () {
       return this.tool && this.tool._component && this.tool._component !== this
         ? this.tool._component.isToolActivated(this.tool)
         : false;
     },
-    isControlWarning: function () {
+    isControlWarning () {
       return this.tool &&
         this.tool._component &&
         this.tool._component !== this &&
@@ -178,10 +178,10 @@ export default {
         ? this.tool._component.isToolWarning(this.tool)
         : false;
     },
-    showTool: function () {
+    showTool () {
       return this.tool && this.tool._component !== this && !this.showTools;
     },
-    toolTitle: function () {
+    toolTitle () {
       return this.tool.title;
     },
   },
@@ -222,7 +222,7 @@ export default {
       vm._toolboxStatus.phaseBegin('initialize', 20, 'Initialize', true, false);
 
       let defaultTool = null;
-      var nonTool = {
+      const nonTool = {
         toolid: 'deselect-tool',
         title: '',
         icon: nonToolSvg,
@@ -242,9 +242,9 @@ export default {
       }
       vm._toolboxStatus.phaseEnd('initialize');
 
-      var index = 1;
-      $.each(vm.components, function (index1, component) {
-        $.each(component.tools, function (index2, tool) {
+      let index = 1;
+      $.each(vm.components, (index1, component) => {
+        $.each(component.tools, (index2, tool) => {
           tool._component = component;
           tool.assistantButtons =
             tool.assistantButtons === null ||
@@ -260,14 +260,14 @@ export default {
       });
       this.toolboxInitialised = true;
     },
-    inToolbox: function (component) {
+    inToolbox (component) {
       return (
-        this.components.findIndex(function (o) {
+        this.components.findIndex((o) => {
           return o === component;
         }) >= 0
       );
     },
-    selectTool: function (tool, enabled) {
+    selectTool (tool, enabled) {
       this.showTools = false;
       enabled = enabled === null || enabled === undefined ? true : enabled;
       if (!tool._component || tool._component === this) {
@@ -285,23 +285,23 @@ export default {
         }
       }
     },
-    toggleTool: function (enabled) {
+    toggleTool (enabled) {
       if (this.tool._component && this.tool._component !== this)
-        this.tool._component.toggleTool(enabled, this.tool);
+        {this.tool._component.toggleTool(enabled, this.tool);}
     },
-    isToolSelected: function (t) {
+    isToolSelected (t) {
       return this.tool === t;
     },
-    showAssistantButton: function (button) {
+    showAssistantButton (button) {
       return this.showTools
         ? false
         : this.tool._component !== this &&
             this.tool._component.showAssistantButton &&
             this.tool._component.showAssistantButton(button);
     },
-    clickAssistantButton: function (button) {
+    clickAssistantButton (button) {
       if (this.tool._component && this.tool._component !== this)
-        this.tool._component.clickAssistantButton(button);
+        {this.tool._component.clickAssistantButton(button);}
     },
   },
 };

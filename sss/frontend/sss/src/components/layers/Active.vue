@@ -144,7 +144,7 @@ export default {
     activeSubmenu: 'activeSubmenu',
   },
   // variables
-  data: function () {
+  data () {
     return {
       sliderOpacity: 0,
       layer: {},
@@ -159,16 +159,16 @@ export default {
     olMapReady() {
       return useMapStore().olMapReady;
     },
-    olMap: function () {
+    olMap () {
       return useMapStore().olMap;
     },
-    map: function () {
+    map () {
       return useMapStore().component;
     },
-    catalogueReady: function () {
+    catalogueReady () {
       return useCatalogueStore().ready;
     },
-    catalogue: function () {
+    catalogue () {
       return useCatalogueStore().component;
     },
     sliderTimeline: {
@@ -182,16 +182,16 @@ export default {
         this.timeIndex = val; // TODO: determine whether this is still needed
       },
     },
-    olLayers: function () {
-      var layers = [];
-      for (var index = this.allMapLayers.length - 1; index >= 0; index--) {
-        if (this.allMapLayers[index].dependentLayer === true) continue;
+    olLayers () {
+      const layers = [];
+      for (let index = this.allMapLayers.length - 1; index >= 0; index--) {
+        if (this.allMapLayers[index].dependentLayer === true) {continue;}
         layers.push(this.allMapLayers[index]);
       }
       return layers;
     },
-    timelineTS: function () {
-      var mapLayer = this.mapLayer();
+    timelineTS () {
+      const mapLayer = this.mapLayer();
       try {
         return (
           this.refreshRevision &&
@@ -201,23 +201,23 @@ export default {
         return this.refreshRevision && '';
       }
     },
-    sliderMax: function () {
+    sliderMax () {
       return this.layer.timeline.length - 1;
     },
     layerOpacity: {
-      get: function () {
+      get () {
         return Math.round(this.mapLayer().getOpacity() * 100);
       },
-      set: function (val) {
+      set (val) {
         this.mapLayer().setOpacity(val / 100);
       },
     },
     layerRefreshInterval: {
-      get: function () {
+      get () {
         return this.refreshRevision && this.layer.refresh;
       },
-      set: function (val) {
-        var vm = this;
+      set (val) {
+        const vm = this;
         this.refreshRevision += 1;
         vm.map.setRefreshInterval(vm.layer, val);
         if (vm.layerRefreshStopped) {
@@ -225,7 +225,7 @@ export default {
         }
         vm.layer.changeRefreshInterval =
           vm.layer.changeRefreshInterval ||
-          debounce(function () {
+          debounce(() => {
             vm.mapLayer().stopAutoRefresh();
             vm.mapLayer().startAutoRefresh();
           }, 5000);
@@ -233,11 +233,11 @@ export default {
         vm.layer.changeRefreshInterval();
       },
     },
-    formattedLayerRefreshInterval: function () {
+    formattedLayerRefreshInterval () {
       if (this.layerRefreshStopped) {
         return this.refreshRevision && 'Stopped';
       } else {
-        var format = 'H\\hm\\ms\\s';
+        let format = 'H\\hm\\ms\\s';
         if (this.layer.refresh < 60) {
           format = 's\\s';
         } else if (this.layer.refresh < 3600) {
@@ -261,7 +261,7 @@ export default {
         }
       },
     },
-    layer: function () {
+    layer () {
       if (this.layer) {
         this.layerRefreshStopped = this.layer.refresh
           ? this.layer.autoRefreshStopped || false
@@ -279,9 +279,9 @@ export default {
   },
   // methods callable from inside the template
   methods: {
-    adjustHeight: function () {
+    adjustHeight () {
       if (this.activeMenu === 'layers' && this.activeSubmenu === 'active') {
-        var height = this.screenHeight - this.leftPanelHeadHeight - 180;
+        const height = this.screenHeight - this.leftPanelHeadHeight - 180;
         if (height > 65) {
           $('#layers-active-list-container').height(height);
           if ($('#layer-config-container').height() < 180) {
@@ -300,31 +300,31 @@ export default {
         }
       }
     },
-    setup: function () {
+    setup () {
       this.adjustHeight();
     },
-    isHidden: function (layer) {
+    isHidden (layer) {
       return layer ? layer.getOpacity() === 0 : undefined;
     },
-    toggleHidden: function (layer) {
+    toggleHidden (layer) {
       if (this.isHidden(layer)) {
         layer.setOpacity(1);
       } else {
         layer.setOpacity(0);
       }
     },
-    stopLayerRefresh: function () {
+    stopLayerRefresh () {
       this.mapLayer().stopAutoRefresh();
       this.layer.autoRefreshStopped = true;
       this.layerRefreshStopped = true;
     },
-    startLayerRefresh: function () {
+    startLayerRefresh () {
       this.mapLayer().startAutoRefresh();
       this.layer.autoRefreshStopped = false;
       this.layerRefreshStopped = false;
     },
-    layerRefreshConfigable: function (id) {
-      var layer = id ? this.getLayer(id) : this.layer;
+    layerRefreshConfigable (id) {
+      const layer = id ? this.getLayer(id) : this.layer;
       return layer &&
         this.mapLayer(layer) &&
         (layer.type === 'WFSLayer' || layer.type === 'TileLayer') &&
@@ -332,8 +332,8 @@ export default {
         ? true
         : false;
     },
-    layerRefreshIntervalConfigable: function (id) {
-      var layer = id ? this.getLayer(id) : this.layer;
+    layerRefreshIntervalConfigable (id) {
+      const layer = id ? this.getLayer(id) : this.layer;
       return (layer.type === 'WFSLayer' || layer.type === 'TileLayer') &&
         layer.refresh &&
         layer.min_interval &&
@@ -341,23 +341,23 @@ export default {
         ? true
         : false;
     },
-    layerRefreshProgress: function (l) {
+    layerRefreshProgress (l) {
       return this.refreshRevision && (l.progress || '');
     },
-    layerRefreshStatus: function (l) {
+    layerRefreshStatus (l) {
       return (this.refreshRevision && l && l.get('updated')) || '';
     },
-    activeLayers: function () {
-      var catalogue = this.catalogue;
-      var results = [];
-      var success = this.olLayers.every(function (layer) {
+    activeLayers () {
+      const {catalogue} = this;
+      const results = [];
+      const success = this.olLayers.every((layer) => {
         // catlayer doesn't exist at startup, need to
         // persist relevant catalogue entries perhaps?
-        var catLayer = catalogue.getLayer(layer);
+        const catLayer = catalogue.getLayer(layer);
         if (!catLayer) {
           return false;
         }
-        var options = {
+        const options = {
           id: layer.get('id'),
           //name: layer.get('name'),
           //type: catLayer.type,
@@ -371,20 +371,20 @@ export default {
       }
       return results;
     },
-    mapLayer: function (id) {
+    mapLayer (id) {
       if (!this.map) {
         return null;
       }
       return this.map.getMapLayer(id || this.layer);
     },
-    getLayer: function (id) {
+    getLayer (id) {
       if (id == 'hotspots:hotspot_centroids_two') {
         return this.catalogue.getLayer('hotspots:hotspot_centroids');
       }
       return this.catalogue.getLayer(id);
     },
-    removeLayer: function (olLayer) {
-      var layer = olLayer.layer;
+    removeLayer (olLayer) {
+      const {layer} = olLayer;
       if (this.layer === layer) {
         this.layer = {};
       }
@@ -393,23 +393,23 @@ export default {
       this.map.olMap.dispatchEvent(
         this.map.createEvent(this.map, 'removeLayer', {
           mapLayer: olLayer,
-          layer: layer,
+          layer,
         }),
       );
     },
     // change order of OL layers based on "Map Layers" list order
-    updateOrder: function (el) {
-      var map = this.map;
+    updateOrder (el) {
+      const {map} = this;
       Array.prototype.slice
         .call(el.parentNode.children)
         .reverse()
-        .forEach(function (row) {
-          var mapLayer = map.getMapLayer(row.dataset.id);
+        .forEach((row) => {
+          const mapLayer = map.getMapLayer(row.dataset.id);
           map.olMap.removeLayer(mapLayer);
           map.olMap.addLayer(mapLayer);
 
           map.olMap.dispatchEvent(
-            map.createEvent(map, 'changeLayerOrder', { mapLayer: mapLayer }),
+            map.createEvent(map, 'changeLayerOrder', { mapLayer }),
           );
         });
     },
