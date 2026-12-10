@@ -295,8 +295,11 @@ export default {
     annotationsComponent() {
       return useAnnotationsStore().component;
     },
-    mapStore() {
-      return useMapStore();
+    olMapReady() {
+      return useMapStore().olMapReady;
+    },
+    mapComponent() {
+      return useMapStore().component;
     },
     undoLimit() {
       return this.settings?.undoLimit ?? 0;
@@ -348,11 +351,11 @@ export default {
       useTour().takeTour();
     },
     debouncedSaveState: debounce(function () {
-      this.exportComponent.saveState?.();
+      this.exportComponent?.saveState?.();
     }, 300),
     debouncedSetUndoSize: debounce(function (limit) {
-      if (this.annotationsStore.component?.drawinglogs) {
-        this.annotationsStore.component.drawinglogs.size = limit;
+      if (this.annotationsComponent?.drawinglogs) {
+        this.annotationsComponent.drawinglogs.size = limit;
       }
     }, 500),
     initialiseMapElements() {
@@ -361,8 +364,9 @@ export default {
       this.mapElementsInitialised = true;
     },
     applyRightHandTools(show) {
-      const map = this.mapStore.component;
-      if (!map?.mapControls) {return;}
+      if (!this.mapComponent?.mapControls) {
+        return;
+      }
 
       const excluded = [
         'overviewMap',
@@ -372,9 +376,9 @@ export default {
         'attribution',
       ];
 
-      Object.keys(map.mapControls).forEach((key) => {
+      Object.keys(this.mapComponent.mapControls).forEach((key) => {
         if (!excluded.includes(key)) {
-          map.enableControl(key, show);
+          this.mapComponent.enableControl(key, show);
         }
       });
     },
@@ -385,8 +389,10 @@ export default {
      * @returns {void}
      */
     showOverviewMap(show) {
-      const map = this.mapStore.component;
-      if (!map) {return;}
+      const map = this.mapComponent;
+      if (!map) {
+        return;
+      }
       if (show) {
         map.getControl?.('overviewMap')?.setCollapsed(false);
       }
