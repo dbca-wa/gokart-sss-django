@@ -133,10 +133,15 @@ export default {
       return this.allReady;
     },
   },
+  methods: {
+    close() {
+      this.closed = true;
+    },
+  },
 };
 </script>
 
-<style>
+<style scoped>
 #loading-status-overlay {
   position: absolute;
   inset: 0;
@@ -247,17 +252,17 @@ export default {
   color: #c53030;
 }
 .initialisation-failed {
-    display: inline-block;
+  display: inline-block;
 
-    margin-left: 0.5rem;
-    padding: 0.2rem 0.6rem;
+  margin-left: 0.5rem;
+  padding: 0.2rem 0.6rem;
 
-    background: #fff4e5;
-    color: #b45309;
+  background: #fff4e5;
+  color: #b45309;
 
-    border-radius: 999px;
+  border-radius: 999px;
 
-    font-size: 0.75rem;
-    font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 </style>
