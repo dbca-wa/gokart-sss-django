@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "checkJs": true,
     "allowJs": true,
+    "noEmit": true,
     "strict": false,
     "strictNullChecks": false,
     "noImplicitAny": false,
@@ -13,7 +14,8 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "maxNodeModuleJsDepth": 0
   },
   "vueCompilerOptions": {
     "target": 3,
