@@ -14,6 +14,7 @@ export const useUserStore = defineStore('user', {
       username: null,
       isInternalDBCA: false,
       editLayer: false,
+      editVehicle: null,
     },
   }),
 
