@@ -35,3 +35,26 @@ export const MM_PER_INCH = 25.4;
 export const DEFAULT_DPI = 96;
 
 export const DPMM = DEFAULT_DPI / MM_PER_INCH;
+
+export const DEFAULT_DISPLAY_RESOLUTION = [1, 1];
+
+export const MIN_EXPORT_DPI = 150;
+export const EXPORT_CHUNK_SIZE = 200;
+
+export const PAPER_SIZES = {
+  A0: [1189, 841],
+  A1: [841, 594],
+  A2: [594, 420],
+  A3: [420, 297],
+  A4: [297, 210],
+};
+
+export const DEFAULT_PAPER_SIZE = 'A3';
+export const DEFAULT_VECTOR_FORMAT = 'geojson';
+
+export const VECTOR_FORMATS = [
+  { format: 'geojson', title: 'GeoJSON (web GIS)', name: 'GeoJSON' },
+  { format: 'sqlite', title: 'SQLite', name: 'SQLite' },
+  { format: 'gpkg', title: 'GeoPackage', name: 'GeoPackage' },
+  { format: 'csv', title: 'CSV (Spreadsheet/Excel)', name: 'CSV' },
+];
