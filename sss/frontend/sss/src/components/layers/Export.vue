@@ -2,20 +2,6 @@
   <div v-cloak id="layers-export" class="tabs-panel">
     <div id="map-export-controls">
       <div id="settings-fixpart">
-        <!--div class="tool-slice row collapse">
-        <div class="small-3">
-          <label class="tool-label">Vector format:</label>
-        </div>
-        <div class="small-9">
-          <select name="select" v-model="vectorFormat">
-            <option value="json" selected>GeoJSON (web GIS)</option> 
-            <option value="kml">KML (Google Earth)</option>
-            <option value="geopkg">Geopackage (high performance)</option>
-            <option value="shapefile">Shapefile (legacy desktop GIS)</option>
-            <option value="csv">CSV (Spreadsheet/Excel)</option>
-          </select>
-        </div>
-      </div-->
         <div class="tool-slice row collapse">
           <div class="small-3">
             <label class="tool-label">Name:</label>
@@ -184,7 +170,6 @@
                 :accept="importSpatialFileTypes"
                 @change="convertFormat('gpkg', $event)"
               />
-
               <label
                 class="button expanded convertbutton"
                 for="toshp"
@@ -221,7 +206,6 @@
             </div>
           </div>
         </div>
-
         <hr class="row" />
         <div class="tool-slice row collapse">
           <div class="small-3">
@@ -274,7 +258,6 @@
           </div>
         </div>
       </div>
-
       <div id="settings-flexible" class="tool-slice row collapse scroller">
         <div class="small-3">
           <label class="tool-label"></label>
@@ -455,13 +438,6 @@ import { useScalesStore } from '@/stores/scales';
  */
 
 export default {
-  store: {
-    whoami: 'whoami',
-    view: 'view',
-    screenHeight: 'layout.screenHeight',
-    hintsHeight: 'layout.hintsHeight',
-    leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
-  },
   components: { gkLegend, gkLayerlegends },
   setup() {
     return {
@@ -498,9 +474,9 @@ export default {
       title: '',
       vectorFormat: DEFAULT_VECTOR_FORMAT,
       states: [],
+      saveStateListener: null,
     };
   },
-  // parts of the template to be computed live
   computed: {
     ...mapState(useLayoutStore, [
       'screenHeight',
@@ -610,11 +586,15 @@ export default {
     });
     useExportStore().setComponent(vm);
   },
-  // methods callable from inside the template
+  beforeUnmount() {
+    if (this.saveStateListener) {
+      unByKey(this.saveStateListener);
+    }
+  },
   methods: {
     initialiseSaveMapState() {
       const vm = this;
-      vm.olMap.on(
+      this.saveStateListener = vm.olMap.on(
         'postrender',
         debounce(
           () => {
@@ -628,8 +608,6 @@ export default {
     },
     adjustHeight() {
       if (this.activeMenu === 'layers' && this.activeSubmenu === 'export') {
-        //console.log("screenHeight=" + this.screenHeight)
-        //console.log("fixedHeight=" + $("#settings-fixpart").height() )
         $('#settings-flexible').height(
           this.screenHeight -
             this.leftPanelHeadHeight -
@@ -649,7 +627,6 @@ export default {
         !this.settings.print.snapToFixedScale;
       this.saveState();
     },
-    // info for the legend block on the print raster
     legendInfo() {
       if (!this.map || !this.map.olMap) {
         return {};
@@ -772,13 +749,6 @@ export default {
                   // "files" and "fileFormat" here.
                   // Determine intended fallback filename.
                   filename = `download.${format}`;
-                  //   filename =
-                  //     files[0].name.substring(
-                  //       0,
-                  //       files[0].name.length - fileFormat[1].length,
-                  //     ) +
-                  //     "." +
-                  //     format;
                 }
                 if (!filename) {
                   filename = `download.${format}`;
@@ -827,6 +797,7 @@ export default {
                   const result = e.target?.result;
 
                   if (result === null || result === undefined) {
+                    functionCallback(false, 'Failed to read upload file');
                     return;
                   }
 
@@ -835,6 +806,7 @@ export default {
                     new Blob([result], { type: fmt }),
                     filename,
                   );
+
                   tasks -= 1;
                   sendRequest();
                 };
@@ -1012,7 +984,7 @@ export default {
                           }
                           return;
                         }
-                        const result = e.target?.result;
+                        const result = responseEvent.target?.result;
 
                         if (typeof result !== 'string') {
                           return;
@@ -1100,7 +1072,6 @@ export default {
             parameter: 'datasource',
             datasource,
             layer: selectedLayer.layer,
-            //default_srs:"EPSG:4326"
           },
         };
         importData.formData.append('layers', JSON.stringify(layers));
@@ -1108,7 +1079,7 @@ export default {
         req.open('POST', '/download/geojson');
         req.responseType = 'text';
         req.withCredentials = true;
-        req.onload = function () {
+        req.onload = () => {
           try {
             if (req.status >= 400) {
               if (importData.failedCallback) {
@@ -1133,6 +1104,8 @@ export default {
             } else {
               alert(ex.message || ex);
             }
+          } finally {
+            this.importData = null;
           }
         };
         req.send(importData.formData);
@@ -1143,7 +1116,6 @@ export default {
           alert(ex.message || ex);
         }
       } finally {
-        delete this.importData;
         if (!autoChoose) {
           $('#spatialInfoDialog').foundation('close');
         }
@@ -1265,13 +1237,6 @@ export default {
         .getView()
         .calculateExtent(this.olMap.getSize());
 
-      /*
-        var  msg = (this.settings.print.retainBoundingbox)?"Retain boundingbox":"Retain scale"
-        msg += (this.settings.print.snapToFixedScale)?" and snap to fixed scale":""
-        msg += " : old extent = " + this.printStatus.oldLayout.extent + "\t new extent = " + this.printStatus.layout.extent + "\told scale = " + this.printStatus.oldLayout.scale + "\texpected scale = " + this.printStatus.layout.scale + "\t new scale=" + this.map.getScale()  + "\t old size =" + this.printStatus.oldLayout.size + "\texpected size = " + this.printStatus.layout.size + "\t new size = " + this.olMap.getSize()
-        console.log(msg)
-        */
-
       this.printStatus.jobs =
         this.printStatus.jobs >= 0 ? this.printStatus.jobs + 1 : 1;
     },
@@ -1300,13 +1265,10 @@ export default {
           vm.map.enableControl(controlKey, true);
         });
         const scaleWrapper = document.getElementById('scaleWrapper');
-        const scaleElement = document.querySelector('.ol-scale-bar');
-        if (scaleWrapper) {
-          scaleWrapper.remove(); // Removes the element from the DOM
-        }
-        if (scaleElement) {
-          scaleWrapper.remove();
-        }
+        // TODO: Verify that the scale bar is correctly restored after printing, since removing its wrapper also removes its contents from the DOM.
+        // const scaleElement = document.querySelector('.ol-scale-bar');
+        scaleWrapper?.remove();
+        // scaleElement?.remove();
         this.printStatus.endTime = new Date();
         $('body').css('cursor', 'default');
       }
@@ -1343,16 +1305,14 @@ export default {
         try {
           // Function to split the Blob into chunks and send each chunk
           const sendChunk = function (start, uploadId) {
-            const end = String(
-              Math.min(start + vm.chunkSize * 1024, blob.size),
-            ); // 200KB
+            const end = Math.min(start + vm.chunkSize * 1024, blob.size); // 200KB
             const chunk = blob.slice(start, end);
 
             const formData = new window.FormData();
             formData.append('extent', vm.printStatus.layout.extent.join(' '));
             formData.append('chunk', chunk, `${name}.chunk`);
             formData.append('start', start);
-            formData.append('end', end);
+            formData.append('end', String(end));
             formData.append('totalSize', blob.size);
             formData.append('upload_id', uploadId);
 
