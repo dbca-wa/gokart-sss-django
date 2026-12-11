@@ -30,6 +30,11 @@ import { getDistance, getArea } from 'ol/sphere';
 
 import { transform } from 'ol/proj';
 
+import measureAreaSvg from '@/assets/images/measure-area.svg';
+import measureBearingSvg from '@/assets/images/measure-bearing.svg';
+import measureLengthSvg from '@/assets/images/measure-length.svg';
+import clearSvg from '@/assets/images/clear.svg';
+
 import { useActiveStore } from '@/stores/active';
 import { useSettingsStore } from '@/stores/settings';
 import { useAnnotationsStore } from '@/stores/annotations';
@@ -40,22 +45,23 @@ import { useFeatureDetailStore } from '@/stores/featureDetail';
 import { useMeasureStore } from '@/stores/measure';
 
 export default {
-  data () {
+  data() {
     return {
+      measureStatus: null,
       measureInitialised: false,
       featuresChangedListener: null,
       addFeatureGeometryListener: null,
       deleteFeatureGeometryListener: null,
       deleteFeatureAllGeometriesListener: null,
       measureLayers: [],
-    }
+    };
   },
   // parts of the template to be computed live
   computed: {
     settings() {
       return useSettingsStore();
     },
-    loading () {
+    loading() {
       return useLoadingStore();
     },
     mapReady() {
@@ -64,92 +70,94 @@ export default {
     map() {
       return useMapStore()?.component;
     },
-    active () {
+    active() {
       return useActiveStore();
     },
-    featuredetail () {
+    featuredetail() {
       return useFeatureDetailStore?.component;
     },
-    catalogue () {
+    catalogue() {
       return useCatalogueStore();
     },
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
-    annotations () {
+    annotations() {
       return useAnnotationsStore()?.component;
     },
     measureReady() {
       return Boolean(this.map && this.annotations);
     },
-    measureType () {
+    measureType() {
       if (!this.annotationsReady) {
         return '';
       }
       if (
-        ['MeasureLength', 'MeasureArea', 'MeasureBearing'].includes(this.annotations.tool.name)
+        ['MeasureLength', 'MeasureArea', 'MeasureBearing'].includes(
+          this.annotations.tool.name,
+        )
       ) {
         return this.annotations.tool.name;
       } else {
         return '';
       }
     },
-    showClear () {
+    showClear() {
       return this.measureType != '' && this.features.getLength();
     },
-    isMeasureLength () {
+    isMeasureLength() {
       return this.measureType === 'MeasureLength';
     },
-    isMeasureArea () {
+    isMeasureArea() {
       return this.measureType === 'MeasureArea';
     },
-    isMeasureBearing () {
+    isMeasureBearing() {
       return this.measureType === 'MeasureBearing';
     },
-    lengthUnit () {
+    lengthUnit() {
       return this.settings?.lengthUnit;
     },
-    areaUnit () {
+    areaUnit() {
       return this.settings?.areaUnit;
     },
-    measureFeature () {
+    measureFeature() {
       return this.settings?.measureFeature;
     },
-    tools () {
+    tools() {
       return [
         {
           toolid: 'MeasureLength',
           title: 'Measure Length',
-          icon: '/static/dist/static/images/measure-length.svg',
+          icon: measureLengthSvg,
           assistantButtons: [
             {
               name: 'Clear',
               title: 'Clear Measurements',
-              icon: '/static/dist/static/images/clear.svg',
+              icon: clearSvg,
             },
           ],
         },
         {
           toolid: 'MeasureArea',
           title: 'Measure Area',
-          icon: '/static/dist/static/images/measure-area.svg',
+          icon: measureAreaSvg,
           assistantButtons: [
             {
               name: 'Clear',
               title: 'Clear Measurements',
-              icon: '/static/dist/static/images/clear.svg',
+              icon: clearSvg,
             },
           ],
         },
         {
           toolid: 'MeasureBearing',
           title: 'Measure Bearing',
-          icon: '/static/dist/static/images/measure-bearing.svg',
+          icon: measureBearingSvg,
           assistantButtons: [
             {
               name: 'Clear',
               title: 'Clear Measurements',
-              icon: '/static/dist/static/images/clear.svg',
+              icon: clearSvg,
             },
           ],
         },
@@ -182,7 +190,7 @@ export default {
         }
       },
     },
-    lengthUnit () {
+    lengthUnit() {
       const vm = this;
       this.features.forEach((feature) => {
         vm.measuring(feature, null, true, false, false, 'changeUnit', true);
@@ -204,7 +212,7 @@ export default {
         });
       });
     },
-    areaUnit () {
+    areaUnit() {
       const vm = this;
       this.features.forEach((feature) => {
         vm.measuring(feature, null, false, true, false, 'changeUnit', true);
@@ -226,7 +234,7 @@ export default {
         });
       });
     },
-    measureFeature (newValue) {
+    measureFeature(newValue) {
       const vm = this;
       $.each(this.measureLayers, (index, layer) => {
         const mapLayer = vm.map.getMapLayer(layer[0]);
@@ -235,7 +243,7 @@ export default {
         }
       });
     },
-    measureType (newVal, oldVal) {
+    measureType(newVal, oldVal) {
       if (newVal === '') {
         //switchoff
         if (this.overlay) {
@@ -658,7 +666,7 @@ export default {
     },
     initialiseMeasureToolEvents() {},
     //layer can be layer id, layer object
-    register (layer, features, filter) {
+    register(layer, features, filter) {
       this.measureLayers = this.measureLayers || [];
       this.measureLayers.push([
         layer['id'] || layer,
@@ -667,28 +675,30 @@ export default {
         {},
       ]);
     },
-    selectTool () {},
-    toggleTool (enable, tool) {
+    selectTool() {},
+    toggleTool(enable, tool) {
       this.toggleMeasure(tool.toolid, enable);
     },
-    isToolActivated () {
+    isToolActivated() {
       return this.measureType !== '';
     },
-    showAssistantButton () {
+    showAssistantButton() {
       return this.showClear;
     },
-    clickAssistantButton () {
+    clickAssistantButton() {
       this.clearMeasure();
     },
     //layer can be layerid, layer object, and memeber of this.measureLayers
-    enableLayerMeasurement (layer, enable) {
+    enableLayerMeasurement(layer, enable) {
       const vm = this;
       layer = Array.isArray(layer)
         ? layer
         : this.measureLayers.find((l) => {
             return l[0] === (layer['id'] || layer);
           });
-      if (!layer) {return;}
+      if (!layer) {
+        return;
+      }
       if (enable) {
         //enable
         //register the add /remove listener for features
@@ -792,12 +802,14 @@ export default {
         this.showTooltip(layer[1], false);
       }
     },
-    clearFeatureMeasurement (feature) {
+    clearFeatureMeasurement(feature) {
       const vm = this;
       vm._clearFeatureMeasurement =
         vm._clearFeatureMeasurement ||
         function (feat) {
-          if (!feat) {return;}
+          if (!feat) {
+            return;
+          }
           this.removeTooltip(feat, true);
           feat.unset('measurement', true);
         };
@@ -813,12 +825,14 @@ export default {
         vm._clearFeatureMeasurement(feature);
       }
     },
-    remeasureFeature (feature) {
+    remeasureFeature(feature) {
       const vm = this;
       vm._remeasureFeature =
         vm._remeasureFeature ||
         function (feat) {
-          if (!feat) {return;}
+          if (!feat) {
+            return;
+          }
           const tool = vm.annotations.getTool(feat.get('toolName'));
           if (!tool) {
             return;
@@ -861,20 +875,18 @@ export default {
         vm._remeasureFeature(feature);
       }
     },
-    toggleMeasure (type, enable) {
+    toggleMeasure(type, enable) {
       if (enable === true && this.measureType === type) {
         //already enabled
-        
       } else if (enable === false && this.measureType !== type) {
         //already disabled
-        
       } else if (this.measureType === type) {
         this.annotations.setTool(this.annotations.currentTool, true);
       } else {
         this.annotations.setTool(type);
       }
     },
-    clearMeasure () {
+    clearMeasure() {
       const vm = this;
       if (this.features) {
         this.features.clear();
@@ -893,7 +905,7 @@ export default {
         });
       }
     },
-    startMeasureFunc (measureLength, measureArea, measureBearing) {
+    startMeasureFunc(measureLength, measureArea, measureBearing) {
       const vm = this;
       return function (evt) {
         //console.log("Start measure")
@@ -927,7 +939,7 @@ export default {
         );
       };
     },
-    measuring (
+    measuring(
       feature,
       getMeasureGeometry,
       measureLength,
@@ -991,23 +1003,18 @@ export default {
               let bearing;
               if (!measurement['bearing'] || mode === 'drawing') {
                 const coordinates = geom.getCoordinates();
-                bearing =
-                  `${Math.round(
-                    vm.getBearing(
-                      coordinates[0],
-                      coordinates.at(-1),
-                    ) * 100,
-                  ) /
-                    100 
-                  }&deg;`;
+                bearing = `${
+                  Math.round(
+                    vm.getBearing(coordinates[0], coordinates.at(-1)) * 100,
+                  ) / 100
+                }&deg;`;
 
-                bearing =
-                  `<span style='color:red;font-weight:bold'>${ 
-                  bearing 
-                  }\n${ 
-                  vm.formatLength(measurement['length'], 'nm') 
-                  }</span>\n${ 
-                  vm.formatLength(measurement['length'], 'km')}`;
+                bearing = `<span style='color:red;font-weight:bold'>${
+                  bearing
+                }\n${vm.formatLength(
+                  measurement['length'],
+                  'nm',
+                )}</span>\n${vm.formatLength(measurement['length'], 'km')}`;
                 measurement['bearing'] = bearing;
               } else {
                 bearing = measurement['bearing'];
@@ -1213,14 +1220,13 @@ export default {
         }
       }
     },
-    endMeasure (feature) {
+    endMeasure(feature) {
       //console.log("End measure")
       const vm = this;
       this._endMeasure =
         this._endMeasure ||
         function (tooltipElement, tooltip) {
           if (!tooltipElement) {
-            
           } else if (Array.isArray(tooltipElement)) {
             $.each(tooltipElement, (index, t) => {
               vm._endMeasure(t, tooltip[index]);
@@ -1233,7 +1239,7 @@ export default {
         };
       this._endMeasure(feature.tooltipElement, feature.tooltip);
     },
-    showTooltip (feature, show) {
+    showTooltip(feature, show) {
       const vm = this;
       //return true, if show/unshow the tootip; return false, if already showed/unshowed before.
       vm._showTooltip =
@@ -1287,7 +1293,7 @@ export default {
         vm._showTooltip(feature.tooltip, show);
       }
     },
-    getMeasurementObject (obj, indexes, createIfEmpty, end) {
+    getMeasurementObject(obj, indexes, createIfEmpty, end) {
       if (obj === undefined || obj === null) {
         return null;
       }
@@ -1303,7 +1309,7 @@ export default {
       }
       return obj;
     },
-    removeMeasurementObject (
+    removeMeasurementObject(
       feature,
       property,
       indexes,
@@ -1346,7 +1352,7 @@ export default {
         }
       }
     },
-    createTooltip (
+    createTooltip(
       feature,
       getMeasureGeometry,
       measureLength,
@@ -1521,20 +1527,15 @@ export default {
           true,
           indexes.length - 2,
         );
-        tooltip.splice(
-          indexes.at(-1),
-          0,
-          this._createTooltip(tooltipElement),
-        );
+        tooltip.splice(indexes.at(-1), 0, this._createTooltip(tooltipElement));
       }
     },
-    removeTooltip (feature, removeTooltipElement, indexes) {
+    removeTooltip(feature, removeTooltipElement, indexes) {
       const vm = this;
       this._removeTooltip =
         this._removeTooltip ||
         function (tooltip) {
           if (!tooltip) {
-            
           } else if (Array.isArray(tooltip)) {
             $.each(tooltip, (index, t) => {
               vm._removeTooltip(t);
@@ -1550,7 +1551,6 @@ export default {
         this._removeTooltipElement ||
         function (tooltipElement) {
           if (!tooltipElement) {
-            
           } else if (Array.isArray(tooltipElement)) {
             $.each(tooltipElement, (index, t) => {
               vm._removeTooltipElement(t);
@@ -1589,7 +1589,7 @@ export default {
         }
       }
     },
-    getArea (polygon) {
+    getArea(polygon) {
       let area = 0;
 
       function calculateArea(coordinates) {
@@ -1618,7 +1618,7 @@ export default {
       }
       return area;
     },
-    getTotalArea (geom) {
+    getTotalArea(geom) {
       let area = 0;
       const vm = this;
       if (geom instanceof Polygon) {
@@ -1634,7 +1634,7 @@ export default {
       }
       return area;
     },
-    convertArea (area, unit) {
+    convertArea(area, unit) {
       unit = unit || 'km2';
       if (unit === 'ha') {
         return area / 10000;
@@ -1644,7 +1644,7 @@ export default {
         return area;
       }
     },
-    getLength (coordinates) {
+    getLength(coordinates) {
       let length = 0;
       const sourceProj = this.map.olMap.getView().getProjection();
       for (let i = 0, ii = coordinates.length - 1; i < ii; ++i) {
@@ -1655,7 +1655,7 @@ export default {
       }
       return length;
     },
-    getTotalLength (geom) {
+    getTotalLength(geom) {
       let length = 0;
       if (geom instanceof Polygon) {
         length = this.getLength(geom.getCoordinates());
@@ -1676,7 +1676,7 @@ export default {
       }
       return length;
     },
-    convertLength (length, unit) {
+    convertLength(length, unit) {
       unit = unit || 'm';
       if (unit === 'nm') {
         return (length * 250) / (463 * 1000);
@@ -1688,7 +1688,7 @@ export default {
         return length;
       }
     },
-    getBearing (coordinates1, coordinates2) {
+    getBearing(coordinates1, coordinates2) {
       const lon1 = this._degrees2radians * coordinates1[0];
       const lon2 = this._degrees2radians * coordinates2[0];
       const lat1 = this._degrees2radians * coordinates1[1];
@@ -1701,7 +1701,7 @@ export default {
       const bearing = this._radians2degrees * Math.atan2(a, b);
       return bearing >= 0 ? bearing : bearing + 360;
     },
-    getDirection (bearing, mode) {
+    getDirection(bearing, mode) {
       if (!this._direction) {
         this._direction = {
           4: [360 / 4, Math.floor((360 / 8) * 100) / 100, ['N', 'E', 'S', 'W']],
@@ -1789,7 +1789,7 @@ export default {
         mode;
       return this._direction[key][2][directionIndex];
     },
-    formatLength (length, unit) {
+    formatLength(length, unit) {
       let output;
       unit = unit || this.lengthUnit;
       if (unit === 'nm') {
@@ -1814,7 +1814,7 @@ export default {
       output = length + output;
       return output;
     },
-    formatArea (area) {
+    formatArea(area) {
       let output;
       let unit;
       if (this.areaUnit === 'ha') {
@@ -1838,7 +1838,7 @@ export default {
       output = area + output;
       return output;
     },
-    featureChanged (feature) {
+    featureChanged(feature) {
       const vm = this;
       if (feature instanceof Collection) {
         feature.forEach((feat) => {
