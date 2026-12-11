@@ -373,6 +373,8 @@
 </template>
 
 <script>
+import { mapState } from 'pinia';
+
 import { debounce } from 'lodash-es';
 
 import localforage from 'localforage';
@@ -382,11 +384,24 @@ import html2canvas from 'html2canvas';
 import { saveAs } from 'file-saver';
 
 import env from '@/config/env';
+import {
+  DPMM,
+  DEFAULT_DISPLAY_RESOLUTION,
+  MM_PER_INCH,
+  MIN_EXPORT_DPI,
+  EXPORT_CHUNK_SIZE,
+  PAPER_SIZES,
+  DEFAULT_PAPER_SIZE,
+  VECTOR_FORMATS,
+  DEFAULT_VECTOR_FORMAT,
+} from '@/config/appData';
 
 import {
   importSpatialFileTypes,
   importSpatialFileTypeDesc,
 } from '@/config/appData';
+
+import profile from '@/config/appInfo';
 
 import { getPointResolution } from 'ol/proj';
 
@@ -412,20 +427,37 @@ import { useSettingsStore } from '@/stores/settings';
 import { useLoadingStore } from '@/stores/loading';
 
 import { useMapStore } from '@/stores/map';
-import { useAnnotationsStore } from '@/stores/annotations.js';
-import { useStateStore } from '@/stores/state.js';
-import { useActiveStore } from '@/stores/active.js';
-import { useExportStore } from '@/stores/export.js';
+import { useAnnotationsStore } from '@/stores/annotations';
+import { useStateStore } from '@/stores/state';
+import { useActiveStore } from '@/stores/active';
+import { useExportStore } from '@/stores/export';
+import { useUserStore } from '@/stores/user';
+import { useLayoutStore } from '@/stores/layout';
+import { useScalesStore } from '@/stores/scales';
+
+/**
+ * @typedef {Object} LayerLegendsInstance
+ * @property {(printAll: boolean, sync: boolean, callback: (data: Blob) => void) => void} getLegendBlob
+ * @property {() => void} toggleLegends
+ */
+
+/**
+ * @typedef {Object} PrintStatus
+ * @property {number} dpmm
+ * @property {import('ol/interaction/Interaction').default[]} interactions
+ * @property {string[]} controls
+ * @property {number} jobs
+ * @property {Object} oldLayout
+ * @property {Object} layout
+ * @property {Object} overviewMap
+ * @property {Date | null} startTime
+ * @property {Date | null} endTime
+ */
 
 export default {
   store: {
     whoami: 'whoami',
-    dpmm: 'dpmm',
     view: 'view',
-    mmPerInch: 'mmPerInch',
-    displayResolution: 'displayResolution',
-    activeMenu: 'activeMenu',
-    activeSubmenu: 'activeSubmenu',
     screenHeight: 'layout.screenHeight',
     hintsHeight: 'layout.hintsHeight',
     leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
@@ -433,43 +465,53 @@ export default {
   components: { gkLegend, gkLayerlegends },
   setup() {
     return {
+      profile,
+      importSpatialFileTypes,
+      importSpatialFileTypeDesc,
+      minDPI: MIN_EXPORT_DPI,
+      chunkSize: EXPORT_CHUNK_SIZE,
+      paperSizes: PAPER_SIZES,
+      vectorFormats: VECTOR_FORMATS,
       mapDisclaimerSvg,
     };
   },
   data() {
     return {
-      importSpatialFileTypes,
-      importSpatialFileTypeDesc,
       spatialInfo: {},
-      minDPI: 150,
-      chunkSize: 200,
-      paperSizes: {
-        A0: [1189, 841],
-        A1: [841, 594],
-        A2: [594, 420],
-        A3: [420, 297],
-        A4: [297, 210],
-      },
-      paperSize: 'A3',
-      printStatus: {
+      exportStatus: null,
+      fileNameRegEx: null,
+      fileFormats: [],
+      importData: null,
+      displayResolution: [...DEFAULT_DISPLAY_RESOLUTION],
+      paperSize: DEFAULT_PAPER_SIZE,
+      printStatus: /** @type {PrintStatus} */ ({
         oldLayout: {},
         layout: {},
         overviewMap: {},
         jobs: 0,
-      },
+        dpmm: 0,
+        interactions: [],
+        controls: [],
+        startTime: null,
+        endTime: null,
+      }),
       title: '',
-      vectorFormat: 'geojson',
+      vectorFormat: DEFAULT_VECTOR_FORMAT,
       states: [],
-      vectorFormats: [
-        { format: 'geojson', title: 'GeoJSON (web GIS)', name: 'GeoJSON' },
-        { format: 'sqlite', title: 'SQLite', name: 'SQLite' },
-        { format: 'gpkg', title: 'GeoPackage', name: 'GeoPackage' },
-        { format: 'csv', title: 'CSV (Spreadsheet/Excel)', name: 'CSV' },
-      ],
     };
   },
   // parts of the template to be computed live
   computed: {
+    ...mapState(useLayoutStore, [
+      'screenHeight',
+      'leftPanelHeadHeight',
+      'hintsHeight',
+    ]),
+    ...mapState(useUserStore, ['whoami']),
+    ...mapState(useStateStore, ['activeMenu', 'activeSubmenu']),
+    scales() {
+      return useScalesStore().component;
+    },
     loading() {
       return useLoadingStore();
     },
@@ -483,7 +525,9 @@ export default {
       return useAnnotationsStore().component;
     },
     layerlegends() {
-      return this.$refs.layerlegends;
+      return /** @type {LayerLegendsInstance | null} */ (
+        this.$refs.layerlegends
+      );
     },
     olMapReady() {
       return useMapStore().olMapReady;
@@ -503,19 +547,17 @@ export default {
     touring() {
       return useStateStore().touring;
     },
-    shortUrl: {
-      cache: false,
-      get() {
-        if (!this.olMap) {
-          return;
-        }
-        const lonlat = this.olMap.getView().getCenter();
-        return $.param({
-          lon: lonlat[0],
-          lat: lonlat[1],
-          scale: Math.round(this.map.getScale() * 1000),
-        });
-      },
+    shortUrl() {
+      if (!this.olMap) {
+        return;
+      }
+
+      const lonlat = this.olMap.getView().getCenter();
+      return $.param({
+        lon: lonlat[0],
+        lat: lonlat[1],
+        scale: Math.round(this.map.getScale() * 1000),
+      });
     },
     finalTitle() {
       return this.title.length === 0 ? 'Quick Print' : this.title.trim();
@@ -543,9 +585,8 @@ export default {
     const vm = this;
 
     vm.exportStatus = vm.loading.register('export', 'Export Component');
-    vm.exportStatus.phaseBegin('initialize', 10, 'Initialize');
     vm.fileNameRegEx = new RegExp('filename=[\'"](.+)[\'"]');
-    vm._fileformats = [
+    vm.fileFormats = [
       ['geojson', '.geojson', 'application/vnd.geo+json'],
       ['shp', '.shp', 'application/shp'],
       ['json', '.geojson', 'application/json'],
@@ -560,23 +601,13 @@ export default {
     ];
 
     $('#spatialInfoDialog').on('closed.zf.reveal', () => {
-      if (vm._importData) {
-        if (vm._importData.failedCallback) {
-          vm._importData.failedCallback('Cancelled');
+      if (vm.importData) {
+        if (vm.importData.failedCallback) {
+          vm.importData.failedCallback('Cancelled');
         }
-        delete vm._importData;
+        delete vm.importData;
       }
     });
-
-    vm.exportStatus.phaseEnd('initialize');
-
-    vm.exportStatus.phaseBegin(
-      'gk-init',
-      80,
-      "Listen 'gk-init' event",
-      true,
-      true,
-    );
     useExportStore().setComponent(vm);
   },
   // methods callable from inside the template
@@ -590,7 +621,8 @@ export default {
             vm.saveState();
           },
           1000,
-          true,
+          { leading: true },
+          // TODO: Consider { leading: true, trailing: false } instead to cut down on calls to saveState
         ),
       );
     },
@@ -631,7 +663,7 @@ export default {
         result.km = (
           Math.round(this.map.getScale() * 40) / 1000
         ).toLocaleString();
-        result.scale = `${this.paperSize} ${this.scales.scaleString}`;
+        result.scale = `${this.paperSize} ${this.scales?.scaleString}`;
       }
       return result;
     },
@@ -661,7 +693,7 @@ export default {
       }
     },
     getFileFormat(filename) {
-      return this._fileformats.find((f) => {
+      return this.fileFormats.find((f) => {
         return (
           filename.substring(filename.length - f[1].length).toLowerCase() ===
           f[1]
@@ -792,9 +824,15 @@ export default {
                 const [, fmt] = fileFormat;
                 const filename = file.name;
                 return function (e) {
+                  const result = e.target?.result;
+
+                  if (result === null || result === undefined) {
+                    return;
+                  }
+
                   formData.append(
-                    parameter,
-                    new window.Blob([e.target.result], { type: fmt }),
+                    String(parameter),
+                    new Blob([result], { type: fmt }),
                     filename,
                   );
                   tasks -= 1;
@@ -804,7 +842,7 @@ export default {
               reader.readAsArrayBuffer(file);
             });
           } else {
-            formData.append(key, value);
+            formData.append(String(key), value);
           }
         });
 
@@ -815,11 +853,15 @@ export default {
       }
     },
     getSpatialInfo() {
-      const file =
-        this.$refs.spatialinfofile.files.length > 0
-          ? this.$refs.spatialinfofile.files[0]
-          : null;
-      this.$refs.spatialinfofile.value = null;
+      const fileInput = this.$refs.spatialinfofile;
+
+      if (!(fileInput instanceof HTMLInputElement)) {
+        return;
+      }
+
+      const file = fileInput.files?.[0] ?? null;
+      fileInput.value = '';
+
       if (!file) {
         return;
       }
@@ -850,14 +892,20 @@ export default {
                 responseReader.addEventListener('loadend', (loadendEvent) => {
                   alert(loadendEvent.target.result);
                 });
-                delete vm._importData;
+                delete vm.importData;
               } else {
                 responseReader.addEventListener('loadend', (e) => {
                   if (!e.target.result) {
                     alert('No spatial data');
                     return;
                   }
-                  const spatialInfo = JSON.parse(e.target.result);
+                  const result = e.target?.result;
+
+                  if (typeof result !== 'string') {
+                    return;
+                  }
+
+                  const spatialInfo = JSON.parse(result);
                   if (!spatialInfo || !spatialInfo['layerCount']) {
                     alert('No spatial data');
                   } else {
@@ -917,18 +965,18 @@ export default {
           const reader = new window.FileReader();
           reader.onload = function (e) {
             try {
-              vm._importData = {
+              vm.importData = {
                 formData: new window.FormData(),
                 callback,
                 failedCallback,
               };
-              vm._importData.formData.append(
+              vm.importData.formData.append(
                 'datasource',
                 new window.Blob([e.target.result], { type: fileFormat[2] }),
                 file.name,
               );
               if (crsValidationSelected) {
-                vm._importData.formData.append(
+                vm.importData.formData.append(
                   'crs_validation',
                   crsValidationSelected,
                 );
@@ -952,7 +1000,7 @@ export default {
                         }
                       },
                     );
-                    delete vm._importData;
+                    vm.importData = null;
                   } else {
                     responseReader.readAsText(req.response);
                     responseReader.addEventListener(
@@ -964,9 +1012,14 @@ export default {
                           }
                           return;
                         }
-                        const spatialInfo = JSON.parse(
-                          responseEvent.target.result,
-                        );
+                        const result = e.target?.result;
+
+                        if (typeof result !== 'string') {
+                          return;
+                        }
+
+                        const spatialInfo = JSON.parse(result);
+
                         if (!spatialInfo || !spatialInfo['layerCount']) {
                           callback([], 'geojson');
                         } else if (spatialInfo['layerCount'] === 1) {
@@ -993,7 +1046,7 @@ export default {
                   }
                 }
               };
-              req.send(vm._importData.formData);
+              req.send(vm.importData.formData);
             } catch (ex) {
               if (failedCallback) {
                 failedCallback(ex.message || ex);
@@ -1010,7 +1063,7 @@ export default {
     },
     importLayer(datasource, selectedLayer, autoChoose) {
       const fileFormat = this.getFileFormat(datasource);
-      const importData = this._importData;
+      const { importData } = this;
 
       try {
         if (!importData) {
@@ -1064,7 +1117,7 @@ export default {
                 alert(req.response);
               }
             } else {
-              const features = GeoJSON().readFeatures(req.response, {
+              const features = new GeoJSON().readFeatures(req.response, {
                 dataProjection: 'EPSG:4326',
               });
               if (features && features.length) {
@@ -1090,7 +1143,7 @@ export default {
           alert(ex.message || ex);
         }
       } finally {
-        delete this._importData;
+        delete this.importData;
         if (!autoChoose) {
           $('#spatialInfoDialog').foundation('close');
         }
@@ -1121,7 +1174,7 @@ export default {
           .getView()
           .calculateExtent(this.olMap.getSize());
 
-        this.printStatus.dpmm = this.minDPI / this.mmPerInch;
+        this.printStatus.dpmm = this.minDPI / MM_PER_INCH;
 
         //disable the interactions to prevent the user from operating the map
         this.printStatus.interactions = this.olMap
@@ -1140,7 +1193,7 @@ export default {
             return;
           }
           if (control.enabled) {
-            vm.printStatus.controls.push(key);
+            vm.printStatus.controls.push(String(key));
             vm.map.enableControl(key, false);
           }
         });
@@ -1154,8 +1207,8 @@ export default {
       //adjust the map for printing.
       if (this.settings.print.retainBoundingbox) {
         this.printStatus.layout.size = [
-          this.dpmm * this.printStatus.layout.width,
-          this.dpmm * this.printStatus.layout.height,
+          DPMM * this.printStatus.layout.width,
+          DPMM * this.printStatus.layout.height,
         ];
         this.olMap.setSize(this.printStatus.layout.size);
         this.olMap
@@ -1172,8 +1225,8 @@ export default {
           ? this.map.getFixedScale(this.printStatus.oldLayout.scale)
           : this.printStatus.oldLayout.scale;
         this.printStatus.layout.size = [
-          this.dpmm * this.printStatus.layout.width,
-          this.dpmm * this.printStatus.layout.height,
+          DPMM * this.printStatus.layout.width,
+          DPMM * this.printStatus.layout.height,
         ];
         this.olMap.setSize(this.printStatus.layout.size);
         if (this.settings.print.snapToFixedScale) {
@@ -1204,7 +1257,7 @@ export default {
         text: true,
         minWidth: 125,
       });
-      scaleLine.setDpi(this.dpmm * 25.4);
+      scaleLine.setDpi(DPMM * 25.4);
       vm.olMap.addControl(scaleLine);
 
       //extent is changed because the scale is adjusted to the closest fixed scale, recalculated the extent again
@@ -1267,10 +1320,19 @@ export default {
             size: 100,
           })
         : null;
+      const legendSvg = this.$refs.legendsvg;
+
+      if (!legendSvg) {
+        console.warn('Legend SVG ref not found');
+        return;
+      }
+
+      if (!(legendSvg instanceof HTMLElement)) {
+        throw new TypeError('Expected legendSvg to be an HTMLElement');
+      }
+
       return [
-        `data:image/svg+xml;utf8,${encodeURIComponent(
-          this.$refs.legendsvg.innerHTML,
-        )}`,
+        `data:image/svg+xml;utf8,${encodeURIComponent(legendSvg.innerHTML)}`,
         qrcanvas,
       ];
     },
@@ -1281,7 +1343,9 @@ export default {
         try {
           // Function to split the Blob into chunks and send each chunk
           const sendChunk = function (start, uploadId) {
-            const end = Math.min(start + vm.chunkSize * 1024, blob.size); // 200KB
+            const end = String(
+              Math.min(start + vm.chunkSize * 1024, blob.size),
+            ); // 200KB
             const chunk = blob.slice(start, end);
 
             const formData = new window.FormData();
@@ -1297,7 +1361,7 @@ export default {
             }
             formData.append(
               'dpi',
-              Math.round(vm.printStatus.layout.canvasPxPerMM * 25.4),
+              String(Math.round(vm.printStatus.layout.canvasPxPerMM * 25.4)),
             );
             formData.append('title', vm.finalTitle);
             formData.append('author', vm.legendInfo().author);
@@ -1320,9 +1384,15 @@ export default {
                 }
               } else {
                 const reader = new FileReader();
-                reader.onload = function () {
+
+                reader.onload = () => {
                   try {
+                    if (typeof reader.result !== 'string') {
+                      throw new TypeError('Expected a text response');
+                    }
+
                     const response = JSON.parse(reader.result);
+
                     if (response.error) {
                       alert(`Error: ${response.error}`);
                     } else {
@@ -1343,14 +1413,8 @@ export default {
             req.send(formData);
           };
 
-          const uploadId = ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(
-            /[018]/g,
-            (c) =>
-              (
-                c ^
-                (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))
-              ).toString(16),
-          );
+          const uploadId = crypto.randomUUID();
+
           // Start sending chunks
           sendChunk(0, uploadId);
         } catch (error) {
@@ -1409,6 +1473,16 @@ export default {
           img.onload = function () {
             // Add Scale bar to the canvas
             const scaleElement = document.querySelector('.ol-scale-bar');
+
+            if (!scaleElement) {
+              console.warn('HTMLElement with class .ol-scale-bar not found');
+              return;
+            }
+
+            if (!(scaleElement instanceof HTMLElement)) {
+              throw new TypeError('Expected scaleElement to be an HTMLElement');
+            }
+
             const scaleWrapper = document.createElement('div');
 
             scaleWrapper.id = 'scaleWrapper';
@@ -1484,8 +1558,11 @@ export default {
                 120 * vm.printStatus.layout.canvasPxPerMM,
                 height,
               );
+              const disclaimerImg = document.querySelector('#map-disclaimer');
 
-              const disclaimerImg = $('#map-disclaimer').get(0);
+              if (!(disclaimerImg instanceof HTMLImageElement)) {
+                return;
+              }
               ({ height } = disclaimerImg);
               ctx.drawImage(
                 disclaimerImg,
@@ -1582,26 +1659,42 @@ export default {
       });
     },
     load() {
-      // upload JSON into a state slot
-      const vm = this;
-      const reader = new window.FileReader();
-      if (this.$refs.statefile.files.length > 0) {
-        const filename = this.$refs.statefile.files[0].name;
-        const key = filename.substring(0, filename.lastIndexOf('.'));
-        reader.onload = function (e) {
-          localforage.getItem('sssStateStore', (err, value) => {
-            let store = {};
-            if (value) {
-              store = value;
-            }
-            store[key] = JSON.parse(e.target.result);
-            localforage.setItem('sssStateStore', store).then(() => {
-              vm.states = Object.keys(store);
-            });
-          });
-        };
-        reader.readAsText(this.$refs.statefile.files[0]);
+      const fileInput = this.$refs.statefile;
+
+      if (!(fileInput instanceof HTMLInputElement)) {
+        return;
       }
+
+      const file = fileInput.files?.[0];
+
+      if (!file) {
+        return;
+      }
+
+      const vm = this;
+      const reader = new FileReader();
+      const filename = file.name;
+      const key = filename.substring(0, filename.lastIndexOf('.'));
+
+      reader.onload = (event) => {
+        const result = event.target?.result;
+
+        if (typeof result !== 'string') {
+          return;
+        }
+
+        localforage.getItem('sssStateStore', (err, value) => {
+          const store = value || {};
+
+          store[key] = JSON.parse(result);
+
+          localforage.setItem('sssStateStore', store).then(() => {
+            vm.states = Object.keys(store);
+          });
+        });
+      };
+
+      reader.readAsText(file);
     },
     async saveState() {
       const vm = this;
@@ -1647,7 +1740,18 @@ export default {
       await localforage.setItem('sssStateStore', states);
     },
     async saveStateButton() {
-      let key = this.$refs.savestatename.value;
+      const saveStateName = this.$refs.savestatename;
+
+      if (!saveStateName) {
+        console.warn('HTMLElement for $refs.savestatename not found');
+        return;
+      }
+
+      if (!(saveStateName instanceof HTMLInputElement)) {
+        throw new TypeError('Expected saveStateName to be an HTMLInputElement');
+      }
+
+      let key = saveStateName.value;
 
       if (!key) {
         key = moment().format('DD/MM/YYYY HH:mm');
