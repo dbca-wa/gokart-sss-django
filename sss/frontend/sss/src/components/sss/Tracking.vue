@@ -179,9 +179,9 @@ class="expanded secondary button" :class="{'selected': t.name == annotations.too
                       id="toggleResourceInfo"
                       class="switch-input"
                       type="checkbox"
-                      :disabled="!systemSetting.hoverInfoSwitchable"
-                      :checked="systemSetting.hoverInfo"
-                      @change="systemSetting.toggleHoverInfo"
+                      :disabled="!hoverInfoSwitchable"
+                      :checked="hoverInfo"
+                      @change="toggleHoverInfo"
                     />
                     <label class="switch-paddle" for="toggleResourceInfo">
                       <span class="show-for-sr"
@@ -414,7 +414,9 @@ class="expanded secondary button" :class="{'selected': t.name == annotations.too
                   <div class="columns">
                     <a
                       v-if="
-                        !['tracplus', 'dfes'].includes(f.get('source_device_type'))
+                        !['tracplus', 'dfes'].includes(
+                          f.get('source_device_type'),
+                        )
                       "
                       title="Edit resource"
                       :href="`${env.resourceTrackingService}}/devices/${f.get('id')}/update/`"
@@ -446,7 +448,7 @@ class="expanded secondary button" :class="{'selected': t.name == annotations.too
   </div>
 </template>
 <script>
-// @ts-nocheck
+import { mapState } from 'pinia';
 
 import { debounce } from 'lodash-es';
 
@@ -472,6 +474,8 @@ import externalDSvg from '@/assets/symbols/device/external_d.svg';
 import dfesGenericSvg from '@/assets/symbols/device/dfes_generic.svg';
 import externalESvg from '@/assets/symbols/device/external_e.svg';
 
+import DateTimeInput from '@/components/forms/DateTimeInput.vue';
+
 import { useActiveStore } from '@/stores/active';
 import { useSystemSettingStore } from '@/stores/systemSetting';
 import { useSettingsStore } from '@/stores/settings';
@@ -479,28 +483,27 @@ import { useAnnotationsStore } from '@/stores/annotations';
 import { useLoadingStore } from '@/stores/loading';
 import { useStateStore } from '@/stores/state';
 import { useMapStore } from '@/stores/map';
-
-import DateTimeInput from '@/components/forms/DateTimeInput.vue';
 import { useInfoStore } from '@/stores/info';
 import { useCatalogueStore } from '@/stores/catalogue';
 import { useExportStore } from '@/stores/export';
 import { useUserStore } from '@/stores/user';
+import { useLayoutStore } from '@/stores/layout';
+
 import { assetUrl } from '@/utils/assets';
 
 export default {
-  store: {
-    hintsHeight: 'layout.hintsHeight',
-    screenHeight: 'layout.screenHeight',
-    leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
-    activeMenu: 'activeMenu',
-  },
   components: {
     DateTimeInput,
   },
   setup() {
-    (directionSvg, externalDSvg, dfesGenericSvg, externalESvg);
+    return {
+      directionSvg,
+      externalDSvg,
+      dfesGenericSvg,
+      externalESvg,
+    };
   },
-  data () {
+  data() {
     const fill = '#ff6600';
     const stroke = '#7c3100';
     return {
@@ -570,9 +573,30 @@ export default {
         'tender',
         'float',
       ],
+      resolutionChanged: null,
+      styleWithDirection: null,
+      debouncedUpdateFeatureFilter: null,
+      debouncedUpdateCQLFilter: null,
+      debouncedUpdateViewport: null,
+      historyToDatePicker: null,
+      historyFromDatePicker: null,
     };
   },
   computed: {
+    ...mapState(useLayoutStore, [
+      'screenHeight',
+      'leftPanelHeadHeight',
+      'hintsHeight',
+    ]),
+    ...mapState(useSettingsStore, {
+      viewportOnly: (store) => store.settings.viewportOnly,
+      resourceDirections: (store) => store.settings.resourceDirections,
+      resourceLabels: (store) => store.settings.resourceLabels,
+      hoverInfo: (store) => store.settings.hoverInfo,
+    }),
+    ...mapState(useStateStore, ['activeMenu']),
+    ...mapState(useUserStore, ['whoami']),
+    ...mapState(useAnnotationsStore, ['hoverInfoSwitchable']),
     mapReady() {
       return useMapStore().ready;
     },
@@ -585,61 +609,49 @@ export default {
     map() {
       return useMapStore()?.component;
     },
-    active () {
+    active() {
       return useActiveStore().component;
     },
-    whoami() {
-      return useUserStore().whoami;
-    },
-    annotations () {
+    annotations() {
       return useAnnotationsStore().component;
     },
-    info () {
+    info() {
       return useInfoStore().component;
     },
-    systemSetting () {
+    systemSetting() {
       return useSystemSettingStore();
     },
     setting() {
       return useSettingsStore();
     },
-    viewportOnly() {
-      return this.setting?.viewportOnly;
-    },
-    resourceDirections() {
-      return this.setting?.resourceDirections;
-    },
-    resourceLabels() {
-      return this.setting?.resourceLabels;
-    },
-    catalogue () {
+    catalogue() {
       return useCatalogueStore().component;
     },
-    export () {
+    export() {
       return useExportStore().component;
     },
-    loading () {
+    loading() {
       return useLoadingStore();
     },
     minDate() {
-      return `${moment().subtract(10, 'years').format('YYYY-MM-DD')  }T00:00`;
+      return `${moment().subtract(10, 'years').format('YYYY-MM-DD')}T00:00`;
     },
     maxDate() {
-      return `${moment().format('YYYY-MM-DD')  }T23:59`;
+      return `${moment().format('YYYY-MM-DD')}T23:59`;
     },
-    isTrackingMapLayerHidden () {
+    isTrackingMapLayerHidden() {
       return this.active?.isHidden(this.trackingMapLayer);
     },
-    isHistoryMapLayerHidden () {
+    isHistoryMapLayerHidden() {
       return this.active?.isHidden(this.historyMapLayer);
     },
-    selectedFeatures () {
+    selectedFeatures() {
       return this.annotations?.getSelectedFeatures('tracking');
     },
-    selectedFeaturesSize () {
+    selectedFeaturesSize() {
       return this.selectRevision && this.selectedFeatures?.getLength();
     },
-    queryHistoryDisabled () {
+    queryHistoryDisabled() {
       return !(
         this.selectRevision &&
         this.selectedFeatures &&
@@ -648,70 +660,67 @@ export default {
       );
     },
     showOtherExternalResource: {
-      get () {
+      get() {
         return (this.sourceflag & 1) === 1;
       },
-      set (show) {
+      set(show) {
         this.setSourceFlag(1, show);
       },
     },
     showDBCAResource: {
-      get () {
+      get() {
         return (this.sourceflag & 2) === 2;
       },
-      set (show) {
+      set(show) {
         this.setSourceFlag(2, show);
       },
     },
     showDFESResource: {
-      get () {
+      get() {
         return (this.sourceflag & 4) === 4;
       },
-      set (show) {
+      set(show) {
         this.setSourceFlag(4, show);
       },
     },
-    trackingLayer () {
+    trackingLayer() {
       return this.catalogue?.getLayer(env.resourceTrackingLiveLayer);
     },
-    trackingMapLayer () {
+    trackingMapLayer() {
       return this.map ? this.map.getMapLayer(this.trackingLayer) : undefined;
     },
-    historyLayer () {
+    historyLayer() {
       return this.catalogue?.getLayer(env.resourceTrackingHistoryLayer);
     },
-    historyMapLayer () {
+    historyMapLayer() {
       return this.map ? this.map.getMapLayer(this.historyLayer) : undefined;
     },
-    featurelist () {
+    featurelist() {
       try {
         return this.revision && this.featureCollection.getArray();
       } catch {
         return [];
       }
     },
-    featurelistSize () {
+    featurelistSize() {
       try {
         return this.revision && this.featureCollection.getLength();
       } catch {
         return 0;
       }
     },
-    hasFeatureFilter () {
+    hasFeatureFilter() {
       return this.search && this.search.trim() ? true : false;
     },
     downloadCsvUrl() {
       let deviceFilter = '';
       if (this.selectedFeatures.getLength() > 0) {
-        deviceFilter =
-          `deviceid__in=${ 
-          this.selectedFeatures
-            .getArray()
-            .map((o) => {
-              return o.get('deviceid');
-            })
-            .join(',') 
-          }`;
+        deviceFilter = `deviceid__in=${this.selectedFeatures
+          .getArray()
+          .map((o) => {
+            return o.get('deviceid');
+          })
+          .join(',')}`;
       }
       // TODO: This console log just old debugging or useful for something?
       // console.log(deviceFilter);
@@ -727,52 +736,48 @@ export default {
         }
       },
     },
-    isTrackingMapLayerHidden (newValue, oldValue) {
+    isTrackingMapLayerHidden(newValue, oldValue) {
       if (newValue === undefined || oldValue === undefined) {
         //layer is turned on or turned off
-        
       } else if (this.map.resolution >= 0.003) {
         //label is turned on, but resolution is not less than 0.003
-        
       } else {
         //label is enabled, hiding/showing tracking layer requires resetting the style text.
         this.trackingMapLayer.changed();
       }
     },
-    isHistoryMapLayerHidden (newValue, oldValue) {
+    isHistoryMapLayerHidden(newValue, oldValue) {
       if (newValue === undefined || oldValue === undefined) {
         //layer is turned on or turned off
-        
       } else if (this.map.resolution >= 0.003) {
         //label is turned on, but resolution is not less than 0.003
-        
       } else {
         //label is enabled, hiding/showing tracking layer requires resetting the style text.
         this.historyMapLayer.changed();
       }
     },
-    resourceLabels () {
+    resourceLabels() {
       this.showResourceLabelsOrDirections();
     },
-    resourceDirections () {
+    resourceDirections() {
       this.showResourceLabelsOrDirections();
     },
-    toggleHistory () {
+    toggleHistory() {
       this.adjustHeight();
     },
-    showToggles () {
+    showToggles() {
       this.adjustHeight();
     },
-    sourceflag () {
+    sourceflag() {
       this.updateCQLFilter(1000);
     },
-    historyRange () {
+    historyRange() {
       this.changeHistoryRange();
     },
-    historyFromDate () {
+    historyFromDate() {
       this.changeHistoryFromDate();
     },
-    historyToDate () {
+    historyToDate() {
       this.changeHistoryToDate();
     },
   },
@@ -806,10 +811,10 @@ export default {
     // });
 
     try {
-      this._historyFromDatePicker = $('#historyFromDate').data().datepicker;
+      this.historyFromDatePicker = $('#historyFromDate').data().datepicker;
     } catch (ex) {
       console.log(ex);
-      this._historyFromDatePicker = null;
+      this.historyFromDatePicker = null;
     }
 
     // TODO: Native DateTimeInput replacement currently used.
@@ -832,9 +837,9 @@ export default {
     // });
 
     try {
-      this._historyToDatePicker = $('#historyToDate').data().datepicker;
+      this.historyToDatePicker = $('#historyToDate').data().datepicker;
     } catch {
-      this._historyToDatePicker = null;
+      this.historyToDatePicker = null;
     }
 
     this.changeHistoryRange();
@@ -845,8 +850,8 @@ export default {
         //var feat = res;
         // cache styles for performance
         const style = vm.map.cacheStyle(
-          (feat) => {
-            const src = vm.map.getBlob(feat, ['icon', 'tint'], vm.tints);
+          (feature) => {
+            const src = vm.map.getBlob(feature, ['icon', 'tint'], vm.tints);
 
             if (!src) {
               return false;
@@ -855,7 +860,6 @@ export default {
               image: new Icon({
                 src,
                 scale: 0.5,
-                snapToPixel: true,
               }),
               text: new Text({
                 offsetX: 12,
@@ -897,12 +901,11 @@ export default {
                   image: new Icon({
                     src: directionSvg,
                     scale: 1,
-                    snapToPixel: true,
                   }),
                 }),
               ]);
             } else {
-              vm.styleWithDirection[0] = style[0];
+              [vm.styleWithDirection[0]] = style;
             }
             vm.styleWithDirection[1]
               .getImage()
@@ -913,7 +916,6 @@ export default {
         return style;
       };
     };
-
     const deviceLabel = function (device) {
       let name;
 
@@ -935,11 +937,10 @@ export default {
         }
         return name*/
       //name = callsign_display +' '+ registration
-      name = `${callsign  } ${  registration}`;
+      name = `${callsign} ${registration}`;
       name = name.replace('null', '');
       return name;
     };
-
     const addResourceFunc = function (styleFunc) {
       return function (f) {
         const now = moment();
@@ -997,53 +998,55 @@ export default {
       const callsignDisplay = device.get('callsign_display');
       let currentDriverLabel = '';
       let uLabel = '';
-      const currentDriver = ` ${  device.get('current_driver') || ''}`;
-      const usualDriver = ` ${  device.get('usual_driver') || ''}`;
-      const usualLocation = ` ${  device.get('usual_location') || ''}`;
-      const contractorLabel =
-        `Contractor: ${  device.get('contractor_details') || ''}`;
+      const currentDriver = ` ${device.get('current_driver') || ''}`;
+      const usualDriver = ` ${device.get('usual_driver') || ''}`;
+      const usualLocation = ` ${device.get('usual_location') || ''}`;
+      const contractorLabel = `Contractor: ${device.get('contractor_details') || ''}`;
 
       // Set "Callsign" Label for "Light vehicles" (no RIN)
 
       if (callsignDisplay && !this.rinSymbols.includes(symbol)) {
-        callsignLabel = `Callsign: ${  callsignDisplay}`;
+        callsignLabel = `Callsign: ${callsignDisplay}`;
       }
 
       // Set "Usual" Label
-      if (usualDriver != ' ') {
-        uLabel += `Usual driver:${  usualDriver}`;
-        if (usualLocation != ' ') {
-          uLabel += `, Location:${  usualLocation}`;
+      if (usualDriver !== ' ') {
+        uLabel += `Usual driver:${usualDriver}`;
+        if (usualLocation !== ' ') {
+          uLabel += `, Location:${usualLocation}`;
         }
-      } else if (usualLocation != ' ') {
-        uLabel += `Usual location:${  usualLocation}`;
+      } else if (usualLocation !== ' ') {
+        uLabel += `Usual location:${usualLocation}`;
       }
 
       // Set "Current" Label
-      if (currentDriver != ' ') {
-        currentDriverLabel += `Current driver:${  currentDriver}`;
+      if (currentDriver !== ' ') {
+        currentDriverLabel += `Current driver:${currentDriver}`;
       }
 
       // Generate Full Label
-      if (callsignLabel != '') {
+      if (callsignLabel !== '') {
         returnLabel += callsignLabel;
       }
-      if ((callsignLabel != '') & (currentDriverLabel != '')) {
-        returnLabel += `<br>${  currentDriverLabel}`;
-      } else if (currentDriverLabel != '') {
+      if (callsignLabel !== '' && currentDriverLabel !== '') {
+        returnLabel += `<br>${currentDriverLabel}`;
+      } else if (currentDriverLabel !== '') {
         returnLabel += currentDriverLabel;
       }
-      if ((currentDriverLabel != '' || callsignLabel != '') && uLabel != '') {
-        returnLabel += `<br>${  uLabel}`;
-      } else if (uLabel != '') {
+      if (
+        (currentDriverLabel !== '' || callsignLabel !== '') &&
+        uLabel !== ''
+      ) {
+        returnLabel += `<br>${uLabel}`;
+      } else if (uLabel !== '') {
         returnLabel += uLabel;
       }
       if (
-        (currentDriverLabel != '' || uLabel != '') &&
-        contractorLabel != 'Contractor: '
+        (currentDriverLabel !== '' || uLabel !== '') &&
+        contractorLabel !== 'Contractor: '
       ) {
-        returnLabel += `<br>${  contractorLabel}`;
-      } else if (contractorLabel != 'Contractor: ') {
+        returnLabel += `<br>${contractorLabel}`;
+      } else if (contractorLabel !== 'Contractor: ') {
         returnLabel += contractorLabel;
       }
 
@@ -1070,28 +1073,24 @@ export default {
         id: env.resourceTrackingLiveLayer,
         features: vm.featureCollection,
         cql_filter: vm.getSourceFilter(),
-        getFeatureInfo (f) {
+        getFeatureInfo(f) {
           const extraDeviceLabel = deviceExtraHoverLabel(f);
           return {
             name: f.get('label'),
             img: vm.map.getBlob(f, ['icon', 'tint']),
-            comments:
-              `(${ 
-              vm.ago(f.get('seen')) 
-              } ago, Heading:${ 
-              f.get('heading') 
-              }&deg;)<br>${ 
-              extraDeviceLabel}`,
+            comments: `(${vm.ago(f.get('seen'))} ago, Heading:${f.get(
+              'heading',
+            )}&deg;)<br>${extraDeviceLabel}`,
           };
         },
         refresh: 60,
-        onerror (status, message) {
+        onerror(status, message) {
           vm.trackingStatus.phaseFailed(
             'load_resources',
-            `${status  } : ${  message}`,
+            `${status} : ${message}`,
           );
         },
-        onload (loadType, vectorSource, features) {
+        onload(loadType, vectorSource, features) {
           function processResources() {
             $.each(features, (index, f) => {
               _addResourceFunc(f);
@@ -1104,7 +1103,7 @@ export default {
                 index >= 0;
                 index--
               ) {
-                var f = vm.selectedFeatures.item(index);
+                const f = vm.selectedFeatures.item(index);
                 loadedFeature = features.find((f1) => {
                   return f1.get('deviceid') === f.get('deviceid');
                 });
@@ -1139,20 +1138,16 @@ export default {
             vm.trackingStatus.phaseEnd('load_resources');
           }
 
-          if (
-            (vm.whoami.editVehicle === null ||
-              vm.whoami.editVehicle === undefined) &&
-            features.length > 0
-          ) {
-            const f = features.find((f) => {
-              return f.get('source_device_type') != 'tracplus';
-            });
+          // TODO: Move editVehicle permission caching into the user Pinia store.
+          // Keep the lazy permission check, but manage it through a store action
+          // rather than mutating whoami directly.
+          if (vm.whoami.editVehicle === null && features.length > 0) {
+            const f = features.find(
+              (feature) => feature.get('source_device_type') !== 'tracplus',
+            );
             if (f) {
               checkPermission(
-                `${env.resourceTrackingService 
-                  }/devices/${ 
-                  f.get('id') 
-                  }/update/`,
+                `${env.resourceTrackingService}/devices/${f.get('id')}/update/`,
                 'GET',
                 (allowed) => {
                   vm.whoami.editVehicle = allowed;
@@ -1185,31 +1180,26 @@ export default {
           ),
         ),
         cql_filter: false,
-        getFeatureInfo (f) {
+        getFeatureInfo(f) {
           if (f.getGeometry() instanceof Point) {
             const name = deviceLabel(f);
             const extraDeviceLabel = deviceExtraHoverLabel(f);
             return {
               name,
               img: vm.map.getBlob(f, ['icon', 'tint']),
-              comments:
-                `(${ 
-                f.get('label') 
-                }, Heading:${ 
-                f.get('heading') 
-                }&deg;)<br>${ 
-                extraDeviceLabel}`,
+              comments: `(${f.get('label')}, Heading:${f.get(
+                'heading',
+              )}&deg;)<br>${extraDeviceLabel}`,
             };
           } else {
             return {
               name: f.get('name'),
               img: vm.map.getBlob(f, ['icon', 'tint']),
-              comments:
-                `(${  f.get('startTime')  } - ${  f.get('endTime')  })`,
+              comments: `(${f.get('startTime')} - ${f.get('endTime')})`,
             };
           }
         },
-        onload (loadType, vectorSource, features, defaultOnload) {
+        onload(loadType, vectorSource, features, defaultOnload) {
           defaultOnload(loadType, vectorSource, features);
           // callback to draw the line trail after the points information is loaded
           const devices = {};
@@ -1233,16 +1223,16 @@ export default {
               return point.getGeometry().getCoordinates();
             });
             // create a new linestring
-            const f = devices[device][0];
+            const [f] = devices[device];
             const name = deviceLabel(f);
             const feature = new Feature({
-              name: `${name  } path`,
+              name: `${name} path`,
               icon: f.get('icon'),
               tint: f.get('tint'),
               endTime: moment(f.get('seen')).format('MMM DD HH:mm'),
-              startTime: moment(
-                devices[device].at(-1).get('seen'),
-              ).format('MMM DD HH:mm'),
+              startTime: moment(devices[device].at(-1).get('seen')).format(
+                'MMM DD HH:mm',
+              ),
               geometry: new LineString(coords),
             });
             vectorSource.addFeature(feature);
@@ -1254,6 +1244,9 @@ export default {
     vm.trackingStatus.phaseEnd('initialize');
 
     vm.trackingStatus.phaseBegin('gk-init', 30, "Listen 'gk-init' event");
+  },
+  beforeUnmount() {
+    this.debouncedUpdateFeatureFilter?.cancel();
   },
   methods: {
     editResource,
@@ -1291,15 +1284,15 @@ export default {
         }
       });
 
-      vm._resolutionChanged = debounce(() => {
+      vm.resolutionChanged = debounce(() => {
         vm.featureLabelDisabled =
           vm.map.olMap.getView().getResolution() >= 0.003;
         vm.featureDirDisabled = vm.map.olMap.getView().getResolution() >= 0.003;
       }, 200);
 
-      vm._resolutionChanged();
+      vm.resolutionChanged();
       vm.map.olMap.getView().on('change:resolution', () => {
-        vm._resolutionChanged();
+        vm.resolutionChanged();
       });
 
       $.each([vm.annotations.ui.defaultPan], (index, t) => {
@@ -1322,27 +1315,27 @@ export default {
           interactions: [
             vm.annotations.dragSelectInterFactory({
               listeners: {
-                selected () {
+                selected() {
                   vm.scrollToSelected();
                 },
               },
             }),
             vm.annotations.polygonSelectInterFactory({
               listeners: {
-                selected () {
+                selected() {
                   vm.scrollToSelected();
                 },
               },
             }),
             vm.annotations.selectInterFactory({
               listeners: {
-                selected () {
+                selected() {
                   vm.scrollToSelected();
                 },
               },
             }),
           ],
-          onSet () {
+          onSet() {
             vm.annotations.ui.dragSelectInter.setMulti(true);
             vm.annotations.ui.selectInter.setMulti(true);
           },
@@ -1364,7 +1357,11 @@ export default {
         vm.annotations.tools.push(tool);
       });
     },
-    adjustHeight () {
+    toggleHoverInfo(event) {
+      useSettingsStore().settings.hoverInfo = event.target.checked;
+      useExportStore().component.saveState();
+    },
+    adjustHeight() {
       if (this.activeMenu === 'tracking') {
         $('#tracking-list').height(
           this.screenHeight -
@@ -1375,7 +1372,7 @@ export default {
         );
       }
     },
-    changeHistoryRange () {
+    changeHistoryRange() {
       if (this.historyRange === '-1') {
         //customized
         if (!this.historyFromDate) {
@@ -1397,45 +1394,45 @@ export default {
         this.historyToDate = range[1] || '';
       }
     },
-    changeHistoryFromDate () {
+    changeHistoryFromDate() {
       if (this.historyRange !== '-1') {
         return;
       }
 
-      if (!this._historyToDatePicker) {
+      if (!this.historyToDatePicker) {
         return;
       }
 
       if (this.historyFromDate === '') {
-        this._historyToDatePicker.setStartDate(
-          `${moment().subtract(10, 'years').format('YYYY-MM-DD')  } 00:00`,
+        this.historyToDatePicker.setStartDate(
+          `${moment().subtract(10, 'years').format('YYYY-MM-DD')} 00:00`,
         );
       } else {
-        this._historyToDatePicker.setStartDate(
+        this.historyToDatePicker.setStartDate(
           `${moment(this.historyFromDate, 'YYYY-MM-DD HH:mm').format(
             'YYYY-MM-DD',
-          )  } 00:00`,
+          )} 00:00`,
         );
       }
     },
-    changeHistoryToDate () {
+    changeHistoryToDate() {
       if (this.historyRange !== '-1') {
         return;
       }
 
-      if (!this._historyFromDatePicker) {
+      if (!this.historyFromDatePicker) {
         return;
       }
 
       if (this.historyToDate === '') {
-        this._historyFromDatePicker.setEndDate(
-          `${moment().format('YYYY-MM-DD')  } 23:59`,
+        this.historyFromDatePicker.setEndDate(
+          `${moment().format('YYYY-MM-DD')} 23:59`,
         );
       } else {
-        this._historyFromDatePicker.setEndDate(this.historyToDate);
+        this.historyFromDatePicker.setEndDate(this.historyToDate);
       }
     },
-    historyDateFilter () {
+    historyDateFilter() {
       if (this.historyRange !== '-1') {
         //in predefined range, reset the historyFromDate and historyToDate
         this.changeHistoryRange();
@@ -1461,33 +1458,26 @@ export default {
           if (startDate >= endDate) {
             throw 'Start date must be earlier than end date.';
           }
-          return (
-            `seen BETWEEN '${ 
-            startDate.utc().format('YYYY-MM-DDTHH:mm:ssZ') 
-            }' AND '${ 
-            nextDate(endDate, 'YYYY-MM-DD HH:mm')
-              .utc()
-              .format('YYYY-MM-DDTHH:mm:ssZ') 
-            }'`
-          );
+          return `seen BETWEEN '${startDate
+            .utc()
+            .format('YYYY-MM-DDTHH:mm:ssZ')}' AND '${nextDate(
+            endDate,
+            'YYYY-MM-DD HH:mm',
+          )
+            .utc()
+            .format('YYYY-MM-DDTHH:mm:ssZ')}'`;
         } else {
-          return (
-            `seen >= '${  startDate.utc().format('YYYY-MM-DDTHH:mm:ssZ')  }'`
-          );
+          return `seen >= '${startDate.utc().format('YYYY-MM-DDTHH:mm:ssZ')}'`;
         }
       } else if (endDate) {
-        return (
-          `seen < '${ 
-          nextDate(endDate, 'YYYY-MM-DD HH:mm')
-            .utc()
-            .format('YYYY-MM-DDTHH:mm:ssZ') 
-          }'`
-        );
+        return `seen < '${nextDate(endDate, 'YYYY-MM-DD HH:mm')
+          .utc()
+          .format('YYYY-MM-DDTHH:mm:ssZ')}'`;
       } else {
         throw 'Please speicify history range.';
       }
     },
-    setSourceFlag (flag, show) {
+    setSourceFlag(flag, show) {
       if (show === null || show === undefined) {
         //toggle
         this.sourceflag = this.sourceflag ^ flag;
@@ -1499,7 +1489,7 @@ export default {
         this.sourceflag -= flag;
       }
     },
-    getSourceFilter () {
+    getSourceFilter() {
       if (
         this.showDBCAResource &&
         this.showDFESResource &&
@@ -1520,35 +1510,41 @@ export default {
           "'fleetcare','iriditrak','dplus','spot','other','netstar','mp70'";
       }
       if (this.showDFESResource) {
-        if (filter !== '') {filter += ',';}
+        if (filter !== '') {
+          filter += ',';
+        }
         filter += "'dfes'";
       }
       if (this.showOtherExternalResource) {
-        if (filter !== '') {filter += ',';}
+        if (filter !== '') {
+          filter += ',';
+        }
         filter += "'tracplus'";
       }
-      return `source_device_type in (${  filter  })`;
+      return `source_device_type in (${filter})`;
     },
-    ago (time) {
+    ago(time) {
       const now = moment();
-      if (now.diff(moment(time), 'days') == 1) {
-        return `${now.diff(moment(time), 'days')  } day`;
+      if (now.diff(moment(time), 'days') === 1) {
+        return `${now.diff(moment(time), 'days')} day`;
       } else if (now.diff(moment(time), 'days') > 1) {
-        return `${now.diff(moment(time), 'days')  } days`;
-      } else if (now.diff(moment(time), 'hours') == 1) {
-        return `${now.diff(moment(time), 'hours')  } hr`;
+        return `${now.diff(moment(time), 'days')} days`;
+      } else if (now.diff(moment(time), 'hours') === 1) {
+        return `${now.diff(moment(time), 'hours')} hr`;
       } else if (now.diff(moment(time), 'hours') > 1) {
-        return `${now.diff(moment(time), 'hours')  } hrs`;
-      } else if (now.diff(moment(time), 'minutes') == 1) {
-        return `${now.diff(moment(time), 'minutes')  } min`;
+        return `${now.diff(moment(time), 'hours')} hrs`;
+      } else if (now.diff(moment(time), 'minutes') === 1) {
+        return `${now.diff(moment(time), 'minutes')} min`;
       } else if (now.diff(moment(time), 'minutes') < 1) {
         return '<1 min';
       } else {
-        return `${now.diff(moment(time), 'minutes')  } mins`;
+        return `${now.diff(moment(time), 'minutes')} mins`;
       }
     },
-    scrollToSelected () {
-      if (this.selectedFeatures.getLength() === 0) {return;}
+    scrollToSelected() {
+      if (this.selectedFeatures.getLength() === 0) {
+        return;
+      }
       let index = -1;
 
       for (let i = 0; i < this.featureCollection.getLength(); i++) {
@@ -1570,22 +1566,22 @@ export default {
         }
       }
     },
-    toggleSelect (f) {
+    toggleSelect(f) {
       if (this.isFeatureSelected(f)) {
         this.selectedFeatures.remove(f);
       } else {
         this.selectedFeatures.push(f);
       }
     },
-    toggleViewportOnly () {
+    toggleViewportOnly() {
       this.viewportOnly = !this.viewportOnly;
       this.export.saveState();
     },
-    toggleResourceLabels () {
+    toggleResourceLabels() {
       this.resourceLabels = !this.resourceLabels;
       this.export.saveState();
     },
-    showResourceLabelsOrDirections () {
+    showResourceLabelsOrDirections() {
       const vm = this;
       $.each(
         [this.trackingMapLayer, this.historyMapLayer],
@@ -1596,30 +1592,30 @@ export default {
         },
       );
     },
-    toggleResourceDirections () {
+    toggleResourceDirections() {
       this.resourceDirections = !this.resourceDirections;
       this.export.saveState();
     },
-    showFeature (feat) {
+    showFeature(feat) {
       return this.revision && (!this.viewportOnly || feat.inViewport);
     },
-    featureIconSrc (f) {
+    featureIconSrc(f) {
       const vm = this;
       return (
         vm.selectRevision &&
         this.map.getBlob(f, ['icon', 'originalTint'], this.tints, () => {
-          $(`#device-icon-${  f.get('id')}`).attr('src', vm.featureIconSrc(f));
+          $(`#device-icon-${f.get('id')}`).attr('src', vm.featureIconSrc(f));
         })
       );
     },
-    isFeatureSelected (f) {
+    isFeatureSelected(f) {
       return (
         this.selectedFeatures.getArray().findIndex((o) => {
           return f === o;
         }) >= 0
       );
     },
-    downloadList () {
+    downloadList() {
       let list;
       if (this.viewportOnly) {
         list = this.featureCollection.getArray().filter((f) => {
@@ -1630,27 +1626,26 @@ export default {
       }
       this.export.exportVector(list, 'trackingdata');
     },
-    clearHistory () {
-      const {historyLayer} = this;
+    clearHistory() {
+      const { historyLayer } = this;
       if (!this.toggleHistory) {
         historyLayer.cql_filter = 'clearhistorylayer';
         this.catalogue.onLayerChange(historyLayer, false);
       }
     },
-    updateCQLFilter (wait) {
+    updateCQLFilter(wait) {
       const vm = this;
 
-      if (!vm._updateCQLFilter) {
-        vm._updateCQLFilter = debounce(function () {
+      if (!vm.debouncedUpdateCQLFilter) {
+        vm.debouncedUpdateCQLFilter = debounce(function () {
           try {
-            const {groupFilter} = vm;
+            const { groupFilter } = vm;
             let deviceFilter = '';
             const sourceFilter = vm.getSourceFilter();
             // filter by specific devices if "Show selected only" is enabled
             if (vm.clippedOnly) {
               if (vm.clippedFeatures.length > 0) {
-                deviceFilter =
-                  `deviceid in ('${  vm.clippedFeatures.join("','")  }')`;
+                deviceFilter = `deviceid in ('${vm.clippedFeatures.join("','")}')`;
               } else {
                 vm.clippedOnly = false;
               }
@@ -1660,7 +1655,7 @@ export default {
             if (deviceFilter) {
               cqlFilter = deviceFilter;
             } else if (groupFilter && sourceFilter) {
-              cqlFilter = `(${  groupFilter  }) and (${  sourceFilter  })`;
+              cqlFilter = `(${groupFilter}) and (${sourceFilter})`;
             } else if (groupFilter) {
               cqlFilter = groupFilter;
             } else if (sourceFilter) {
@@ -1684,27 +1679,23 @@ export default {
         }, 500);
       }
       if (wait === 0) {
-        vm._updateCQLFilter.call({ wait: 1 });
+        vm.debouncedUpdateCQLFilter.call({ wait: 1 });
       } else if (wait === undefined || wait === null) {
-        vm._updateCQLFilter();
+        vm.debouncedUpdateCQLFilter();
       } else {
-        vm._updateCQLFilter.call({ wait });
+        vm.debouncedUpdateCQLFilter.call({ wait });
       }
     },
-    historyCQLFilter () {
+    historyCQLFilter() {
       try {
-        const {historyLayer} = this;
-        const deviceFilter =
-          `deviceid in ('${ 
-          this.selectedFeatures
-            .getArray()
-            .map((o) => {
-              return o.get('deviceid');
-            })
-            .join("','") 
-          }')`;
-        historyLayer.cql_filter =
-          `${deviceFilter  }and ${  this.historyDateFilter()}`;
+        const { historyLayer } = this;
+        const deviceFilter = `deviceid in ('${this.selectedFeatures
+          .getArray()
+          .map((o) => {
+            return o.get('deviceid');
+          })
+          .join("','")}')`;
+        historyLayer.cql_filter = `${deviceFilter}and ${this.historyDateFilter()}`;
         if (this.catalogue.onLayerChange(historyLayer, true)) {
           //Add history layer into the map. need to add to the hoverable
           this.info.hoverable.push(this.historyMapLayer);
@@ -1717,16 +1708,16 @@ export default {
         alert(ex);
       }
     },
-    featureFilter (f) {
+    featureFilter(f) {
       const search = this.search ? this.search.toLowerCase().trim() : '';
       const found =
         !search ||
         this.fields.some((key) => {
-          return (`${  f.get(key)}`).toLowerCase().includes(search);
+          return `${f.get(key)}`.toLowerCase().includes(search);
         });
       return found;
     },
-    featureOrder (a, b) {
+    featureOrder(a, b) {
       const as = a.get('seen');
       const bs = b.get('seen');
       if (as < bs) {
@@ -1737,49 +1728,53 @@ export default {
       return 0;
     },
     //filter the loaded features
-    updateFeatureFilter (wait) {
-      const vm = this;
-      if (!vm._updateFeatureFilter) {
-        vm._updateFeatureFilter = debounce(() => {
-          let list = vm.features.getArray();
-          if (vm.hasFeatureFilter) {
-            list = list.filter(vm.featureFilter);
-          }
-          vm.featureCollection.clear();
-          vm.featureCollection.extend(list);
-          vm.setExtentFeatureSize();
-          if (vm.selectedFeatures.getLength() > 0) {
-            if (list.length === 0) {
-              vm.selectedFeatures.clear();
-              vm.clippedFeatures.splice(0, vm.clippedFeatures.length);
-            } else {
-              for (
-                var index = vm.selectedFeatures.getLength() - 1;
-                index >= 0;
-                index--
-              ) {
-                if (
-                  !list.find((f) => {
-                    return f === vm.selectedFeatures.item(index);
-                  })
-                ) {
-                  vm.selectedFeatures.removeAt(index);
-                }
-              }
-            }
-          }
-          vm.revision += 1;
-        }, 500);
+    updateFeatureFilter(wait) {
+      if (!this.debouncedUpdateFeatureFilter) {
+        this.debouncedUpdateFeatureFilter = debounce(
+          () => this.applyFeatureFilter(),
+          500,
+        );
       }
+
       if (wait === 0) {
-        vm._updateFeatureFilter.call({ wait: 1 });
-      } else if (wait === undefined || wait === null) {
-        vm._updateFeatureFilter();
+        this.debouncedUpdateFeatureFilter.cancel();
+        this.applyFeatureFilter();
       } else {
-        vm._updateFeatureFilter.call({ wait });
+        this.debouncedUpdateFeatureFilter();
       }
     },
-    setExtentFeatureSize () {
+
+    applyFeatureFilter() {
+      let list = this.features.getArray();
+
+      if (this.hasFeatureFilter) {
+        list = list.filter(this.featureFilter);
+      }
+
+      this.featureCollection.clear();
+      this.featureCollection.extend(list);
+      this.setExtentFeatureSize();
+
+      if (this.selectedFeatures.getLength() > 0) {
+        if (list.length === 0) {
+          this.selectedFeatures.clear();
+          this.clippedFeatures.splice(0, this.clippedFeatures.length);
+        } else {
+          for (
+            let index = this.selectedFeatures.getLength() - 1;
+            index >= 0;
+            index--
+          ) {
+            if (!list.includes(this.selectedFeatures.item(index))) {
+              this.selectedFeatures.removeAt(index);
+            }
+          }
+        }
+      }
+
+      this.revision += 1;
+    },
+    setExtentFeatureSize() {
       let size = 0;
       this.featureCollection.forEach((feat) => {
         if (feat.inViewport) {
@@ -1788,34 +1783,41 @@ export default {
       });
       this.extentFeaturesSize = size;
     },
-    updateViewport (wait) {
-      const vm = this;
-      if (!vm._updateViewport) {
-        vm._updateViewport = debounce(() => {
-          const viewportExtent = vm.map.extent;
-          vm.features.forEach((feat) => {
-            feat.inViewport =
-              feat.getGeometry() &&
-              containsCoordinate(
-                viewportExtent,
-                feat.getGeometry().getCoordinates(),
-              );
-          });
-          vm.setExtentFeatureSize();
-          if (vm.viewportOnly) {
-            vm.revision += 1;
-          }
-        }, 500);
+    updateViewport(wait) {
+      if (!this.debouncedUpdateViewport) {
+        this.debouncedUpdateViewport = debounce(
+          () => this.applyViewportUpdate(),
+          500,
+        );
       }
+
       if (wait === 0) {
-        vm._updateViewport.call({ wait: 1 });
-      } else if (wait === undefined || wait === null) {
-        vm._updateViewport();
+        this.debouncedUpdateViewport.cancel();
+        this.applyViewportUpdate();
       } else {
-        vm._updateViewport.call({ wait });
+        this.debouncedUpdateViewport();
       }
     },
-    clipToSelection () {
+
+    applyViewportUpdate() {
+      const viewportExtent = this.map.extent;
+
+      this.features.forEach((feat) => {
+        feat.inViewport =
+          feat.getGeometry() &&
+          containsCoordinate(
+            viewportExtent,
+            feat.getGeometry().getCoordinates(),
+          );
+      });
+
+      this.setExtentFeatureSize();
+
+      if (this.viewportOnly) {
+        this.revision += 1;
+      }
+    },
+    clipToSelection() {
       if (this.selectedFeatures.getLength() === 0) {
         return;
       }
@@ -1830,7 +1832,7 @@ export default {
       }
     },
     //filter the loaded features based on report name and fire number
-    setup () {
+    setup() {
       //restore the selected features
       this.annotations.restoreSelectedFeatures();
 
@@ -1850,7 +1852,7 @@ export default {
 
       this.$nextTick(this.adjustHeight);
     },
-    teardown () {
+    teardown() {
       this.annotations.selectable.splice(0, this.annotations.selectable.length);
     },
   },
