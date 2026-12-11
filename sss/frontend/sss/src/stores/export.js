@@ -7,6 +7,7 @@ import { defineStore } from 'pinia';
  * @property {Record<string, number[]>} paperSizes
  * @property {() => unknown} legendInfo
  * @property {() => Promise<void>} saveState
+ * @property {(features: import('ol/Feature').default[], name: string, format?: string) => void} exportVector
  */
 
 export const useExportStore = defineStore('export', {
