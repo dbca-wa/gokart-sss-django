@@ -39,7 +39,7 @@ import { useMapStore } from '@/stores/map';
 export default {
   name: 'DrawingLogs',
   store: ['redoPointer', 'settings'],
-  data () {
+  data() {
     return {
       logStatus: null,
       undoRedoMode: false,
@@ -53,32 +53,29 @@ export default {
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
-    annotations () {
+    annotations() {
       return useAnnotationsStore().component;
     },
     mapReady() {
       return useMapStore().ready;
     },
-    map () {
+    map() {
       return useMapStore().component;
     },
-    settingsReady() {
-      return useSettingsStore().ready;
+    settings() {
+      return useSettingsStore();
     },
-    settings () {
-      return useSettingsStore().component;
-    },
-    loading () {
+    loading() {
       return useLoadingStore();
     },
-    systemSettingReady () {
+    systemSettingReady() {
       return useSystemSettingStore().ready;
     },
-    systemSetting () {
+    systemSetting() {
       return useSystemSettingStore().component;
     },
     drawingLogsReady() {
-      return this.mapReady && this.annotationsReady && this.settingsReady;
+      return this.mapReady && this.annotationsReady;
     },
     drawingLogs() {
       return useStateStore().drawingLogs;
@@ -91,19 +88,19 @@ export default {
         useStateStore().redoPointer = value;
       },
     },
-    undoSteps () {
+    undoSteps() {
       return this.drawingLogs.length && this.redoPointer;
     },
-    redoSteps () {
+    redoSteps() {
       return (
         this.drawingLogs.length && this.drawingLogs.length - this.redoPointer
       );
     },
     size: {
-      get () {
+      get() {
         return this.settings.undoLimit;
       },
-      set (val) {
+      set(val) {
         //Setting log size will not truncate log immediately
         //Log will be resized in the next addLog call.
         if (val < 0) {
@@ -253,7 +250,7 @@ export default {
 
       this.logStatus.phaseEnd('attach_events');
     },
-    on (limit) {
+    on(limit) {
       limit = limit || 0;
       if (limit < 0) {
         //limit is less than 0, disable the feature
@@ -369,7 +366,7 @@ export default {
       vm._keyboardInter =
         vm._keyboardInter ||
         new Interaction({
-          handleEvent (mapBrowserEvent) {
+          handleEvent(mapBrowserEvent) {
             let stopEvent = false;
             if (mapBrowserEvent.type === EventType.KEYDOWN) {
               var keyEvent = mapBrowserEvent.originalEvent;
@@ -399,7 +396,7 @@ export default {
 
       vm.settings.undoLimit = limit;
     },
-    off () {
+    off() {
       const vm = this;
       //remove event listeners from existing features
       vm.annotations.features.forEach((feature) => {
@@ -454,7 +451,7 @@ export default {
 
       vm.settings.undoLimit = -1;
     },
-    addFeatures (features) {
+    addFeatures(features) {
       if (features instanceof Collection) {
         features = features.getArray();
       } else if (!Array.isArray(features)) {
@@ -463,7 +460,7 @@ export default {
 
       this.addLog(['C', JSON.parse(geojson.writeFeatures(features))]);
     },
-    removeFeatures (features) {
+    removeFeatures(features) {
       if (features instanceof Collection) {
         features = features.getArray();
       } else if (!Array.isArray(features)) {
@@ -471,7 +468,7 @@ export default {
       }
       this.addLog(['R', JSON.parse(geojson.writeFeatures(features))]);
     },
-    modifyFeatures (features) {
+    modifyFeatures(features) {
       const vm = this;
       if (features instanceof Collection) {
         features = features.getArray();
@@ -491,7 +488,7 @@ export default {
       this.modifyingFeatures = [];
       this.modifyingFeatureIds = {};
     },
-    modifyFeaturesProperty (features, property, oldValue, newValue) {
+    modifyFeaturesProperty(features, property, oldValue, newValue) {
       if (features instanceof Collection) {
         features = features.getArray();
       } else if (!Array.isArray(features)) {
@@ -507,7 +504,7 @@ export default {
         newValue,
       ]);
     },
-    addLog (log) {
+    addLog(log) {
       this.drawingLogs.splice(
         this.redoPointer,
         this.drawingLogs.length - this.redoPointer,
@@ -519,7 +516,7 @@ export default {
       }
       this.redoPointer = this.drawingLogs.length;
     },
-    cleanLogs () {
+    cleanLogs() {
       if (
         window.confirm(
           "This will clear all change logs, and you can't undo/redo previous drawings anymore. Are you sure?",
@@ -539,7 +536,7 @@ export default {
         this.drawingLogs.length = 0;
       }
     },
-    undo () {
+    undo() {
       const vm = this;
       vm.annotations.setTool('Pan');
       try {
@@ -551,7 +548,7 @@ export default {
         if (vm.drawingLogs[undoIndex][0] === 'C') {
           //create feature log;
           //undo action will delete the feature
-          var changedFeatures = geojson.readFeatures(
+          const changedFeatures = geojson.readFeatures(
             vm.drawingLogs[undoIndex][1],
           );
           $.each(changedFeatures, (i, feature) => {
@@ -583,11 +580,9 @@ export default {
           //undo action will replace the feature's geometry
           changedFeatures = geojson.readFeatures(vm.drawingLogs[undoIndex][1]);
           $.each(changedFeatures, (i, feature) => {
-            const index = vm.annotations.features
-              .getArray()
-              .findIndex((f) => {
-                return f.get('id') === feature.get('id');
-              });
+            const index = vm.annotations.features.getArray().findIndex((f) => {
+              return f.get('id') === feature.get('id');
+            });
             if (index >= 0) {
               const f = vm.annotations.features.item(index);
               const tool = f.get('toolName')
@@ -616,11 +611,9 @@ export default {
           //undo action will replace the feature's property
           const changedFeatureIds = vm.drawingLogs[undoIndex][1];
           $.each(changedFeatureIds, (i, featureId) => {
-            const index = vm.annotations.features
-              .getArray()
-              .findIndex((f) => {
-                return f.get('id') === featureId;
-              });
+            const index = vm.annotations.features.getArray().findIndex((f) => {
+              return f.get('id') === featureId;
+            });
             if (index >= 0) {
               const f = vm.annotations.features.item(index);
               if (typeof vm.drawingLogs[undoIndex][3] === 'object') {
@@ -659,7 +652,7 @@ export default {
         vm.undoRedoMode = false;
       }
     },
-    redo () {
+    redo() {
       const vm = this;
       vm.annotations.setTool('Pan');
       try {
@@ -684,11 +677,9 @@ export default {
             vm.drawingLogs[vm.redoPointer][1],
           );
           $.each(changedFeatures, (i, feature) => {
-            const index = vm.annotations.features
-              .getArray()
-              .findIndex((f) => {
-                return f.get('id') === feature.get('id');
-              });
+            const index = vm.annotations.features.getArray().findIndex((f) => {
+              return f.get('id') === feature.get('id');
+            });
             if (index >= 0) {
               vm.annotations.features.removeAt(index);
             }
@@ -700,11 +691,9 @@ export default {
             vm.drawingLogs[vm.redoPointer][2],
           );
           $.each(changedFeatures, (i, feature) => {
-            const index = vm.annotations.features
-              .getArray()
-              .findIndex((f) => {
-                return f.get('id') === feature.get('id');
-              });
+            const index = vm.annotations.features.getArray().findIndex((f) => {
+              return f.get('id') === feature.get('id');
+            });
             if (index >= 0) {
               const f = vm.annotations.features.item(index);
               const tool = f.get('toolName')
@@ -734,11 +723,9 @@ export default {
           //redo action will replace the feature's property
           const changedFeatureIds = vm.drawingLogs[vm.redoPointer][1];
           $.each(changedFeatureIds, (i, featureId) => {
-            const index = vm.annotations.features
-              .getArray()
-              .findIndex((f) => {
-                return f.get('id') === featureId;
-              });
+            const index = vm.annotations.features.getArray().findIndex((f) => {
+              return f.get('id') === featureId;
+            });
             if (index >= 0) {
               const f = vm.annotations.features.item(index);
               if (typeof vm.drawingLogs[vm.redoPointer][4] === 'object') {
