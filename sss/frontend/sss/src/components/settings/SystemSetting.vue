@@ -207,7 +207,7 @@
             <hr class="small-12" />
             <div class="small-12">
               <p>
-                <b>DISCLAIMER:</b> The Department of Parks and Wildlife does not
+                <b>DISCLAIMER:</b> The {{ env.departmentName }} does not
                 guarantee...
               </p>
             </div>
@@ -247,6 +247,8 @@
 import { debounce } from 'lodash-es';
 import { mapState, mapWritableState } from 'pinia';
 
+import env from '@/config/env';
+
 import appInfo from '@/config/appInfo';
 import { assetUrl } from '@/utils/assets';
 import { useLayout } from '@/composables/useLayout';
@@ -272,6 +274,7 @@ export default {
       settingStatus: null,
       configuredUndoLimit: 0,
       mapElementsInitialised: false,
+      env,
     };
   },
   computed: {
