@@ -153,7 +153,7 @@ def gdal_convert(request, fmt):
         "gdal_translate", "-of", of, "-a_ullr", extent[0], extent[3], extent[2], extent[1],
         "-a_srs", "EPSG:4326", "-co", "DPI={}".format(request.POST.get("dpi", 150)),
         "-co", "TITLE={}".format(title),
-        "-co", "AUTHOR={}".format("Department of Parks and Wildlife"),
+        "-co", "AUTHOR={}".format("Department of Biodiversity, Conservation and Attractions"),
         "-co", "PRODUCER={}".format(gdalinfo),
         "-co", "SUBJECT={}".format(request.headers.get('Referer', "gokart")),
         "-co", "CREATION_DATE={}".format(datetime.datetime.strftime(datetime.datetime.utcnow(), "%Y%m%d%H%M%SZ'00'"))] + extra + [
