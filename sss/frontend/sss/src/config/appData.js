@@ -33,3 +33,5 @@ export const PERTH_COORDINATES = [115.8605, -31.9527];
 export const MM_PER_INCH = 25.4;
 
 export const DEFAULT_DPI = 96;
+
+export const DPMM = DEFAULT_DPI / MM_PER_INCH;
