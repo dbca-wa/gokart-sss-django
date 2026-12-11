@@ -581,7 +581,7 @@ export default {
         if (vm.importData.failedCallback) {
           vm.importData.failedCallback('Cancelled');
         }
-        delete vm.importData;
+        vm.importData = null;
       }
     });
     useExportStore().setComponent(vm);
@@ -680,7 +680,7 @@ export default {
     convertFormat(format, ev) {
       const file =
         ev.currentTarget.files.length > 0 ? ev.currentTarget.files[0] : null;
-      ev.currentTarget.value = null;
+      ev.currentTarget.value = '';
       if (!file) {
         return;
       }
@@ -748,9 +748,6 @@ export default {
                   // TODO: Legacy code referenced undefined variables
                   // "files" and "fileFormat" here.
                   // Determine intended fallback filename.
-                  filename = `download.${format}`;
-                }
-                if (!filename) {
                   filename = `download.${format}`;
                 }
                 saveAs(req.response, filename);
@@ -821,7 +818,7 @@ export default {
         tasks -= 1;
         sendRequest();
       } catch (ex) {
-        callback(false, ex.message || ex);
+        functionCallback(false, ex.message || ex);
       }
     },
     getSpatialInfo() {
@@ -864,7 +861,7 @@ export default {
                 responseReader.addEventListener('loadend', (loadendEvent) => {
                   alert(loadendEvent.target.result);
                 });
-                delete vm.importData;
+                vm.importData = null;
               } else {
                 responseReader.addEventListener('loadend', (e) => {
                   if (!e.target.result) {
@@ -1266,8 +1263,14 @@ export default {
         });
         const scaleWrapper = document.getElementById('scaleWrapper');
         // TODO: Verify that the scale bar is correctly restored after printing, since removing its wrapper also removes its contents from the DOM.
-        // const scaleElement = document.querySelector('.ol-scale-bar');
-        scaleWrapper?.remove();
+        const scaleElement = document.querySelector('.ol-scale-bar');
+
+        const originalParent = scaleElement.parentNode;
+        const originalNextSibling = scaleElement.nextSibling;
+
+        originalParent.insertBefore(scaleElement, originalNextSibling);
+        scaleWrapper.remove();
+
         // scaleElement?.remove();
         this.printStatus.endTime = new Date();
         $('body').css('cursor', 'default');
@@ -1311,9 +1314,9 @@ export default {
             const formData = new window.FormData();
             formData.append('extent', vm.printStatus.layout.extent.join(' '));
             formData.append('chunk', chunk, `${name}.chunk`);
-            formData.append('start', start);
+            formData.append('start', String(start));
             formData.append('end', String(end));
-            formData.append('totalSize', blob.size);
+            formData.append('totalSize', String(blob.size));
             formData.append('upload_id', uploadId);
 
             if (format === 'pdf' && legendData) {
@@ -1396,6 +1399,18 @@ export default {
       this.prepareMapForPrinting();
       let timer;
       const vm = this;
+
+      let restored = false;
+
+      const restorePrinting = () => {
+        if (restored) {
+          return;
+        }
+
+        restored = true;
+        vm.restoreMapFromPrinting();
+      };
+
       // wait until map is rendered before continuing
       const whiteout = vm.olMap.on('precompose', () => {
         const mapElement = document.getElementById('map');
@@ -1426,20 +1441,22 @@ export default {
           const [url, qrcanvas] = legend;
 
           // wait until legend is rendered
-          img.onerror = function (err) {
-            window.alert(JSON.stringify(err));
-            vm.restoreMapFromPrinting();
+          img.onerror = (error) => {
+            console.error('Failed to load print legend image:', error);
+            restorePrinting();
           };
           img.onload = function () {
             // Add Scale bar to the canvas
             const scaleElement = document.querySelector('.ol-scale-bar');
 
             if (!scaleElement) {
-              console.warn('HTMLElement with class .ol-scale-bar not found');
+              console.error('Scale bar not found during printing');
+              restorePrinting();
               return;
             }
 
             if (!(scaleElement instanceof HTMLElement)) {
+              restorePrinting();
               throw new TypeError('Expected scaleElement to be an HTMLElement');
             }
 
@@ -1461,96 +1478,115 @@ export default {
             html2canvas(scaleWrapper, {
               logging: true,
               backgroundColor: null,
-            }).then((scaleCanvas) => {
-              //draw scale bar
-              ctx.drawImage(scaleCanvas, canvas.width - scaleCanvas.width, 0);
+            })
+              .then((scaleCanvas) => {
+                //draw scale bar
+                ctx.drawImage(scaleCanvas, canvas.width - scaleCanvas.width, 0);
 
-              //draw overview map
-              ctx.drawImage(
-                overviewMapCanvas,
-                canvas.width - overviewMapCanvas.width - 2,
-                2,
-                overviewMapCanvas.width,
-                overviewMapCanvas.height,
-              );
-              //draw overview map rectangle
-              const box = $('.ol-custom-overviewmap').find(
-                '.ol-overviewmap-box',
-              );
-              if (box.length) {
-                const width = box.width() * vm.displayResolution[0];
-                const height = box.height() * vm.displayResolution[1];
-                const x =
-                  box.parent().position().left * vm.displayResolution[0];
-                const y = box.parent().position().top * vm.displayResolution[1];
+                //draw overview map
+                ctx.drawImage(
+                  overviewMapCanvas,
+                  canvas.width - overviewMapCanvas.width - 2,
+                  2,
+                  overviewMapCanvas.width,
+                  overviewMapCanvas.height,
+                );
+                //draw overview map rectangle
+                const box = $('.ol-custom-overviewmap').find(
+                  '.ol-overviewmap-box',
+                );
+                if (box.length) {
+                  const width = box.width() * vm.displayResolution[0];
+                  const height = box.height() * vm.displayResolution[1];
+                  const x =
+                    box.parent().position().left * vm.displayResolution[0];
+                  const y =
+                    box.parent().position().top * vm.displayResolution[1];
+                  ctx.beginPath();
+                  ctx.rect(
+                    canvas.width - overviewMapCanvas.width - 2 + x,
+                    2 + y,
+                    width,
+                    height,
+                  );
+                  ctx.strokeStyle = 'red';
+                  ctx.lineWidth = 2;
+                  ctx.stroke();
+                }
+                //draw overview map border
                 ctx.beginPath();
                 ctx.rect(
-                  canvas.width - overviewMapCanvas.width - 2 + x,
-                  2 + y,
-                  width,
-                  height,
+                  canvas.width - overviewMapCanvas.width - 4,
+                  0,
+                  overviewMapCanvas.width + 4,
+                  overviewMapCanvas.height + 4,
                 );
-                ctx.strokeStyle = 'red';
+                ctx.strokeStyle = 'black';
                 ctx.lineWidth = 2;
                 ctx.stroke();
-              }
-              //draw overview map border
-              ctx.beginPath();
-              ctx.rect(
-                canvas.width - overviewMapCanvas.width - 4,
-                0,
-                overviewMapCanvas.width + 4,
-                overviewMapCanvas.height + 4,
-              );
-              ctx.strokeStyle = 'black';
-              ctx.lineWidth = 2;
-              ctx.stroke();
-              // legend is 12cm wide
-              vm.printStatus.layout.canvasPxPerMM =
-                canvas.width / vm.printStatus.layout.width;
-              let height =
-                (120 * vm.printStatus.layout.canvasPxPerMM * img.height) /
-                img.width;
-              ctx.drawImage(
-                img,
-                0,
-                0,
-                120 * vm.printStatus.layout.canvasPxPerMM,
-                height,
-              );
-              const disclaimerImg = document.querySelector('#map-disclaimer');
+                // legend is 12cm wide
+                vm.printStatus.layout.canvasPxPerMM =
+                  canvas.width / vm.printStatus.layout.width;
+                let height =
+                  (120 * vm.printStatus.layout.canvasPxPerMM * img.height) /
+                  img.width;
+                ctx.drawImage(
+                  img,
+                  0,
+                  0,
+                  120 * vm.printStatus.layout.canvasPxPerMM,
+                  height,
+                );
+                const disclaimerImg = document.querySelector('#map-disclaimer');
 
-              if (!(disclaimerImg instanceof HTMLImageElement)) {
-                return;
-              }
-              ({ height } = disclaimerImg);
-              ctx.drawImage(
-                disclaimerImg,
-                canvas.width - disclaimerImg.width,
-                canvas.height - height,
-                disclaimerImg.width,
-                height,
-              );
+                if (!(disclaimerImg instanceof HTMLImageElement)) {
+                  console.error('Map disclaimer image not found');
+                  restorePrinting();
+                  return;
+                }
 
-              //draw qr code
-              if (qrcanvas) {
-                ctx.drawImage(qrcanvas, 2, canvas.height - qrcanvas.height - 2);
-              }
-              window.URL.revokeObjectURL(url);
-              const filename = vm.finalTitle.replace(/ +/g, '_');
-              canvas.toBlob(
-                (blob) => {
-                  vm.restoreMapFromPrinting();
-                  if (format === 'jpg') {
-                    saveAs(blob, `${filename}.jpg`);
-                  } else {
-                    vm.blobGDAL(blob, filename, format, hashKey);
-                  }
-                },
-                'image/jpeg',
-                0.9,
-              );
-            });
+                ({ height } = disclaimerImg);
+                ctx.drawImage(
+                  disclaimerImg,
+                  canvas.width - disclaimerImg.width,
+                  canvas.height - height,
+                  disclaimerImg.width,
+                  height,
+                );
+
+                //draw qr code
+                if (qrcanvas) {
+                  ctx.drawImage(
+                    qrcanvas,
+                    2,
+                    canvas.height - qrcanvas.height - 2,
+                  );
+                }
+                window.URL.revokeObjectURL(url);
+                const filename = vm.finalTitle.replace(/ +/g, '_');
+                canvas.toBlob(
+                  (blob) => {
+                    restorePrinting();
+
+                    if (!blob) {
+                      console.error('Failed to generate map image');
+                      return;
+                    }
+
+                    if (format === 'jpg') {
+                      saveAs(blob, `${filename}.jpg`);
+                    } else {
+                      vm.blobGDAL(blob, filename, format, hashKey);
+                    }
+                  },
+                  'image/jpeg',
+                  0.9,
+                );
+              })
+              .catch((error) => {
+                console.error('Failed to render scale bar:', error);
+                restorePrinting();
+              });
           };
 
           img.src = url;
@@ -1561,13 +1597,21 @@ export default {
         mapElement = document.getElementById('map');
         canvas = mapElement.querySelector('canvas');
         if (!overviewMapComposing) {
-          overviewMapComposing = vm.map
-            .getControl('overviewMap')
-            .getOverviewMap()
-            .on('postcompose', () => {
-              overviewMapCanvas = canvas;
-              postcomposeFunc();
-            });
+          const overviewMap = vm.map.getControl('overviewMap').getOverviewMap();
+
+          overviewMapComposing = overviewMap.on('postcompose', () => {
+            const overviewCanvas = overviewMap
+              .getViewport()
+              .querySelector('canvas');
+
+            if (!(overviewCanvas instanceof HTMLCanvasElement)) {
+              throw new TypeError('Expected overview map canvas');
+            }
+
+            overviewMapCanvas = overviewCanvas;
+            postcomposeFunc();
+          });
+
           vm.map.getControl('overviewMap').getOverviewMap().renderSync();
         }
       });
