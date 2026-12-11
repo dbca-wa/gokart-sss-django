@@ -228,8 +228,6 @@
 </template>
 
 <script>
-// @ts-nocheck
-
 // TODO: This component requires a full variable scope check (const/let/var) and refactoring to ES6 syntax.
 // It is currently using a mix of ES5 and ES6 syntax, which can lead to confusion and potential bugs.
 import { debounce } from 'lodash-es';
@@ -349,6 +347,9 @@ export default {
       importSpatialFileTypes,
       importSpatialFileTypeDesc,
       ui: {},
+      // TODO: Move the active annotation tool from Annotations.vue component
+      // state into Pinia. Update hoverInfoSwitchable to derive its value
+      // directly from store state instead of the registered component instance.
       tool: {},
       tools: [],
       annotationTools: [],

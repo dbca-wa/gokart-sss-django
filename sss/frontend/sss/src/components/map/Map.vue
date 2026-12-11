@@ -16,7 +16,6 @@
 </template>
 
 <script>
-// @ts-nocheck
 import OlMap from 'ol/Map';
 
 import Feature from 'ol/Feature';
