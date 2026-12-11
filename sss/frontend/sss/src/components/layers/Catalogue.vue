@@ -391,7 +391,8 @@ export default {
 
               // TODO: Move active panel initialisation out of catalogue startup.
               this.state.activeSubmenu = 'active';
-              this.active.setup();
+              // TODO: This method has been removed from the Active.vue component
+              // this.active.setup();
 
               // TODO: Move first-run tour trigger into application bootstrap.
               // If the user has already taken the tour
