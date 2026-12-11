@@ -11,6 +11,8 @@
 </template>
 
 <script>
+import { mapState } from 'pinia';
+
 import Feature from 'ol/Feature';
 import Collection from 'ol/Collection';
 
@@ -35,19 +37,22 @@ import { useLoadingStore } from '@/stores/loading';
 import { useMapStore } from '@/stores/map';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useWeatherForecastStore } from '@/stores/weatherForecast';
+import { useUserStore } from '@/stores/user';
 
 export default {
-  store: {
-    whoami: 'whoami',
-  },
   setup() {
     return {
       weatherForecastSvg,
       pinSvg,
     };
   },
-  data: function () {
+  data() {
     return {
+      weatherforecastTool: null,
+      overlay: null,
+      features: null,
+      style: null,
+      source: null,
       forecastTool: {},
       forecastTools: [
         {
@@ -60,7 +65,10 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    loading: function () {
+    ...mapState(useUserStore, {
+      whoami: (store) => store.whoami,
+    }),
+    loading() {
       return useLoadingStore();
     },
     mapReady() {
@@ -72,12 +80,12 @@ export default {
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
-    annotations: function () {
+    annotations() {
       return useAnnotationsStore()?.component;
     },
-    isControlSelected: function () {
+    isControlSelected() {
       if (this.annotations) {
-        return this.annotations.tool === this._weatherforecastTool;
+        return this.annotations.tool === this.weatherforecastTool;
       } else {
         return false;
       }
@@ -95,48 +103,26 @@ export default {
         }
       },
     },
-    isControlSelected: function (newValue) {
+    isControlSelected(newValue) {
       if (newValue) {
-        this._overlay.setMap(this.map.olMap);
+        this.overlay.setMap(this.map.olMap);
       } else {
-        this._overlay.setMap(null);
+        this.overlay.setMap(null);
       }
     },
   },
   mounted() {
-    this._weatherforecastStatus = this.loading.register(
-      'weatherforecast',
-      'Weather Forecast Component',
-    );
-
-    this._weatherforecastStatus.phaseBegin(
-      'gk-init',
-      80,
-      "Listen 'gk-init' event",
-      true,
-      true,
-    );
     useWeatherForecastStore().setComponent(this);
   },
   // methods callable from inside the template
   methods: {
     initialiseWeatherForecast() {
       const vm = this;
-      vm._weatherforecastStatus.phaseEnd('gk-init');
-
-      vm._weatherforecastStatus.phaseBegin(
-        'initialize',
-        20,
-        'Initialize',
-        true,
-        false,
-      );
-
-      vm._features = new Collection();
-      vm._features.on('add', function (event) {
+      vm.features = new Collection();
+      vm.features.on('add', (event) => {
         vm.getWeatherForecast(event.element.getGeometry().getCoordinates());
       });
-      vm._style = new Style({
+      vm.style = new Style({
         image: new Icon({
           src: pinSvg,
           anchorOrigin: 'bottom-left',
@@ -145,101 +131,97 @@ export default {
           anchor: [8, 0],
         }),
       });
-      vm._source = new VectorSource({
-        features: vm._features,
+      vm.source = new VectorSource({
+        features: vm.features,
       });
-      vm._overlay = new VectorLayer({
-        source: vm._source,
-        style: vm._style,
+      vm.overlay = new VectorLayer({
+        source: vm.source,
+        style: vm.style,
       });
 
       //initialize the overlay and interactions
-      var weatherforecastInter = new Draw({
-        source: vm._source,
+      const weatherforecastInter = new Draw({
+        source: vm.source,
         type: 'Point',
-        style: vm._style,
+        style: vm.style,
       });
 
-      weatherforecastInter.on(
-        'drawend',
-        function () {
-          vm._features.clear();
-        },
-        vm,
-      );
+      weatherforecastInter.on('drawend', () => {
+        vm.features.clear();
+      });
 
-      vm._weatherforecastTool = {
+      vm.weatherforecastTool = {
         name: 'WeatherForecast',
         keepSelection: true,
         interactions: [weatherforecastInter],
       };
 
-      vm.annotations.tools.push(this._weatherforecastTool);
-
-      vm._weatherforecastStatus.phaseEnd('initialize');
+      vm.annotations.tools.push(this.weatherforecastTool);
     },
-    toggleTool: function (enable) {
-      this.warning = false;
-      if (!this._weatherforecastTool) {
+    /**
+     * @param {boolean} enable
+     */
+    toggleTool(enable) {
+      if (!this.weatherforecastTool) {
         this.annotations.setTool(this.annotations.currentTool, true);
       } else if (
         enable === true &&
-        this.annotations.tool === this._weatherforecastTool
+        this.annotations.tool === this.weatherforecastTool
       ) {
         //already enabled
-        return;
       } else if (
         enable === false &&
-        this.annotations.tool !== this._weatherforecastTool
+        this.annotations.tool !== this.weatherforecastTool
       ) {
         //already disabled
-        return;
-      } else if (this.annotations.tool === this._weatherforecastTool) {
+      } else if (this.annotations.tool === this.weatherforecastTool) {
         this.annotations.setTool(this.annotations.currentTool, true);
       } else {
-        this.annotations.setTool(this._weatherforecastTool);
+        this.annotations.setTool(this.weatherforecastTool);
       }
     },
-    selectTool: function (tool) {
+    selectTool(tool) {
       if (this.forecastTool === tool) {
         return;
       }
       this.forecastTool = tool;
     },
-    isToolActivated: function () {
+    isToolActivated() {
       return this.isControlSelected;
     },
-    setPosition: function (coordinate) {
-      this._features.clear();
-      this._features.push(new Feature({ geometry: new Point(coordinate) }));
+    /**
+     * @param {import("ol/coordinate").Coordinate} coordinate
+     */
+    setPosition(coordinate) {
+      this.features.clear();
+      this.features.push(new Feature({ geometry: new Point(coordinate) }));
     },
-    getWeatherForecast: function (coordinate) {
-      var vm = this;
-      vm._getWeatherForecast =
-        vm._getWeatherForecast ||
-        function (coordinate, position) {
-          var requestData = {
-            point: coordinate,
-            position: position,
-            forecast_url: env.weatherForecastUrl,
-          };
-          $('#weatherforecast_data').val(JSON.stringify(requestData));
-          submitForm(
-            'get_weatherforecast',
-            {
-              width: screen.width > 1890 ? 1890 : screen.width,
-              height: screen.height > 1060 ? 1060 : screen.height,
-            },
-            true,
-          );
-        };
+    submitWeatherForecast(coordinate, position) {
+      const requestData = {
+        point: coordinate,
+        position,
+        forecast_url: env.weatherForecastUrl,
+      };
 
-      this.map.getPosition(coordinate, function (position) {
-        vm._getWeatherForecast.call(this, coordinate, position);
+      $('#weatherforecast_data').val(JSON.stringify(requestData));
+
+      submitForm(
+        'get_weatherforecast',
+        {
+          width: Math.min(screen.width, 1890),
+          height: Math.min(screen.height, 1060),
+        },
+        true,
+      );
+    },
+    /**
+     * @param {any} coordinate
+     */
+    getWeatherForecast(coordinate) {
+      this.map.getPosition(coordinate, (position) => {
+        this.submitWeatherForecast(coordinate, position);
       });
     },
   },
 };
 </script>
-
-<style></style>

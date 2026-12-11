@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 import prettier from 'eslint-config-prettier';
+import unicorn from 'eslint-plugin-unicorn';
 
 export default [
   {
@@ -28,6 +29,50 @@ export default [
       },
     },
     rules: {
+      // Modern JavaScript
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'prefer-template': 'error',
+      'prefer-arrow-callback': 'error',
+      'object-shorthand': 'error',
+      'prefer-rest-params': 'error',
+      'prefer-spread': 'error',
+      'prefer-object-spread': 'error',
+      'prefer-exponentiation-operator': 'error',
+      'prefer-numeric-literals': 'error',
+      'prefer-destructuring': 'error',
+      'no-useless-computed-key': 'error',
+      'no-useless-concat': 'error',
+      'no-useless-rename': 'error',
+      'no-useless-return': 'error',
+
+      // Strict correctness
+      eqeqeq: ['error', 'always'],
+      curly: ['error', 'all'],
+      'no-implicit-coercion': 'error',
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-extend-native': 'error',
+      'no-param-reassign': 'error',
+      'no-shadow': 'error',
+      'no-warning-comments': 'off',
+
+      // Modern async patterns
+      'no-return-await': 'off',
+      'require-await': 'error',
+
+      // Unicorn
+      'unicorn/prefer-node-protocol': 'error',
+      'unicorn/prefer-at': 'error',
+      'unicorn/prefer-array-find': 'error',
+      'unicorn/prefer-array-flat': 'error',
+      'unicorn/prefer-array-flat-map': 'error',
+      'unicorn/prefer-includes': 'error',
+      'unicorn/prefer-string-starts-ends-with': 'error',
+      'unicorn/prefer-optional-catch-binding': 'error',
+      'unicorn/prefer-type-error': 'error',
+
       camelcase: [
         'error',
         {
@@ -45,10 +90,6 @@ export default [
       // Console logging
       'no-console': 'off',
 
-      // Relax during migration
-      eqeqeq: 'off',
-      curly: 'off',
-
       'no-empty': 'warn',
       'no-prototype-builtins': 'warn',
       'no-useless-assignment': 'warn',
@@ -58,6 +99,9 @@ export default [
 
       // Keep useful checks
       'vue/no-unused-components': 'warn',
+    },
+    plugins: {
+      unicorn,
     },
   },
 ];

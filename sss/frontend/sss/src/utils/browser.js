@@ -4,29 +4,29 @@ export function checkPermission(url, method, callback) {
   url = '/';
   //return false
   method = method || 'GET';
-  var pos = url.indexOf('?');
+  const pos = url.indexOf('?');
   if (pos >= 0) {
     if (pos === url.length - 1) {
-      url = url + 'checkpermission=true';
+      url = `${url  }checkpermission=true`;
     } else {
-      url = url + '&checkpermission=true';
+      url = `${url  }&checkpermission=true`;
     }
   } else {
-    url = url + '?checkpermission=true';
+    url = `${url  }?checkpermission=true`;
   }
-  var parameters = null;
+  let parameters = null;
   if (arguments.length > 3) {
     parameters = [];
-    for (var index = 3; index < arguments.length; index++) {
+    for (let index = 3; index < arguments.length; index++) {
       parameters.push(arguments[index]);
     }
   }
-  var ajaxSetting = {
+  const ajaxSetting = {
     xhrFields: {
       withCredentials: false,
     },
-    method: method,
-    success: function () {
+    method,
+    success () {
       if (parameters) {
         parameters.splice(0, 0, true);
         callback.apply(null, parameters);
@@ -34,7 +34,7 @@ export function checkPermission(url, method, callback) {
         callback(true);
       }
     },
-    error: function (jqXHR) {
+    error (jqXHR) {
       if (parameters) {
         if (jqXHR.status === 401) {
           parameters.splice(0, 0, false);
@@ -55,13 +55,13 @@ export function checkPermission(url, method, callback) {
       }
     },
   };
-  if (['POST', 'PATCH', 'PUT'].indexOf(method) >= 0) {
+  if (['POST', 'PATCH', 'PUT'].includes(method)) {
     ajaxSetting['contentType'] = 'application/json';
     ajaxSetting['data'] = JSON.stringify({});
   }
   $.ajax(url, ajaxSetting);
 }
-var defaultWinOptions = [
+const defaultWinOptions = [
   ['scrollbars', 'yes'],
   ['locationbar', 'no'],
   ['menubar', 'no'],
@@ -85,7 +85,7 @@ var defaultWinOptions = [
 
 export function editResource(event, options, url, target, reopen) {
   if (!url) {
-    var targetElement =
+    const targetElement =
       event.target.nodeName == 'A' ? event.target : event.target.parentNode;
     url = targetElement.href;
     target = targetElement.target;
@@ -97,13 +97,13 @@ export function editResource(event, options, url, target, reopen) {
     window.open(url, '_system');
   } else {
     options = options || {};
-    var winOptions = defaultWinOptions
-      .map(function (option) {
+    const winOptions = defaultWinOptions
+      .map((option) => {
         return (
-          option[0] +
-          '=' +
-          (options[option[0]] ||
-            (typeof option[1] === 'function' ? option[1]() : option[1]))
+          `${option[0] 
+          }=${ 
+          options[option[0]] ||
+            (typeof option[1] === 'function' ? option[1]() : option[1])}`
         );
       })
       .join(',');
@@ -121,7 +121,7 @@ export function editResource(event, options, url, target, reopen) {
       window.open(url, target, winOptions);
     } else {
       win = window.open(url, target, winOptions);
-      setTimeout(function () {
+      setTimeout(() => {
         win.focus();
       }, 500);
     }
@@ -129,24 +129,24 @@ export function editResource(event, options, url, target, reopen) {
 }
 
 export function submitForm(formid, options, reopen) {
-  var form = $('#' + formid);
+  const form = $(`#${  formid}`);
 
   if (env.appType == 'cordova') {
     form.submit();
   } else {
-    var target = form.attr('target') || '_blank';
+    const target = form.attr('target') || '_blank';
     options = options || {};
-    var winOptions = defaultWinOptions
-      .map(function (option) {
+    const winOptions = defaultWinOptions
+      .map((option) => {
         return (
-          option[0] +
-          '=' +
-          (options[option[0]] ||
-            (typeof option[1] === 'function' ? option[1]() : option[1]))
+          `${option[0] 
+          }=${ 
+          options[option[0]] ||
+            (typeof option[1] === 'function' ? option[1]() : option[1])}`
         );
       })
       .join(',');
-    var win = window.open('', target, winOptions);
+    let win = window.open('', target, winOptions);
     if (reopen) {
       try {
         if (win.location.href !== 'about:blank') {
@@ -165,7 +165,7 @@ export function submitForm(formid, options, reopen) {
     }
     form.submit();
     if (target === '_blank' || !reopen) {
-      setTimeout(function () {
+      setTimeout(() => {
         win.focus();
       }, 500);
     }
@@ -178,7 +178,7 @@ export function getWindowTarget(target) {
 
 function toInt(str) {
   try {
-    var result = parseInt(str);
+    const result = parseInt(str);
     return Number.isNaN(result) ? 0 : result;
   } catch {
     return 0;

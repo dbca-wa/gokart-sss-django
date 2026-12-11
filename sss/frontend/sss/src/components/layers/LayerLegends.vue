@@ -8,11 +8,12 @@
     data-close-on-esc="false"
     data-close-on-click="false"
   >
-    <h4
+    <!-- TODO: replace interact.js stuff<h4
       id="legend-title"
       @mouseenter="enableMove(true)"
       @mouseout="enableMove(false)"
-    >
+    >-->
+    <h4 id="legend-title">
       Legends ({{ displayLegendLayers.length }}/{{ legendLayers.length }})
     </h4>
     <div id="active-layer-legend-list">
@@ -31,7 +32,7 @@
               :src="l.legend"
               class="cat-legend"
               crossOrigin="use-credentials"
-              @error="loadLegendFailed($index, l)"
+              @error="loadLegendFailed(l)"
             />
           </div>
         </div>
@@ -74,18 +75,24 @@ import { saveAs } from 'file-saver';
 import { jsPDF } from 'jspdf';
 
 import Foundation from 'foundation-sites';
+
+import { DPMM } from '@/config/appData';
+
 import { useCatalogueStore } from '@/stores/catalogue';
 import { useActiveStore } from '@/stores/active';
 import { useExportStore } from '@/stores/export';
 
 export default {
-  store: ['dpmm'],
-  data: function () {
+  data() {
     return {
       legendLayers: [],
-      filteredLegendLayers: [],
+      filteredLegendLayers: null,
       hiddenLayers: {},
       position: 'right-top',
+      panelCoordinates: null,
+      legendsPanel: null,
+      /** @type {(() => void) | null} */
+      unwatchActiveLayers: null,
     };
   },
   computed: {
@@ -95,62 +102,51 @@ export default {
     active() {
       return useActiveStore().component;
     },
-    export() {
+    exportComponent() {
       return useExportStore().component;
     },
-    displayLegendLayers: function () {
+    displayLegendLayers() {
       return this.filteredLegendLayers || this.legendLayers;
     },
-    disableShowall: function () {
+    disableShowall() {
       return this.filteredLegendLayers ? false : true;
     },
-    disablePrint: function () {
-      return this.displayLegendLayers.length == 0;
+    disablePrint() {
+      return this.displayLegendLayers.length === 0;
     },
-    legendsPanel: function () {
-      // TODO: computed was mutation value:
-      //   this._legendsPanel =
-      //     this._legendsPanel || new Foundation.Reveal($("#active-layer-legends"));
-      //   return this._legendsPanel;
+    loadFinished() {
+      let finished = true;
 
-      return (
-        this._legendsPanel || new Foundation.Reveal($('#active-layer-legends'))
-      );
-    },
-    loadFinished: {
-      cache: false,
-      get: function () {
-        var finished = true;
-        $('#active-layer-legend-list')
-          .find('img')
-          .each(function (index, img) {
-            if (
-              img.naturalWidth === 0 ||
-              img.naturalWidth === undefined ||
-              img.naturalHeight === 0 ||
-              img.naturalHeight === undefined
-            ) {
-              finished = false;
-              return false;
-            }
-          });
-        return finished;
-      },
+      $('#active-layer-legend-list')
+        .find('img')
+        .each((index, img) => {
+          if (!img.naturalWidth || !img.naturalHeight) {
+            finished = false;
+            return false;
+          }
+        });
+
+      return finished;
     },
   },
   mounted() {
-    var vm = this;
-    vm._position = null;
-    $('#active-layer-legends').on('open.zf.reveal', function () {
-      if (vm._position == null) {
-        vm._position = [null, null, null, null];
-        vm.setPosition(null, parseInt($(document.body).css('width')), 0, null);
+    this.panelCoordinates = null;
+    this.legendsPanel = new Foundation.Reveal($('#active-layer-legends'));
+    $('#active-layer-legends').on('open.zf.reveal', () => {
+      if (this.panelCoordinates === null) {
+        this.panelCoordinates = [null, null, null, null];
+        this.setPosition(
+          null,
+          parseInt($(document.body).css('width')),
+          0,
+          null,
+        );
       } else {
-        vm.setPosition(
-          vm._position[0],
-          vm._position[1],
-          vm._position[2],
-          vm._position[3],
+        this.setPosition(
+          this.panelCoordinates[0],
+          this.panelCoordinates[1],
+          this.panelCoordinates[2],
+          this.panelCoordinates[3],
         );
       }
     });
@@ -193,16 +189,16 @@ export default {
     //     onmove: function (event) {
     //       // keep the dragged position in the data-x/data-y attributes
     //       //console.log("x0 = " + event.x0 +",y0= " + event.y0 + ",clientX0=" + event.clientX0 + ",clientY0=" + event.clientY0 + ",dx=" + event.dx + ",dy=" + event.dy)
-    //       vm._position[0] = vm._position[0] + event.dx;
-    //       vm._position[1] = vm._position[1] + event.dx;
-    //       vm._position[2] = vm._position[2] + event.dy;
-    //       vm._position[3] = vm._position[3] + event.dy;
-    //       //vm.setPosition(vm._position[0] + event.dx,vm._position[1] + event.dx ,vm._position[2] + event.dy,vm._position[3] + event.dy)
+    //       vm.panelCoordinates[0] = vm.panelCoordinates[0] + event.dx;
+    //       vm.panelCoordinates[1] = vm.panelCoordinates[1] + event.dx;
+    //       vm.panelCoordinates[2] = vm.panelCoordinates[2] + event.dy;
+    //       vm.panelCoordinates[3] = vm.panelCoordinates[3] + event.dy;
+    //       //vm.setPosition(vm.panelCoordinates[0] + event.dx,vm.panelCoordinates[1] + event.dx ,vm.panelCoordinates[2] + event.dy,vm.panelCoordinates[3] + event.dy)
     //       vm.setPosition(
-    //         vm._position[0],
-    //         vm._position[1],
-    //         vm._position[2],
-    //         vm._position[3],
+    //         vm.panelCoordinates[0],
+    //         vm.panelCoordinates[1],
+    //         vm.panelCoordinates[2],
+    //         vm.panelCoordinates[3],
     //       );
     //     },
     //     onend: function () {
@@ -212,19 +208,23 @@ export default {
     // vm._interact.draggable(false);
   },
   methods: {
-    enableMove: function (enable) {
-      this._interact.draggable(enable);
+    enableMove() {
+      //enableMove(enable) {
+      // TODO: Restore drag/resize functionality when replacing interact.js.
+      // this._interact.draggable(enable);
     },
-    showAll: function () {
+    showAll() {
       this.hiddenLayers = {};
       this.filteredLegendLayers = null;
     },
-    hideLegend: function (l) {
-      if (this.hiddenLayers[l.id]) return;
+    hideLegend(l) {
+      if (this.hiddenLayers[l.id]) {
+        return;
+      }
       this.hiddenLayers[l.id] = true;
-      if (this.filteredLegendLayers == null) {
-        var vm = this;
-        this.filteredLegendLayers = this.legendLayers.filter(function (layer) {
+      if (this.filteredLegendLayers === null) {
+        const vm = this;
+        this.filteredLegendLayers = this.legendLayers.filter((layer) => {
           return !vm.hiddenLayers[layer.id];
         });
       } else {
@@ -235,16 +235,16 @@ export default {
       }
     },
     //return true if changed, otherwise return false
-    syncLegendLayers: function () {
-      var vm = this;
-      var catalogue = vm.catalogue;
-      var results = [];
-      vm.active.olLayers.every(function (layer) {
-        var catLayer = catalogue.getLayer(layer);
+    syncLegendLayers() {
+      const vm = this;
+      const { catalogue } = vm;
+      let results = [];
+      vm.active.olLayers.every((layer) => {
+        const catLayer = catalogue.getLayer(layer);
         if (catLayer) {
           if (
             catLayer.legend &&
-            (catLayer.loadLegendFailed == undefined ||
+            (catLayer.loadLegendFailed === undefined ||
               !catLayer.loadLegendFailed)
           ) {
             results.push(catLayer);
@@ -254,11 +254,11 @@ export default {
           return false;
         }
       });
-      if (results.length == vm.legendLayers) {
+      if (results.length === vm.legendLayers.length) {
         results = results.reverse();
-        var changed = false;
-        for (var i = 0; i < results.length; i++) {
-          if (results[i].id != vm.legendLayers.id) {
+        let changed = false;
+        for (let i = 0; i < results.length; i++) {
+          if (results[i].id !== vm.legendLayers[i].id) {
             changed = true;
             break;
           }
@@ -271,11 +271,11 @@ export default {
       }
       vm.legendLayers = results;
       if (
-        vm.legendLayers.find(function (layer) {
+        vm.legendLayers.find((layer) => {
           return vm.hiddenLayers[layer.id];
         })
       ) {
-        vm.filteredLegendLayers = vm.legendLayers.filter(function (layer) {
+        vm.filteredLegendLayers = vm.legendLayers.filter((layer) => {
           return !vm.hiddenLayers[layer.id];
         });
       } else {
@@ -283,39 +283,45 @@ export default {
       }
       return true;
     },
-    toggleLegends: function () {
-      var vm = this;
+    toggleLegends() {
+      const vm = this;
       if (vm.legendsPanel.isActive) {
         vm.legendsPanel.close();
         vm.unwatchActiveLayers();
-        vm.unwatchActiveLayers = false;
+        vm.unwatchActiveLayers = null;
         return;
       }
       if (!vm.unwatchActiveLayers) {
         this.syncLegendLayers();
-        vm.unwatchActiveLayers = this.active.$watch('olLayers', function () {
+        vm.unwatchActiveLayers = this.active.$watch('olLayers', () => {
           vm.syncLegendLayers();
         });
       }
       vm.legendsPanel.open();
     },
-    loadLegendFailed: function (index, l) {
-      this.legendLayers.splice(index, 1);
-      l.loadLegendFailed = true;
+    loadLegendFailed(layer) {
+      const legendIndex = this.legendLayers.indexOf(layer);
+
+      if (legendIndex >= 0) {
+        this.legendLayers.splice(legendIndex, 1);
+      }
+
+      layer.loadLegendFailed = true;
+
       if (this.filteredLegendLayers) {
-        let index = this.filteredLegendLayers.indexOf(l);
-        if (index >= 0) {
-          this.filteredLegendLayers.splice(index, 1);
+        const filteredIndex = this.filteredLegendLayers.indexOf(layer);
+
+        if (filteredIndex >= 0) {
+          this.filteredLegendLayers.splice(filteredIndex, 1);
         }
       }
     },
-    getImageDataURL: function (img, format) {
-      format = format || 'image/jpeg';
-      var canvas = document.createElement('canvas');
+    getImageDataURL(img, format = 'image/jpeg') {
+      const canvas = document.createElement('canvas');
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
       $(document.body).append($(canvas));
-      var ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d');
       ctx.drawImage(
         img,
         0,
@@ -329,42 +335,41 @@ export default {
       );
       return canvas.toDataURL(format, 1);
     },
-    printLegends: function () {
-      var vm = this;
-      this.getLegendBlob(false, false, function (blobData) {
-        var filename = vm.export.finalTitle.replace(' ', '_') + '.legend.pdf';
+    printLegends() {
+      const vm = this;
+      this.getLegendBlob(false, false, (blobData) => {
+        const filename = `${vm.exportComponent.finalTitle.replace(' ', '_')}.legend.pdf`;
         saveAs(blobData, filename);
       });
     },
-    getLegendBlob: function (printAll, sync, callback) {
-      var vm = this;
-      printAll = printAll || false;
-      sync = sync || false;
-      var hiddenLayers = null;
-      var filteredLegendLayers = null;
-      var nextTick = false;
+    getLegendBlob(printAll, sync, callback) {
+      const vm = this;
+      const shouldPrintAll = printAll || false;
+      const shouldSync = sync || false;
+      let hiddenLayers = null;
+      let filteredLegendLayers = null;
+      let nextTick = false;
       if (!vm.legendsPanel.isActive) {
         //legend panel is not active, data is outdated.
         nextTick = vm.syncLegendLayers();
         //$("#active-layer-legends").css("zIndex",-999)
         //vm.legendsPanel.open()
       }
-      if (printAll && vm.filteredLegendLayers != null) {
+      if (shouldPrintAll && vm.filteredLegendLayers !== null) {
         //show all legends for printing
-        hiddenLayers = vm.hiddenLayers;
-        filteredLegendLayers = vm.filteredLegendLayers;
+        ({ hiddenLayers, filteredLegendLayers } = vm);
         vm.showAll();
         nextTick = true;
       }
-      var printFunc = function () {
+      const printFunc = function () {
         try {
           if ($('#active-layer-legend-list .layer-legend-row').length === 0) {
             //no legend;
             callback(null);
             return;
           }
-          var paperSize = vm.export.paperSizes['A4'];
-          var style = {
+          const paperSize = vm.exportComponent.paperSizes['A4'];
+          const style = {
             top: 20,
             bottom: 20,
             left: 20,
@@ -380,38 +385,34 @@ export default {
             lineWidth: 1,
             lineColor: [77, 77, 77],
           };
-          var getImageSize = function (img, textHeight) {
-            var width;
-            var height;
-            var maxImageSize = [
+          const getImageSize = function (img, textHeight) {
+            let width;
+            let height;
+            const maxImageSize = [
               style.width - style.left - style.right,
               style.height - style.top - style.bottom - textHeight,
             ];
-            var imgSize = [
-              Math.floor(img.naturalWidth / vm.dpmm),
-              Math.floor(img.naturalHeight / vm.dpmm),
+            const imgSize = [
+              Math.floor(img.naturalWidth / DPMM),
+              Math.floor(img.naturalHeight / DPMM),
             ];
 
             if (imgSize[0] / imgSize[1] > maxImageSize[0] / maxImageSize[1]) {
               if (imgSize[0] <= maxImageSize[0]) {
-                width = imgSize[0];
-                height = imgSize[1];
+                [width, height] = imgSize;
               } else {
-                width = maxImageSize[0];
+                [width] = maxImageSize;
                 height = (imgSize[1] * width) / imgSize[0];
               }
+            } else if (imgSize[1] <= maxImageSize[1]) {
+              [width, height] = imgSize;
             } else {
-              if (imgSize[1] <= maxImageSize[1]) {
-                height = imgSize[1];
-                width = imgSize[0];
-              } else {
-                height = maxImageSize[1];
-                width = (imgSize[0] * height) / imgSize[1];
-              }
+              [, height] = maxImageSize;
+              width = (imgSize[0] * height) / imgSize[1];
             }
             return [width, height];
           };
-          var doc = new jsPDF();
+          const doc = new jsPDF();
           doc.setFontSize(style.fontSize);
           doc.setFont(style.font, style.fontType);
           doc.setTextColor(
@@ -425,13 +426,13 @@ export default {
             style.lineColor[1],
             style.lineColor[2],
           );
-          var top = style.top;
+          let { top } = style;
           $('#active-layer-legend-list .layer-legend-row').each(
-            function (index, element) {
-              var imgElement = $(element).find('img').get(0);
-              var imageSize = getImageSize(imgElement, style.fontHeight);
+            (index, element) => {
+              const imgElement = $(element).find('img').get(0);
+              const imageSize = getImageSize(imgElement, style.fontHeight);
               if (
-                top != style.top &&
+                top !== style.top &&
                 top +
                   style.fontHeight +
                   imageSize[1] +
@@ -441,15 +442,15 @@ export default {
                   style.height
               ) {
                 doc.addPage();
-                top = style.top;
-              } else if (top != style.top) {
+                ({ top } = style);
+              } else if (top !== style.top) {
                 top += style.padding;
                 doc.setLineWidth(style.lineWidth);
                 doc.line(style.left, top, style.width - style.right, top);
                 top += style.lineWidth;
                 top += style.padding;
               }
-              doc.text(style.left, top, $(element).find('.layer-title').text());
+              doc.text($(element).find('.layer-title').text(), style.left, top);
               top += style.fontHeight;
               doc.addImage(
                 vm.getImageDataURL(imgElement, 'image/jpeg'),
@@ -465,15 +466,14 @@ export default {
           callback(doc.output('blob'));
         } finally {
           if (hiddenLayers) {
-            //restore the legend panel
             vm.hiddenLayers = hiddenLayers;
             vm.filteredLegendLayers = filteredLegendLayers;
           }
         }
       };
-      var syncedFunc = null;
+      let syncedFunc = null;
       syncedFunc = function () {
-        if (!sync) {
+        if (!shouldSync) {
           printFunc();
         } else if (vm.loadFinished) {
           //wait 2 seconds to let browser draw the image.
@@ -489,35 +489,39 @@ export default {
         syncedFunc();
       }
     },
-    setPosition: function (left, right, top, bottom) {
-      if (left == null) {
-        this._position[0] =
+    setPosition(left, right, top, bottom) {
+      if (left === null) {
+        this.panelCoordinates[0] =
           right - parseInt($('#active-layer-legends').css('width'));
       } else {
-        this._position[0] = left;
+        this.panelCoordinates[0] = left;
       }
-      if (right == null) {
-        this._position[1] =
+      if (right === null) {
+        this.panelCoordinates[1] =
           left + parseInt($('#active-layer-legends').css('width'));
       } else {
-        this._position[1] = right;
+        this.panelCoordinates[1] = right;
       }
-      if (top == null) {
-        this._position[2] =
+      if (top === null) {
+        this.panelCoordinates[2] =
           bottom - parseInt($('#active-layer-legends').css('height'));
       } else {
-        this._position[2] = top;
+        this.panelCoordinates[2] = top;
       }
-      if (bottom == null) {
-        this._position[3] =
+      if (bottom === null) {
+        this.panelCoordinates[3] =
           top + parseInt($('#active-layer-legends').css('height'));
       } else {
-        this._position[3] = bottom;
+        this.panelCoordinates[3] = bottom;
       }
-      $('#active-layer-legends').get(0).style.left = this._position[0] + 'px';
-      $('#active-layer-legends').get(0).style.right = this._position[1] + 'px';
-      $('#active-layer-legends').get(0).style.top = this._position[2] + 'px';
-      $('#active-layer-legends').get(0).style.bottom = this._position[3] + 'px';
+      $('#active-layer-legends').get(0).style.left =
+        `${this.panelCoordinates[0]}px`;
+      $('#active-layer-legends').get(0).style.right =
+        `${this.panelCoordinates[1]}px`;
+      $('#active-layer-legends').get(0).style.top =
+        `${this.panelCoordinates[2]}px`;
+      $('#active-layer-legends').get(0).style.bottom =
+        `${this.panelCoordinates[3]}px`;
     },
   },
 };

@@ -500,7 +500,7 @@ export default {
       weatherOutlookAmicusSvg,
     };
   },
-  data: function () {
+  data () {
     return {
       format: 'html',
       initialized: false,
@@ -544,136 +544,136 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    loading: function () {
+    loading () {
       return useLoadingStore();
     },
-    setting: function () {
+    setting () {
       return useSettingsStore();
     },
-    map: function () {
+    map () {
       return useMapStore().component;
     },
-    systemsetting: function () {
+    systemsetting () {
       return useSystemSettingStore();
     },
-    measure: function () {
+    measure () {
       return useMeasureStore().component;
     },
-    active: function () {
+    active () {
       return useActiveStore().component;
     },
-    catalogue: function () {
+    catalogue () {
       return useCatalogueStore().component;
     },
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
-    annotations: function () {
+    annotations () {
       return useAnnotationsStore().component;
     },
-    dailyDatasources: function () {
+    dailyDatasources () {
       return (
         this.columnRevision &&
         (this.datasourceLists ? this.datasourceLists['dailyDatasources'] : [])
       );
     },
-    datasources: function () {
+    datasources () {
       return (
         this.columnRevision &&
         (this.datasourceLists ? this.datasourceLists['datasources'] : [])
       );
     },
-    isDayReadonly: function () {
+    isDayReadonly () {
       return this.outlookTool.toolid === 'weather-outlook-default';
     },
-    isDailyTitleReadonly: function () {
+    isDailyTitleReadonly () {
       return this.outlookTool.toolid !== 'weather-outlook-customized';
     },
-    isTimeReadonly: function () {
+    isTimeReadonly () {
       return this.outlookTool.toolid === 'weather-outlook-default';
     },
-    isColumnsReadonly: function () {
+    isColumnsReadonly () {
       return (
         !this.initialized ||
         this.outlookTool.toolid !== 'weather-outlook-customized'
       );
     },
-    outlookTitle: function () {
+    outlookTitle () {
       return this.outlookTool.title;
     },
     outlookSettings() {
       return useSettingsStore().settings.weatheroutlook;
     },
-    outlookSetting: function () {
+    outlookSetting () {
       // return this.columnRevision && this.getOutlookSetting();
       return this.getOutlookSetting();
     },
     reportType: {
-      get: function () {
+      get () {
         return this.revision && this.getReportType();
       },
-      set: function (value) {
+      set (value) {
         this.setReportType(value);
         this.revision += 1;
       },
     },
     reportHours: {
-      get: function () {
+      get () {
         return this.revision && this.getReportHours();
       },
-      set: function (value) {
+      set (value) {
         this.setReportHours(value);
         this.revision += 1;
       },
     },
     dailyTitle: {
-      get: function () {
+      get () {
         return this.revision && this.getDailyTitle();
       },
-      set: function (value) {
+      set (value) {
         this.setDailyTitle(value);
         this.revision += 1;
       },
     },
     outlookDays: {
-      get: function () {
+      get () {
         return this.revision && this.getOutlookDays();
       },
-      set: function (value) {
+      set (value) {
         this.setOutlookDays(value);
         this.revision += 1;
       },
     },
     outlookColumns: {
-      get: function () {
+      get () {
         return (
           this.columnRevision &&
           (this.initialized ? this.getOutlookColumns() : [])
         );
       },
-      set: function (value) {
+      set (value) {
         this.setOutlookColumns(value);
       },
     },
     columnGroups: {
-      get: function () {
+      get () {
         // return this.columnRevision && this.getColumnGroups();
         return this.getColumnGroups();
       },
-      set: function (value) {
+      set (value) {
         this.setColumnGroups(value);
       },
     },
     reportTimes: {
-      get: function () {
+      get () {
         // return this.revision && this.getReportTimes();
         return this.getReportTimes();
       },
-      set: function (value) {
+      set (value) {
         this.setReportTimes(value);
       },
     },
-    isControlSelected: function () {
+    isControlSelected () {
       if (this.annotations) {
         return this.annotations.tool === this.weatherOutlookTool;
       } else {
@@ -681,7 +681,7 @@ export default {
       }
     },
     selectedColumnTitle: {
-      get: function () {
+      get () {
         if (this.selectedColumn === null || this.selectedColumn.group) {
           return '';
         }
@@ -690,7 +690,7 @@ export default {
           this.selectedDatasource.options.title
         );
       },
-      set: function (value) {
+      set (value) {
         if (this.selectedColumn === null || this.selectedColumn.group) {
           return;
         }
@@ -708,7 +708,7 @@ export default {
         }
       },
     },
-    tools: function () {
+    tools () {
       return this.outlookTools;
     },
   },
@@ -721,23 +721,23 @@ export default {
         }
       },
     },
-    isControlSelected: function (newValue) {
+    isControlSelected (newValue) {
       if (newValue) {
         this._overlay.setMap(this.map.olMap);
       } else {
         this._overlay.setMap(null);
       }
     },
-    outlookDays: function () {
+    outlookDays () {
       this.changeOutlookToolTitle();
     },
-    outlookTool: function () {
+    outlookTool () {
       this.adjustHeight();
     },
-    outlookSetting: function (newValue) {
+    outlookSetting (newValue) {
       this.editingReportHours = newValue ? newValue.reportHours : '';
     },
-    reportType: function (newValue, oldValue) {
+    reportType (newValue, oldValue) {
       if (newValue === 0 || oldValue === 0) {
         this.adjustHeight();
       }
@@ -749,7 +749,7 @@ export default {
     this.outlookTool = this.outlookTools[0];
   },
   mounted() {
-    var vm = this;
+    const vm = this;
     this._filename_re = new RegExp('filename=[\'"](.+)[\'"]');
     this._weatheroutlookStatus = vm.loading.register(
       'weatheroutlook',
@@ -763,7 +763,7 @@ export default {
     this.loadDatasources();
 
     this._features = new Collection();
-    this._features.on('add', function (event) {
+    this._features.on('add', (event) => {
       vm.getWeatherOutlook(event.element.getGeometry().getCoordinates());
     });
     this._style = new Style({
@@ -791,7 +791,7 @@ export default {
     initialiseWeatherOutlookTool() {
       const vm = this;
       //initialize the overlay and interactions
-      var weatheroutlookInter = new Draw({
+      const weatheroutlookInter = new Draw({
         source: this._source,
         type: 'Point',
         style: this._style,
@@ -799,7 +799,7 @@ export default {
 
       weatheroutlookInter.on(
         'drawend',
-        function () {
+        () => {
           vm._features.clear();
         },
         this,
@@ -814,11 +814,11 @@ export default {
 
       vm.adjustHeight();
 
-      $.each(vm.outlookTools, function (index, tool) {
+      $.each(vm.outlookTools, (index, tool) => {
         vm.changeOutlookToolTitle(tool.toolid);
       });
     },
-    adjustHeight: function () {
+    adjustHeight () {
       if (
         this.activeMenu === 'settings' &&
         this.activeSubmenu === 'weatheroutlook'
@@ -827,7 +827,7 @@ export default {
         this._columnEditorHeight =
           this._columnEditorHeight ||
           $('#weatheroutlook-column-editor').height();
-        var height =
+        const height =
           this.screenHeight -
           this.leftPanelHeadHeight -
           $('#weatheroutlook-settings').height() -
@@ -837,7 +837,7 @@ export default {
         $('#weatheroutlook-datasources').height(height);
       }
     },
-    open: function () {
+    open () {
       //active this module
       if (this.activeMenu !== 'settings') {
         $('#menu-tab-settings-label').trigger('click');
@@ -850,9 +850,9 @@ export default {
         this.map.olMap.updateSize();
       }
     },
-    getOutlookTool: function (toolid) {
+    getOutlookTool (toolid) {
       return toolid
-        ? this.outlookTools.find(function (o) {
+        ? this.outlookTools.find((o) => {
             return o.toolid === toolid;
           })
         : this.outlookTool;
@@ -870,8 +870,8 @@ export default {
 
       return this.revision && this.outlookSettings[toolid];
     },
-    getReportType: function (toolid) {
-      var outlookSetting = toolid
+    getReportType (toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       toolid = toolid || this.outlookTool.toolid;
@@ -890,8 +890,8 @@ export default {
       }
       return outlookSetting.reportType;
     },
-    setReportType: function (value, toolid) {
-      var outlookSetting = toolid
+    setReportType (value, toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       // TODO: Following line defined unused variable 'toolid', consider removing it
@@ -899,15 +899,15 @@ export default {
       outlookSetting.reportType = parseInt(value);
       outlookSetting.reportTimes = null;
     },
-    getReportHours: function (toolid) {
+    getReportHours (toolid) {
       if (this.getReportType(toolid) === 0) {
         return this.getOutlookSetting(toolid).reportHours;
       } else {
         return '';
       }
     },
-    setReportHours: function (value, toolid) {
-      var outlookSetting = toolid
+    setReportHours (value, toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       toolid = toolid || this.outlookTool.toolid;
@@ -916,8 +916,8 @@ export default {
         outlookSetting.reportTimes = null;
       }
     },
-    getDailyTitle: function (toolid) {
-      var outlookSetting = toolid
+    getDailyTitle (toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       toolid = toolid || this.outlookTool.toolid;
@@ -932,14 +932,14 @@ export default {
       }
       return outlookSetting.dailyTitle;
     },
-    setDailyTitle: function (value, toolid) {
-      var outlookSetting = toolid
+    setDailyTitle (value, toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       outlookSetting.dailyTitle = value;
     },
-    getOutlookDays: function (toolid) {
-      var outlookSetting = toolid
+    getOutlookDays (toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       toolid = toolid || this.outlookTool.toolid;
@@ -955,8 +955,8 @@ export default {
       }
       return outlookSetting.outlookDays;
     },
-    setOutlookDays: function (value, toolid) {
-      var outlookSetting = toolid
+    setOutlookDays (value, toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       outlookSetting.outlookDays = parseInt(value);
@@ -978,7 +978,7 @@ export default {
 
       return outlookSetting?.outlookColumns ?? [];
     },
-    setOutlookColumns: function (columns, toolid) {
+    setOutlookColumns (columns, toolid) {
       const vm = this;
       const outlookSetting = toolid
         ? vm.getOutlookSetting(toolid)
@@ -990,35 +990,35 @@ export default {
         columns = getDefaultOutlookColumns(toolid);
       }
 
-      var outlookTool = vm.getOutlookTool(toolid);
+      const outlookTool = vm.getOutlookTool(toolid);
       outlookSetting.outlookColumns = columns;
-      var columnGroups = vm.getColumnGroups(toolid);
+      const columnGroups = vm.getColumnGroups(toolid);
       if (columnGroups.length > 0) {
         columnGroups.length = 0;
       }
-      $.each(vm.datasourceLists['datasources'], function (index, ds) {
+      $.each(vm.datasourceLists['datasources'], (index, ds) => {
         if (!('selected' in ds)) {
           ds['selected'] = {};
         }
         ds['selected'][toolid] = false;
       });
 
-      var required;
+      let required;
       for (
-        var index = outlookSetting.outlookColumns.length - 1;
+        let index = outlookSetting.outlookColumns.length - 1;
         index >= 0;
         index--
       ) {
-        let column = outlookSetting.outlookColumns[index];
+        const column = outlookSetting.outlookColumns[index];
         if (column.group) {
           required = false;
           for (
-            var subindex = column.datasources.length - 1;
+            let subindex = column.datasources.length - 1;
             subindex >= 0;
             subindex--
           ) {
-            let subcolumn = column.datasources[subindex];
-            var ds = vm.datasourceLists['datasources'].find(function (o) {
+            const subcolumn = column.datasources[subindex];
+            var ds = vm.datasourceLists['datasources'].find((o) => {
               return (
                 o['workspace'] === subcolumn['workspace'] &&
                 o['id'] === subcolumn['id']
@@ -1035,7 +1035,7 @@ export default {
             }
           }
           column['required'] = required;
-          var groupIndex = columnGroups.findIndex(function (o) {
+          const groupIndex = columnGroups.findIndex((o) => {
             return o === column['group'];
           });
           if (column.datasources.length === 0) {
@@ -1047,7 +1047,7 @@ export default {
             columnGroups.push(column['group']);
           }
         } else {
-          ds = vm.datasourceLists['datasources'].find(function (o) {
+          ds = vm.datasourceLists['datasources'].find((o) => {
             return (
               o['workspace'] === column['workspace'] && o['id'] === column['id']
             );
@@ -1064,7 +1064,7 @@ export default {
       }
       //add required columns if the outlook tools's columns is not  fixed
       if (!outlookTool.fixed_columns) {
-        $.each(vm.datasourceLists['datasources'], function (index, ds) {
+        $.each(vm.datasourceLists['datasources'], (index, ds) => {
           if (ds['required'] && !ds['selected'][toolid]) {
             vm.toggleDatasource(ds, true, null, null, toolid);
           }
@@ -1083,45 +1083,45 @@ export default {
         vm.columnRevision += 1;
       }
     },
-    getColumnGroups: function (toolid) {
+    getColumnGroups (toolid) {
       toolid = toolid || this.outlookTool.toolid;
       if (!(toolid in this._columnGroups)) {
         this._columnGroups[toolid] = [];
       }
       return this._columnGroups[toolid];
     },
-    setColumnGroups: function (value, toolid) {
+    setColumnGroups (value, toolid) {
       toolid = toolid || this.outlookTool.toolid;
       this._columnGroups[toolid] = value;
     },
-    getReportTimes: function (toolid) {
+    getReportTimes (toolid) {
       toolid = toolid || this.outlookTool.toolid;
-      var outlookSetting = this.getOutlookSetting(toolid);
+      const outlookSetting = this.getOutlookSetting(toolid);
       if (!outlookSetting.reportTimes) {
-        var reportTimes = [];
-        var reportType = this.getReportType(toolid);
+        const reportTimes = [];
+        const reportType = this.getReportType(toolid);
         if (reportType > 0) {
-          var hour = 0;
+          let hour = 0;
           while (hour < 24) {
             if (hour % reportType === 0) {
               if (hour < 10) {
-                reportTimes.push('0' + hour + ':00:00');
+                reportTimes.push(`0${  hour  }:00:00`);
               } else {
-                reportTimes.push(hour + ':00:00');
+                reportTimes.push(`${hour  }:00:00`);
               }
             }
             hour += 1;
           }
         } else {
-          var reportHours = this.getReportHours(toolid);
+          const reportHours = this.getReportHours(toolid);
           if (reportHours != null) {
-            var hours = this.reportHours + '';
+            const hours = `${this.reportHours  }`;
             if (hours.length > 0) {
-              $.each(hours.split(','), function (index, hour) {
+              $.each(hours.split(','), (index, hour) => {
                 if (hour < 10) {
-                  reportTimes.push('0' + hour + ':00:00');
+                  reportTimes.push(`0${  hour  }:00:00`);
                 } else {
-                  reportTimes.push(hour + ':00:00');
+                  reportTimes.push(`${hour  }:00:00`);
                 }
               });
             }
@@ -1131,30 +1131,30 @@ export default {
       }
       return outlookSetting.reportTimes;
     },
-    setReportTimes: function (value, toolid) {
-      var outlookSetting = toolid
+    setReportTimes (value, toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       outlookSetting.reportTimes = value;
     },
-    changeOutlookToolTitle: function (toolid) {
-      var outlookTool = this.getOutlookTool(toolid);
+    changeOutlookToolTitle (toolid) {
+      const outlookTool = this.getOutlookTool(toolid);
       if (outlookTool.toolid === 'weather-outlook-customized') {
         outlookTool.title =
-          'Customised ' + this.getOutlookDays(toolid) + ' Day Weather Outlook';
+          `Customised ${  this.getOutlookDays(toolid)  } Day Weather Outlook`;
       } else if (outlookTool.toolid === 'weather-outlook-amicus') {
         outlookTool.title =
-          this.getOutlookDays(toolid) + ' Day Weather Outlook Amicus Export';
+          `${this.getOutlookDays(toolid)  } Day Weather Outlook Amicus Export`;
       }
     },
-    selectSetting: function (s) {
+    selectSetting (s) {
       this.showSettings = false;
       if (this.outlookTool === s) {
         return;
       }
       this.outlookTool = s;
     },
-    selectTool: function (tool) {
+    selectTool (tool) {
       if (tool.toolid !== 'weather-outlook-default') {
         this.open();
       }
@@ -1165,7 +1165,7 @@ export default {
       this.revsion += 1;
       this.columnRevision += 1;
     },
-    toggleTool: function (enable) {
+    toggleTool (enable) {
       if (!this.weatherOutlookTool) {
         this.annotations.setTool(this.annotations.currentTool, true);
       } else if (
@@ -1173,26 +1173,26 @@ export default {
         this.annotations.tool === this.weatherOutlookTool
       ) {
         //already enabled
-        return;
+        
       } else if (
         enable === false &&
         this.annotations.tool !== this.weatherOutlookTool
       ) {
         //already disabled
-        return;
+        
       } else if (this.annotations.tool === this.weatherOutlookTool) {
         this.annotations.setTool(this.annotations.currentTool, true);
       } else {
         this.annotations.setTool(this.weatherOutlookTool);
       }
     },
-    isToolActivated: function () {
+    isToolActivated () {
       return this.isControlSelected;
     },
-    isDegreeUnit: function (ds) {
+    isDegreeUnit (ds) {
       return ds.metadata.unit === 'C';
     },
-    selectColumn: function (index, subindex, column) {
+    selectColumn (index, subindex, column) {
       if (this.selectedRow) {
         this.selectedRow.removeClass('feature-selected');
       }
@@ -1203,12 +1203,12 @@ export default {
           : subindex;
       this.selectedRow =
         this.selectedSubindex == -1
-          ? $('#active-column-' + this.selectedIndex)
+          ? $(`#active-column-${  this.selectedIndex}`)
           : $(
-              '#active-column-' +
-                this.selectedIndex +
-                '-' +
-                this.selectedSubindex,
+              `#active-column-${ 
+                this.selectedIndex 
+                }-${ 
+                this.selectedSubindex}`,
             );
       this.selectedColumn = column;
       if (column.group) {
@@ -1219,7 +1219,7 @@ export default {
       } else {
         //the selected column is a column
         this.selectedDatasource = this.datasourceLists['datasources'].find(
-          function (o) {
+          (o) => {
             return o.id === column.id;
           },
         );
@@ -1230,7 +1230,7 @@ export default {
 
       this.selectedRow.addClass('feature-selected');
     },
-    changeColumnTitle: function (event) {
+    changeColumnTitle (event) {
       if (event && event.type === 'keyup' && event.keyCode !== 13) {
         return;
       }
@@ -1241,18 +1241,18 @@ export default {
       this.selectedColumnTitle = this.editingColumnTitle;
       this.systemsetting.saveState(10000);
     },
-    changeColumnGroup: function (event) {
+    changeColumnGroup (event) {
       if (event && event.type === 'keyup' && event.keyCode !== 13) {
         return;
       }
       this.editingColumnGroup = this.editingColumnGroup.trim();
-      var vm = this;
+      const vm = this;
       if (this.selectedColumn.group) {
         if (this.editingColumnGroup === this.selectedColumn.group) {
           return;
         }
         //remove the old group
-        var groupIndex = this.columnGroups.findIndex(function (o) {
+        var groupIndex = this.columnGroups.findIndex((o) => {
           return o === vm.selectedColumn['group'];
         });
         if (groupIndex >= 0) {
@@ -1261,7 +1261,7 @@ export default {
 
         if (this.editingColumnGroup) {
           //change group name
-          groupIndex = this.outlookColumns.findIndex(function (o) {
+          groupIndex = this.outlookColumns.findIndex((o) => {
             return o.group ? o.group === vm.editingColumnGroup : false;
           });
           if (groupIndex >= 0) {
@@ -1293,7 +1293,7 @@ export default {
         } else {
           //remove group
           this.outlookColumns.splice(this.selectedIndex, 1);
-          $.each(this.selectedColumn.datasources, function (index, col) {
+          $.each(this.selectedColumn.datasources, (index, col) => {
             vm.outlookColumns.splice(vm.selectedIndex + index, 0, col);
           });
           this.selectedIndex = -1;
@@ -1329,7 +1329,7 @@ export default {
             this.outlookColumns[this.selectedIndex]['datasources'].length === 0
           ) {
             //group is empty, remove it
-            groupIndex = this.columnGroups.findIndex(function (o) {
+            groupIndex = this.columnGroups.findIndex((o) => {
               return o === vm.outlookColumns[vm.selectedIndex]['group'];
             });
             if (groupIndex >= 0) {
@@ -1344,7 +1344,7 @@ export default {
           this.outlookColumns.splice(this.selectedIndex, 1);
         }
         if (this.editingColumnGroup) {
-          groupIndex = this.outlookColumns.findIndex(function (o) {
+          groupIndex = this.outlookColumns.findIndex((o) => {
             return o.group ? o.group === vm.editingColumnGroup : false;
           });
           if (groupIndex >= 0) {
@@ -1382,8 +1382,8 @@ export default {
     //add: add if true else remove
     //index, subindex: used to improve performance during removing
     //toolid: which tool's setting will be changed, if missing, the current tool's setting will be changed
-    toggleDatasource: function (ds, add, index, subindex, toolid) {
-      var outlookSetting = toolid
+    toggleDatasource (ds, add, index, subindex, toolid) {
+      const outlookSetting = toolid
         ? this.getOutlookSetting(toolid)
         : this.outlookSetting;
       toolid = toolid || this.outlookTool.toolid;
@@ -1394,14 +1394,14 @@ export default {
           ds['selected'][toolid] = add;
         }
       }
-      var vm = this;
+      const vm = this;
       if (ds && ds['selected'][toolid]) {
         //add
         if (ds['options'] && ds['options']['group']) {
           //has default group
-          let group = ds['options'] && ds['options']['group'];
+          const group = ds['options'] && ds['options']['group'];
           var groupIndex = outlookSetting.outlookColumns.findIndex(
-            function (o) {
+            (o) => {
               return o.group ? o.group === group : false;
             },
           );
@@ -1420,7 +1420,7 @@ export default {
           } else {
             //group does not exist
             outlookSetting.outlookColumns.push({
-              group: group,
+              group,
               datasources: [
                 {
                   workspace: ds['workspace'],
@@ -1432,7 +1432,7 @@ export default {
             });
           }
           var columnGroups = this.getColumnGroups(toolid);
-          groupIndex = columnGroups.findIndex(function (o) {
+          groupIndex = columnGroups.findIndex((o) => {
             return o === group;
           });
           if (groupIndex < 0) {
@@ -1455,9 +1455,9 @@ export default {
           return;
         }
         if (index === null || index === undefined) {
-          $.each(outlookSetting.outlookColumns, function (i, column) {
+          $.each(outlookSetting.outlookColumns, (i, column) => {
             if (column.group) {
-              let j = column.datasources.findIndex(function (o) {
+              const j = column.datasources.findIndex((o) => {
                 return (
                   o['workspace'] === ds['workspace'] && o['id'] === ds['id']
                 );
@@ -1505,7 +1505,7 @@ export default {
             outlookSetting.outlookColumns[index]['datasources'].length === 0
           ) {
             columnGroups = this.getColumnGroups(toolid);
-            groupIndex = columnGroups.findIndex(function (o) {
+            groupIndex = columnGroups.findIndex((o) => {
               return o === vm.outlookColumns[index]['group'];
             });
             if (groupIndex >= 0) {
@@ -1540,7 +1540,7 @@ export default {
         this.columnRevision += 1;
       }
     },
-    moveDown: function (index, subindex, column) {
+    moveDown (index, subindex, column) {
       if (subindex >= 0) {
         if (index >= this.outlookColumns.length || index < 0) {
           return;
@@ -1578,7 +1578,7 @@ export default {
       this.systemsetting.saveState(10000);
       this.columnRevision += 1;
     },
-    moveUp: function (index, subindex, column) {
+    moveUp (index, subindex, column) {
       if (subindex >= 0) {
         if (index >= this.outlookColumns.length || index < 0) {
           return;
@@ -1615,9 +1615,9 @@ export default {
       this.systemsetting.saveState(10000);
       this.columnRevision += 1;
     },
-    removeColumn: function (index, subindex, column) {
-      var vm = this;
-      if (column.required) return;
+    removeColumn (index, subindex, column) {
+      const vm = this;
+      if (column.required) {return;}
       if (column.group) {
         //remove group
         for (
@@ -1625,7 +1625,7 @@ export default {
           subindex >= 0;
           subindex--
         ) {
-          var datasource = vm.datasourceLists['datasources'].find(function (o) {
+          var datasource = vm.datasourceLists['datasources'].find((o) => {
             return (
               column.datasources[subindex]['workspace'] === o['workspace'] &&
               column.datasources[subindex]['id'] === o['id']
@@ -1634,7 +1634,7 @@ export default {
           vm.toggleDatasource(datasource, false, index, subindex);
         }
       } else {
-        datasource = this.datasourceLists['datasources'].find(function (o) {
+        datasource = this.datasourceLists['datasources'].find((o) => {
           return (
             column['workspace'] === o['workspace'] && column['id'] === o['id']
           );
@@ -1642,28 +1642,28 @@ export default {
         this.toggleDatasource(datasource, false, index, subindex);
       }
     },
-    isDatasourceSelected: function (ds) {
+    isDatasourceSelected (ds) {
       try {
         return this.columnRevision && ds['selected'][this.outlookTool.toolid];
       } catch {
         return false;
       }
     },
-    isShow: function (ds) {
+    isShow (ds) {
       return ds['metadata']['type'] != 'Daily' || this.showDailyDatasources;
     },
     formatReportHours(event) {
       if (event && event.type === 'keyup' && event.keyCode !== 13) {
         return;
       }
-      var hours = '';
-      $.each(this.editingReportHours.split(','), function (index, hour) {
+      let hours = '';
+      $.each(this.editingReportHours.split(','), (index, hour) => {
         hour = parseInt(hour.trim());
         if (!isNaN(hour) && hour >= 0 && hour < 24) {
           if (hours === '') {
             hours = hour;
           } else {
-            hours += ',' + hour;
+            hours += `,${  hour}`;
           }
         }
       });
@@ -1674,19 +1674,19 @@ export default {
       this.reportHours = hours;
       this.systemsetting.saveState(10000);
     },
-    getDailyData: function (toolid) {
+    getDailyData (toolid) {
       toolid = toolid || this.outlookTool.toolid;
       if (!this._dailyData[toolid]) {
-        var result;
-        var dailyVars = {};
-        var ds;
-        var varPattern;
-        var outlookSetting = toolid
+        let result;
+        const dailyVars = {};
+        let ds;
+        let varPattern;
+        const outlookSetting = toolid
           ? this.getOutlookSetting(toolid)
           : this.outlookSetting;
-        var title = outlookSetting.dailyTitle;
-        var rerun = true;
-        var unavailableVars = null;
+        let title = outlookSetting.dailyTitle;
+        let rerun = true;
+        let unavailableVars = null;
         while (rerun) {
           varPattern = /\{([^}]+)\}/g;
           rerun = false;
@@ -1695,7 +1695,7 @@ export default {
               // TODO: Why empty block?
             } else if (
               !(ds = this.datasourceLists['dailyDatasources'].find(
-                function (ds) {
+                (ds) => {
                   return ds['var'] === result[1];
                 },
               ))
@@ -1703,7 +1703,7 @@ export default {
               if (unavailableVars === null) {
                 unavailableVars = result[1];
               } else {
-                unavailableVars += ' , ' + result[1];
+                unavailableVars += ` , ${  result[1]}`;
               }
               title = title.replace(result[0], 'N/A');
               rerun = true;
@@ -1726,20 +1726,20 @@ export default {
         return;
       }
       $('#daily-title').removeClass('alert');
-      var dailyData = this.getDailyData(true);
+      const dailyData = this.getDailyData(true);
       // TODO: During the front end upgrade, the alert line below was referring to a variable that was not defined. I have corrected it to refer to the correct variable.
       // Double check this is functioning as expected.
       const unavailableVars = dailyData[2];
 
       if (unavailableVars !== null) {
         $('#daily-title').addClass('alert');
-        alert('The variables (' + unavailableVars + ') are unavailable');
+        alert(`The variables (${  unavailableVars  }) are unavailable`);
       } else {
         this.systemsetting.saveState(10000);
       }
     },
-    loadDatasources: function () {
-      var vm = this;
+    loadDatasources () {
+      const vm = this;
       this._weatheroutlookStatus.phaseBegin(
         'loaddatasourceLists',
         80,
@@ -1747,29 +1747,29 @@ export default {
       );
       this.refreshDatasources(
         true,
-        function () {
+        () => {
           vm._weatheroutlookStatus.phaseEnd('loaddatasourceLists');
           vm.initialiseOutlookColumns();
           vm.initialized = true;
           vm.columnRevision += 1;
         },
-        function (msg) {
+        (msg) => {
           vm._weatheroutlookStatus.phaseFailed(
             'loaddatasourceLists',
-            'Failed to loading datasources. status = ' + msg,
+            `Failed to loading datasources. status = ${  msg}`,
           );
         },
       );
     },
-    refreshDatasources: function (refresh, callback, failedCallback) {
-      var vm = this;
+    refreshDatasources (refresh, callback, failedCallback) {
+      const vm = this;
       this.datasourceLists = [];
       $.ajax({
-        url: '/api/outlookmetadata' + (refresh ? '?refresh=true' : ''),
+        url: `/api/outlookmetadata${  refresh ? '?refresh=true' : ''}`,
         method: 'GET',
         dataType: 'json',
-        success: function (response) {
-          $.each(response['datasources'], function (index, datasource) {
+        success (response) {
+          $.each(response['datasources'], (index, datasource) => {
             if (
               datasource['metadata'] &&
               datasource['metadata']['refresh_time']
@@ -1783,18 +1783,18 @@ export default {
             datasources: response['datasources'],
             dailyDatasources: [],
           };
-          $.each(vm.datasourceLists['datasources'], function (index, ds) {
+          $.each(vm.datasourceLists['datasources'], (index, ds) => {
             if (ds['var'] && ds['metadata']['type'] === 'Daily') {
               vm.datasourceLists['dailyDatasources'].push(ds);
             }
           });
           vm.columnRevision += 1;
-          vm.$nextTick(function () {
+          vm.$nextTick(() => {
             vm._dailyData = {};
             vm._columnGroups = {};
-            var outlookSetting = null;
-            var outlookTool = null;
-            $.each(vm.outlookTools, function (index, tool) {
+            let outlookSetting = null;
+            let outlookTool = null;
+            $.each(vm.outlookTools, (index, tool) => {
               outlookSetting = vm.getOutlookSetting(tool.toolid);
               outlookTool = vm.getOutlookTool(tool.toolid);
               if (outlookTool.fixed_columns) {
@@ -1812,8 +1812,8 @@ export default {
             callback();
           }
         },
-        error: function (xhr, status, message) {
-          var msg = xhr.status + ' : ' + (xhr.responseText || message);
+        error (xhr, status, message) {
+          const msg = `${xhr.status  } : ${  xhr.responseText || message}`;
 
           console.error(msg);
 
@@ -1826,27 +1826,27 @@ export default {
         },
       });
     },
-    setPosition: function (coordinate) {
+    setPosition (coordinate) {
       this._features.clear();
       this._features.push(new Feature({ geometry: new Point(coordinate) }));
     },
-    getWeatherOutlook: function (coordinate) {
+    getWeatherOutlook (coordinate) {
       if (this.reportTimes.length === 0) {
         alert('No weather outlook times are configured in settings module');
         return;
       }
-      var vm = this;
-      var _getWeatherOutlook = function (position) {
-        var requestData;
-        var format = vm.format;
-        var dailyData = vm.getDailyData();
+      const vm = this;
+      const _getWeatherOutlook = function (position) {
+        let requestData;
+        let {format} = vm;
+        const dailyData = vm.getDailyData();
         if (
           dailyData[2] !== null &&
           dailyData[2] !== '' &&
           !confirm(
-            'The variables (' +
-              dailyData[2] +
-              ') are unavailable.\r\nDo you want to continue?',
+            `The variables (${ 
+              dailyData[2] 
+              }) are unavailable.\r\nDo you want to continue?`,
           )
         ) {
           return;
@@ -1856,15 +1856,15 @@ export default {
             point: coordinate,
             options: {
               title:
-                vm.outlookDays +
-                ' Day Weather Outlook for ' +
-                position +
-                '(' +
-                Math.round(coordinate[0] * 10000) / 10000 +
-                ',' +
-                Math.round(coordinate[1] * 10000) / 10000 +
-                ')',
-              position: position,
+                `${vm.outlookDays 
+                } Day Weather Outlook for ${ 
+                position 
+                }(${ 
+                Math.round(coordinate[0] * 10000) / 10000 
+                },${ 
+                Math.round(coordinate[1] * 10000) / 10000 
+                })`,
+              position,
               latitude: Math.round(coordinate[1] * 10000) / 10000,
               longitude: Math.round(coordinate[0] * 10000) / 10000,
               no_data: '',
@@ -1872,7 +1872,7 @@ export default {
             outlooks: [
               {
                 days: getDatetimes(['00:00:00'], vm.outlookDays, 1).map(
-                  function (dt) {
+                  (dt) => {
                     return dt.format('YYYY-MM-DD');
                   },
                 ),
@@ -1891,19 +1891,19 @@ export default {
             point: coordinate,
             options: {
               title:
-                vm.outlookDays +
-                ' Day Weather Outlook for ' +
-                position +
-                '(' +
-                Math.round(coordinate[0] * 10000) / 10000 +
-                ',' +
-                Math.round(coordinate[1] * 10000) / 10000 +
-                ')',
+                `${vm.outlookDays 
+                } Day Weather Outlook for ${ 
+                position 
+                }(${ 
+                Math.round(coordinate[0] * 10000) / 10000 
+                },${ 
+                Math.round(coordinate[1] * 10000) / 10000 
+                })`,
             },
             outlooks: [
               {
                 days: getDatetimes(['00:00:00'], vm.outlookDays, 1).map(
-                  function (dt) {
+                  (dt) => {
                     return dt.format('YYYY-MM-DD');
                   },
                 ),
@@ -1929,32 +1929,32 @@ export default {
           );
         } else {
           try {
-            var req = new window.XMLHttpRequest();
-            req.open('POST', '/weatheroutlook/' + format);
+            const req = new window.XMLHttpRequest();
+            req.open('POST', `/weatheroutlook/${  format}`);
             req.responseType = 'blob';
             req.withCredentials = true;
             req.onload = function () {
               try {
                 if (req.status >= 400) {
-                  var reader = new FileReader();
-                  reader.addEventListener('loadend', function (e) {
+                  const reader = new FileReader();
+                  reader.addEventListener('loadend', (e) => {
                     alert(e.target.result);
                   });
                   reader.readAsText(req.response);
                 } else {
-                  var filename = null;
+                  let filename = null;
                   if (req.getResponseHeader('Content-Disposition')) {
-                    var matches = vm._filename_re.exec(
+                    const matches = vm._filename_re.exec(
                       req.getResponseHeader('Content-Disposition'),
                     );
                     filename = matches && matches[1] ? matches[1] : null;
                   }
                   if (!filename) {
                     filename =
-                      'weather_outlook_' +
-                      moment().format('YYYYMMDD_HHmm') +
-                      '.' +
-                      format;
+                      `weather_outlook_${ 
+                      moment().format('YYYYMMDD_HHmm') 
+                      }.${ 
+                      format}`;
                   }
                   saveAs(req.response, filename);
                 }
@@ -1962,7 +1962,7 @@ export default {
                 alert(ex.message || ex);
               }
             };
-            var formData = new window.FormData();
+            const formData = new window.FormData();
             formData.append('data', JSON.stringify(requestData));
             req.send(formData);
           } catch (ex) {

@@ -1,6 +1,7 @@
 export default {
+  departmentName: 'Department of Biodiversity, Conservation and Attractions',
   authUrl: '/api/account.json',
-  appType: window.location.protocol == 'file:' ? 'cordova' : 'webapp',
+  appType: window.location.protocol === 'file:' ? 'cordova' : 'webapp',
   bfrsProxyUrl: '',
   envType: 'PROD',
   cswService: '/api/catalogue.json',

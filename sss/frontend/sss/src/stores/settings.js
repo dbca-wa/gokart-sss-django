@@ -20,8 +20,8 @@ export const useSettingsStore = defineStore('settings', {
       resourceLabels: true,
       resourceDirections: true,
       viewportOnly: false,
-      rightHandTools: true,
-      graticule: true,
+      showRightHandTools: true,
+      displayGraticule: true,
 
       bfrs: {
         bushfireLabels: true,

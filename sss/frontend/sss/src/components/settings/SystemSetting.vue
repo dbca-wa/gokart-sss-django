@@ -1,16 +1,16 @@
 <template>
-  <div v-cloak id="systemsetting" class="tabs-panel is-active">
+  <div id="systemsetting" class="tabs-panel is-active">
     <div class="row">
       <div class="columns">
         <div class="tabs-content vertical" data-tabs-content="setting-tabs">
+          <!-- Graticule -->
           <div class="tool-slice row collapse">
             <div class="switch tiny">
               <input
                 id="toggleGraticule"
+                v-model="settings.displayGraticule"
                 class="switch-input"
                 type="checkbox"
-                :checked="graticule"
-                @change="toggleGraticule"
               />
               <label class="switch-paddle" for="toggleGraticule">
                 <span class="show-for-sr">Display graticule</span>
@@ -21,14 +21,14 @@
             >
           </div>
 
+          <!-- Overview Map -->
           <div class="tool-slice row collapse">
             <div class="switch tiny">
               <input
                 id="toggleOverviewMap"
+                v-model="settings.overviewMap"
                 class="switch-input"
                 type="checkbox"
-                :checked="overviewMap"
-                @change="toggleOverviewMap"
               />
               <label class="switch-paddle" for="toggleOverviewMap">
                 <span class="show-for-sr">Show overview map</span>
@@ -39,14 +39,14 @@
             >
           </div>
 
+          <!-- Hover Info -->
           <div class="tool-slice row collapse">
             <div class="switch tiny">
               <input
                 id="toggleHoverInfo"
+                v-model="settings.hoverInfo"
                 class="switch-input"
                 type="checkbox"
-                :checked="hoverInfo"
-                @change="toggleHoverInfo"
               />
               <label class="switch-paddle" for="toggleHoverInfo">
                 <span class="show-for-sr">Display hovering feature info</span>
@@ -57,14 +57,14 @@
             >
           </div>
 
+          <!-- Right Hand Tools -->
           <div class="tool-slice row collapse">
             <div class="switch tiny">
               <input
                 id="toggleRightHandTools"
+                v-model="settings.showRightHandTools"
                 class="switch-input"
                 type="checkbox"
-                :checked="rightHandTools"
-                @change="toggleRightHandTools"
               />
               <label class="switch-paddle" for="toggleRightHandTools">
                 <span class="show-for-sr">Show right hand tools</span>
@@ -75,14 +75,14 @@
             >
           </div>
 
+          <!-- Measure Feature -->
           <div class="tool-slice row collapse">
             <div class="switch tiny">
               <input
                 id="toggleMeasureFeature"
+                v-model="settings.measureFeature"
                 class="switch-input"
                 type="checkbox"
-                :checked="measureFeature"
-                @change="toggleMeasureFeature"
               />
               <label class="switch-paddle" for="toggleMeasureFeature">
                 <span class="show-for-sr">Measure feature</span>
@@ -93,16 +93,13 @@
             >
           </div>
 
+          <!-- Distance Unit (No manual @change needed) -->
           <div class="tool-slice row collapse">
             <div class="small-4">
               <label class="tool-label">Distance unit:</label>
             </div>
             <div class="small-8">
-              <select
-                v-model="lengthUnit"
-                name="lengthUnit"
-                @change="saveState()"
-              >
+              <select v-model="settings.lengthUnit" name="lengthUnit">
                 <option value="nm">Nautical Mile</option>
                 <option value="mile">Mile</option>
                 <option value="km">Kilometer</option>
@@ -110,18 +107,20 @@
             </div>
           </div>
 
+          <!-- Area Unit (No manual @change needed) -->
           <div class="tool-slice row collapse">
             <div class="small-4">
               <label class="tool-label">Area unit:</label>
             </div>
             <div class="small-8">
-              <select v-model="areaUnit" name="areaUnit" @change="saveState()">
+              <select v-model="settings.areaUnit" name="areaUnit">
                 <option value="ha">Hectare</option>
                 <option value="km2">km²</option>
               </select>
             </div>
           </div>
 
+          <!-- Undo Limit -->
           <div class="tool-slice row collapse">
             <div class="columns small-4">
               <label class="tool-label"
@@ -130,7 +129,7 @@
             </div>
             <div class="columns small-7">
               <input
-                v-model="configuringUndoLimit"
+                v-model.number="configuredUndoLimit"
                 class="layer-opacity"
                 type="range"
                 min="0"
@@ -140,23 +139,20 @@
               />
             </div>
             <div class="columns small-1">
-              <a
-                v-if="undoEnabled"
-                title="Disable undo feature"
+              <button
+                type="button"
+                :title="
+                  undoEnabled ? 'Disable undo feature' : 'Enable undo feature'
+                "
                 class="button tiny secondary float-right"
-                @click="enableUndo(false)"
-                ><i class="fa fa-stop"></i
-              ></a>
-              <a
-                v-if="!undoEnabled"
-                title="Enable undo feature"
-                class="button tiny secondary float-right"
-                @click="enableUndo(true)"
-                ><i class="fa fa-play"></i
-              ></a>
+                @click="enableUndo(!undoEnabled)"
+              >
+                <i :class="['fa', undoEnabled ? 'fa-stop' : 'fa-play']"></i>
+              </button>
             </div>
           </div>
 
+          <!-- Action Buttons -->
           <div class="tool-slice row collapse">
             <hr class="small-12" />
             <div class="small-3">
@@ -164,13 +160,9 @@
             </div>
             <div class="small-9">
               <div class="expanded button-group">
-                <a
-                  id="reset-sss"
-                  class="button alert"
-                  title="Clear the current drawing and layer selection (saved views will be retained)"
-                  @click="reset()"
-                  ><i class="fa fa-refresh"></i> Reset SSS</a
-                >
+                <a id="reset-sss" class="button alert" @click="reset">
+                  <i class="fa fa-refresh"></i> Reset SSS
+                </a>
               </div>
             </div>
 
@@ -180,10 +172,10 @@
                 <a
                   id="reset-settings"
                   class="button alert"
-                  title="Reset to system default settings"
-                  @click="resetSettings()"
-                  ><i class="fa fa-refresh"></i> Reset Settings</a
+                  @click="resetSettings"
                 >
+                  <i class="fa fa-refresh"></i> Reset Settings
+                </a>
               </div>
             </div>
 
@@ -192,13 +184,9 @@
             </div>
             <div class="small-9">
               <div class="expanded button-group">
-                <a
-                  id="take-tour"
-                  class="button"
-                  title="Take a tour of the new SSS interface"
-                  @click="takeTour()"
-                  ><i class="fa fa-book"></i> Take Tour</a
-                >
+                <a class="button" @click="takeTour">
+                  <i class="fa fa-book"></i> Take Tour
+                </a>
               </div>
             </div>
 
@@ -207,28 +195,20 @@
             </div>
             <div class="small-9">
               <div class="expanded button-group">
-                <a
-                  id="take-tour"
-                  class="button"
-                  title="Logout"
-                  @click="logout()"
-                  ><i class="fa fa-sign-out"></i> {{ whoami.email }}</a
-                >
+                <a class="button" href="/logout">
+                  <i class="fa fa-sign-out"></i> {{ whoami?.email }}
+                </a>
               </div>
             </div>
           </div>
 
-          <div class="about-pane row collapse about-pane">
+          <!-- Disclaimer -->
+          <div class="about-pane row collapse">
             <hr class="small-12" />
             <div class="small-12">
               <p>
-                <b>DISCLAIMER:</b> The Department of Parks and Wildlife does not
-                guarantee that this map is without flaw of any kind and
-                disclaims all liability for any error, or loss or other
-                consequence which may arise from relying on any information
-                depicted. Apart from any use permitted under the Copyright Act,
-                no part of this map may be reproduced by any process without the
-                written permission of the authors. Crown copyright reserved.
+                <b>DISCLAIMER:</b> The {{ env.departmentName }} does not
+                guarantee...
               </p>
             </div>
           </div>
@@ -236,10 +216,11 @@
       </div>
     </div>
 
+    <!-- About Modal -->
     <img :src="aboutSvg" class="right-bottom-icon" data-open="aboutModal" />
 
     <div id="aboutModal" class="reveal" data-reveal>
-      <div class="about-pane row collapse about-pane">
+      <div class="about-pane row collapse">
         <h5 class="small-12">{{ appInfo.description }}</h5>
         <div class="small-4">Version:</div>
         <span class="small-8">{{ appInfo.version }}</span>
@@ -249,19 +230,6 @@
         <span class="small-8">{{ appInfo.lastCommit }}</span>
         <div class="small-4">Commit date:</div>
         <span class="small-8">{{ appInfo.commitDate }}</span>
-        <div class="small-12">
-          <p>
-            <br />© 2016 Government of Western Australia<br />Licensed under the
-            <a href="http://www.apache.org/licenses/LICENSE-2.0"
-              >Apache License, Version 2.0</a
-            >
-            (the "License"). Unless required by applicable law or agreed to in
-            writing, software distributed under the License is distributed on an
-            "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
-            express or implied. See the License for the specific language
-            governing permissions and limitations under the License.
-          </p>
-        </div>
       </div>
       <button
         class="close-button"
@@ -277,298 +245,185 @@
 
 <script>
 import { debounce } from 'lodash-es';
+import { mapState, mapWritableState } from 'pinia';
 
-import { assetUrl } from '@/utils/assets';
-
-const aboutSvg = assetUrl('../../assets/images/about.svg', import.meta.url);
+import env from '@/config/env';
 
 import appInfo from '@/config/appInfo';
-
+import { assetUrl } from '@/utils/assets';
 import { useLayout } from '@/composables/useLayout';
-
 import { useTour } from '@/composables/useTour';
 
-import { useLoadingStore } from '@/stores/loading';
+// Pinia Stores
 import { useSettingsStore } from '@/stores/settings';
 import { useStateStore } from '@/stores/state';
 import { useMapStore } from '@/stores/map';
 import { useUserStore } from '@/stores/user';
 import { useInfoStore } from '@/stores/info';
-import { useMeasureStore } from '@/stores/measure';
 import { useExportStore } from '@/stores/export';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useSystemSettingStore } from '@/stores/systemSetting';
 
+const aboutSvg = assetUrl('../../assets/images/about.svg', import.meta.url);
+
 export default {
-  data: function () {
+  name: 'SystemSetting',
+  data() {
     return {
       aboutSvg,
       settingStatus: null,
       configuredUndoLimit: 0,
+      mapElementsInitialised: false,
+      env,
     };
   },
   computed: {
     appInfo() {
       return appInfo;
     },
-    loading() {
-      return useLoadingStore();
+
+    // Maps stores to `this`
+    ...mapWritableState(useSettingsStore, ['settings']),
+    ...mapState(useUserStore, ['whoami']),
+    ...mapState(useMapStore, { mapReady: 'ready' }),
+    ...mapState(useStateStore, ['showHints']),
+
+    // Store references for sub-components/tools
+    infoStore() {
+      return useInfoStore();
     },
-    whoami() {
-      return useUserStore().whoami;
-    },
-    profile: function () {
-      return this.whoami ? this.whoami['bushfire']['profile'] : null;
-    },
-    measure: function () {
-      return useMeasureStore().component;
-    },
-    info: function () {
-      return useInfoStore().component;
-    },
-    annotations: function () {
-      return useAnnotationsStore().component;
-    },
-    export: function () {
+    exportComponent() {
       return useExportStore().component;
     },
-    drawinglogs: function () {
-      return this.annotations?.drawinglogs;
+    annotationsComponent() {
+      return useAnnotationsStore().component;
     },
-    mapReady() {
-      return useMapStore().ready;
+    olMapReady() {
+      return useMapStore().olMapReady;
     },
-    map: function () {
+    mapComponent() {
       return useMapStore().component;
     },
-    settings() {
-      return useSettingsStore();
-    },
-    state() {
-      return useStateStore();
-    },
     undoLimit() {
-      return this.settings?.undoLimit;
+      return this.settings?.undoLimit ?? 0;
     },
-    lengthUnit() {
-      return this.settings?.lengthUnit;
-    },
-    areaUnit() {
-      return this.settings?.areaUnit;
-    },
-    rightHandTools() {
-      return this.settings?.rightHandTools;
-    },
-    measureFeature() {
-      return this.settings?.measureFeature;
-    },
-    overviewMap() {
-      return this.settings?.overviewMap;
-    },
-    graticule() {
-      return this.settings?.graticule;
-    },
-    showHints() {
-      return this.state?.showHints;
-    },
-    undoLimitDesc: function () {
-      return (
-        (this.configuredUndoLimit < 0
-          ? 'Off'
-          : this.configuredUndoLimit === 0
-            ? 'Unlimited'
-            : this.configuredUndoLimit) +
-        '/' +
-        (this.undoLimit < 0
-          ? 'Off'
-          : this.undoLimit === 0
-            ? 'Unlimited'
-            : this.undoLimit)
-      );
-    },
-    configuringUndoLimit: {
-      get: function () {
-        return this.configuredUndoLimit;
-      },
-      set: function (val) {
-        var vm = this;
-        if (val < 0) {
-          val = -1;
-        }
-        this.configuredUndoLimit = val;
-        this._changeUndoLimit =
-          vm._changeUndoLimit ||
-          debounce(function () {
-            vm.drawinglogs.size = this.configuredUndoLimit;
-          }, 5000);
-        this._changeUndoLimit();
-      },
-    },
-    undoEnabled: function () {
+    undoEnabled() {
       return this.configuredUndoLimit >= 0;
     },
-    hoverInfoSwitchable: function () {
-      return this.annotations.tool && this.annotations.tool.name === 'Pan';
-    },
-    hoverInfo: function () {
-      return this.map ? this.info.enabled : false;
+    undoLimitDesc() {
+      const format = (v) => (v < 0 ? 'Off' : v === 0 ? 'Unlimited' : v);
+      return `${format(this.configuredUndoLimit)}/${format(this.undoLimit)}`;
     },
   },
   watch: {
+    // 1. Single watcher that auto-saves when ANY setting changes (replaces saveState in template)
+    settings: {
+      deep: true,
+      handler() {
+        this.debouncedSaveState();
+      },
+    },
     mapReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this._trackingInitialized) {
+        if (ready && !this.mapElementsInitialised) {
           this.initialiseMapElements();
         }
       },
     },
-    rightHandTools: function (newValue) {
-      this.showRightHandTools(newValue);
+    'settings.showRightHandTools'(show) {
+      this.applyRightHandTools(show);
     },
-    overviewMap: function (newValue) {
+    'settings.overviewMap'(newValue) {
       this.showOverviewMap(newValue);
     },
-    showHints: function () {
+    showHints() {
       const { setHintsHeight } = useLayout();
-
-      this.$nextTick(function () {
-        setHintsHeight();
-      });
+      this.$nextTick(() => setHintsHeight());
+    },
+    configuredUndoLimit(val) {
+      this.debouncedSetUndoSize(val < 0 ? -1 : val);
     },
   },
   mounted() {
-    this.settingStatus = this.loading.register(
-      'setting',
-      'SystemSetting Component',
-    );
     this.configuredUndoLimit = this.undoLimit;
-
-    this.settingStatus.phaseBegin(
-      'gk-postinit',
-      80,
-      "Listen 'gk-postinit' event",
-      true,
-      true,
-    );
     useSystemSettingStore().setComponent(this);
   },
   methods: {
     takeTour() {
       useTour().takeTour();
     },
-    initialiseMapElements() {
-      this.showOverviewMap(this.overviewMap);
-      this.showRightHandTools(this.rightHandTools);
-    },
-    logout: function () {
-      document.location = '/logout';
-    },
-    setup: function () {
-      this.annotations.setTool();
-    },
-    saveState: function (wait) {
-      var vm = this;
-      wait = wait || 1;
-      this._saveState =
-        this._saveState ||
-        debounce(function () {
-          vm.export.saveState();
-        }, wait);
-
-      this._saveState.call({ wait: wait });
-    },
-    enableUndo: function (enable) {
-      if (enable) {
-        this.configuringUndoLimit = this.undoLimit < 0 ? 0 : this.undoLimit;
-      } else {
-        this.configuringUndoLimit = -1;
+    debouncedSaveState: debounce(function () {
+      this.exportComponent?.saveState?.();
+    }, 300),
+    debouncedSetUndoSize: debounce(function (limit) {
+      if (this.annotationsComponent?.drawinglogs) {
+        this.annotationsComponent.drawinglogs.size = limit;
       }
+    }, 500),
+    initialiseMapElements() {
+      this.showOverviewMap(this.settings.overviewMap);
+      this.applyRightHandTools(this.settings.showRightHandTools);
+      this.mapElementsInitialised = true;
     },
-    toggleRightHandTools: function (ev) {
-      var vm = this;
-      vm.rightHandTools = ev.target.checked;
-      this.saveState();
-    },
-    showRightHandTools: function (show) {
-      var vm = this;
-      $.each(vm.map.mapControls, function (key) {
-        if (
-          [
-            'overviewMap',
-            'fullScreen',
-            'search',
-            'mousePosition',
-            'attribution',
-          ].indexOf(key) < 0
-        ) {
-          vm.map.enableControl(key, show);
+    applyRightHandTools(show) {
+      if (!this.mapComponent?.mapControls) {
+        return;
+      }
+
+      const excluded = [
+        'overviewMap',
+        'fullScreen',
+        'search',
+        'mousePosition',
+        'attribution',
+      ];
+
+      Object.keys(this.mapComponent.mapControls).forEach((key) => {
+        if (!excluded.includes(key)) {
+          this.mapComponent.enableControl(key, show);
         }
       });
     },
-    toggleGraticule: function (ev) {
-      this.graticule = ev.target.checked;
-      this.saveState();
-    },
-    toggleShowHints: function () {
-      this.showHints = !this.showHints;
-      //this.saveState()
-    },
-    toggleHoverInfo: function (ev) {
-      this.info.hoverInfo = ev.target.checked;
-      this.saveState();
-    },
-    toggleMeasureFeature: function (ev) {
-      this.measureFeature = ev.target.checked;
-      this.export.saveState();
-    },
-    toggleOverviewMap: function () {
-      this.overviewMap = !this.overviewMap;
-      this.export.saveState();
-    },
-    showOverviewMap: function (show) {
-      if (show) {
-        this.map.getControl('overviewMap').setCollapsed(false);
+    /**
+     * Toggles the visibility of the overview map control on the map.
+     *
+     * @param {boolean} show - Whether to display the overview map.
+     * @returns {void}
+     */
+    showOverviewMap(show) {
+      const map = this.mapComponent;
+      if (!map) {
+        return;
       }
-      this.map.enableControl('overviewMap', show);
+      if (show) {
+        map.getControl?.('overviewMap')?.setCollapsed(false);
+      }
+      map.enableControl?.('overviewMap', show);
     },
-    reset: async function () {
+    enableUndo(enable) {
+      this.configuredUndoLimit = enable
+        ? this.undoLimit < 0
+          ? 0
+          : this.undoLimit
+        : -1;
+    },
+    async reset() {
       if (
         window.confirm(
           'This will clear all of your selected layers and drawings. Are you sure?',
         )
       ) {
-        this.state.resetState();
-
-        // TODO:
-        // Legacy reset wrote only { settings: persistentData.settings }
-        // to sssOfflineStore and relied on startup logic to rebuild all
-        // other state from defaults.
-        //
-        // We now reset stateStore and persist via saveState().
-        // Verify this produces equivalent behaviour and that no settings
-        // or other persistent data are lost during reload.
-
-        await this.export.saveState();
-
-        document.location.reload();
+        useStateStore().resetState();
+        await this.exportComponent.saveState?.();
+        window.location.reload();
       }
     },
+
     async resetSettings() {
-      if (
-        window.confirm(
-          'This will clear all customised settings and reset to system default settings. Are you sure?',
-        )
-      ) {
-        this.settings.resetSettings();
-
-        // TODO:
-        // Verify legacy behaviour is preserved.
-        // Legacy settings were stored inside persistentData.settings,
-        // whereas settings now live in a dedicated Pinia store.
-        // Confirm saveState() persists the settings store correctly.
-
-        await this.export.saveState();
+      if (window.confirm('Reset all customised settings to system default?')) {
+        useSettingsStore().resetSettings();
+        await this.exportComponent.saveState?.();
       }
     },
   },

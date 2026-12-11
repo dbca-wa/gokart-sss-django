@@ -290,6 +290,7 @@ import { debounce } from 'lodash-es';
 
 import Collection from 'ol/Collection';
 
+import Text from 'ol/style/Text';
 import Style from 'ol/style/Style';
 import Fill from 'ol/style/Fill';
 import Stroke from 'ol/style/Stroke';
@@ -318,24 +319,24 @@ import env from '@/config/env';
 
 export default {
   store: {
-    hotspotLabels: true, //boolean defining whether to show labels (can be later changed to use settings.
     hintsHeight: 'layout.hintsHeight',
     screenHeight: 'layout.screenHeight',
     leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
     activeMenu: 'activeMenu',
-    whoami: 'whoami',
   },
   components: {
     DateTimeInput,
   },
-  data: function () {
+  data () {
     return {
+      thermalComponentInitialised: false,
       clicked: false,
       showFlightFootprint: false,
       showRawImageMosaic: false,
       showDateRange: false,
       showEmailComposer: false,
       flights: [],
+      footprintList: null,
       //clippedOnly: false,
       search: '',
       groupFilter: '',
@@ -371,56 +372,56 @@ export default {
     activeReady() {
       return useActiveStore().ready;
     },
-    active: function () {
+    active () {
       return useActiveStore()?.component;
     },
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
-    annotations: function () {
+    annotations () {
       return this.annotationsReady ? useAnnotationsStore().component : null;
     },
     mapAndAnnotationsReady() {
       return this.mapReady && this.annotationsReady;
     },
-    info: function () {
+    info () {
       return useInfoStore().component;
     },
-    systemsetting: function () {
+    systemsetting () {
       return useSystemSettingStore();
     },
-    setting() {
+    settings() {
       return useSettingsStore();
     },
     viewportOnly() {
-      return this.setting?.viewportOnly;
+      return this.settings?.settings.viewportOnly;
     },
-    catalogue: function () {
+    catalogue () {
       return useCatalogueStore().component;
     },
-    export: function () {
-      return useExportStore().comp;
+    export () {
+      return useExportStore().component;
     },
-    loading: function () {
+    loading () {
       return useLoadingStore();
     },
-    selectedFeatures: function () {
+    selectedFeatures () {
       return this.annotations?.getSelectedFeatures('thermal');
     },
-    selectedFeaturesSize: function () {
+    selectedFeaturesSize () {
       return this.selectRevision && this.selectedFeatures.getLength();
     },
     /*queryThermalDateRangeDisabled: function() {
         return !(this.selectRevision && this.selectedFeatures && this.selectedFeatures.getLength() && this.thermalFromDate !== "")
       },*/
-    hotspotLayer: function () {
+    hotspotLayer () {
       return this.catalogue.getLayer('hotspots:hotspot_centroids');
     },
-    hotspotMapLayer: function () {
+    hotspotMapLayer () {
       return this.map ? this.map.getMapLayer(this.hotspotLayer) : undefined;
     },
     //based on the much more complex bfrsStyleFunc, may be overcomplex
-    hotspotStyleFunc: function () {
+    hotspotStyleFunc () {
       // TODO: Legacy code cached the generated style function on
       // this._hotspotStyleFunc. Computed properties should not mutate
       // component state. Verify whether caching is still required once
@@ -454,17 +455,17 @@ export default {
       }.call(this);
     },
 
-    flightFootprintLayer: function () {
+    flightFootprintLayer () {
       return this.catalogue.getLayer('hotspots:hotspot_flight_footprints');
     },
 
-    flightFootprintMapLayer: function () {
+    flightFootprintMapLayer () {
       return this.map
         ? this.map.getMapLayer(this.flightFootprintLayer)
         : undefined;
     },
 
-    footprintStyle: function () {
+    footprintStyle () {
       return new Style({
         stroke: new Stroke({
           width: 5,
@@ -482,7 +483,7 @@ export default {
     //   return client;
     // },
 
-    featurelist: function () {
+    featurelist () {
       try {
         //return this.revision && this.featureList.getArray().sort(function(a, b){return a.get('hotspotNo') - b.get('hotspotNo')})
         if (this.showHotspotImages) {
@@ -494,14 +495,14 @@ export default {
       }
     },
 
-    featurelistSize: function () {
+    featurelistSize () {
       try {
         return this.revision && this.featureList.getLength();
       } catch {
         return 0;
       }
     },
-    hasFeatureFilter: function () {
+    hasFeatureFilter () {
       //prob replace with a hasDateFilter function based on whether a date or date range is specified
       return this.search && this.search.trim() ? true : false;
     },
@@ -519,8 +520,8 @@ export default {
 
       return moment(this.thermalToDate).format('YYYY-MM-DDTHH:mm');
     },
-    invalidDateFilter: function () {
-      var invalid = true;
+    invalidDateFilter () {
+      let invalid = true;
       if (!this.showDateRange) {
         if (
           this.thermalSingleDate != undefined &&
@@ -537,28 +538,28 @@ export default {
           invalid = false;
         }
         if (this.thermalDateRange == '-1') {
-          var startDatetime = this.thermalFromDate
+          const startDatetime = this.thermalFromDate
             .replace(/-/g, '')
             .replace(' ', '_')
             .replace(':', '');
-          var endDatetime = this.thermalToDate
+          let endDatetime = this.thermalToDate
             .replace(/-/g, '')
             .replace(' ', '_')
             .replace(':', '');
           if (endDatetime == '') {
             endDatetime = moment().format('YYYYMMDD_HHmm');
           }
-          var startYear = parseInt(startDatetime.substring(0, 4));
-          var startMonth = parseInt(startDatetime.substring(4, 6)) - 1;
-          var startDay = startDatetime.substring(6, 8);
-          var startHr = startDatetime.substring(9, 11);
-          var startMin = startDatetime.substring(11, 13);
-          var endYear = parseInt(endDatetime.substring(0, 4));
-          var endMonth = parseInt(endDatetime.substring(4, 6)) - 1;
-          var endDay = endDatetime.substring(6, 8);
-          var endHr = endDatetime.substring(9, 11);
-          var endMin = endDatetime.substring(11, 13);
-          var start = new Date(
+          const startYear = parseInt(startDatetime.substring(0, 4));
+          const startMonth = parseInt(startDatetime.substring(4, 6)) - 1;
+          const startDay = startDatetime.substring(6, 8);
+          const startHr = startDatetime.substring(9, 11);
+          const startMin = startDatetime.substring(11, 13);
+          const endYear = parseInt(endDatetime.substring(0, 4));
+          const endMonth = parseInt(endDatetime.substring(4, 6)) - 1;
+          const endDay = endDatetime.substring(6, 8);
+          const endHr = endDatetime.substring(9, 11);
+          const endMin = endDatetime.substring(11, 13);
+          const start = new Date(
             startYear,
             startMonth,
             startDay,
@@ -566,8 +567,8 @@ export default {
             startMin,
             0,
           );
-          var end = new Date(endYear, endMonth, endDay, endHr, endMin, 0);
-          var timeDiff = end - start;
+          const end = new Date(endYear, endMonth, endDay, endHr, endMin, 0);
+          const timeDiff = end - start;
           if (timeDiff <= 259200000) {
             invalid = false;
           } //25... is number of millisec in 72 hr
@@ -580,55 +581,42 @@ export default {
     mapAndAnnotationsReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this._thermalInitialised) {
+        if (ready && !this.thermalComponentInitialised) {
           this.initialiseThermal();
         }
       },
     },
-    thermalDateRange: function () {
+    thermalDateRange () {
       this.changeThermalDateRange();
     },
   },
   mounted() {
-    var vm = this;
-    this.thermalStatus = this.loading.register(
-      'thermal',
-      'Thermal Imaging Component',
-    );
+    const vm = this;
     vm.featureList = new Collection();
-    vm._footprintlist = new Collection();
-
-    this.thermalStatus.phaseBegin('initialize', 20, 'Initialize');
+    vm.footprintList = new Collection();
 
     this.changeThermalDateRange();
 
-    this.thermalStatus.phaseBegin(
-      'load_hotspots',
-      30,
-      'Load hotspots',
-      false,
-      true,
-    );
     useStateStore().fixedLayers.push({
       //   type: 'WFSLayer',
       type: 'ImageLayer',
       name: 'Thermal Imaging Hotspots',
       id: 'hotspots:hotspot_centroids',
       features: vm.featureList,
-      getFeatureInfo: function (f) {
+      getFeatureInfo (f) {
         return {
           flight_datetime: f.get('flight_datetime'),
           hotspot_no: f.get('hotspotNo'),
           images: f.get('images'),
         };
       },
-      onerror: function (status, message) {
-        this.thermalStatus.phaseFailed(
+      onerror (status, message) {
+        this.thermalStatus.failedMessage(
           'load_hotspots',
-          status + ' : ' + message,
+          `${status  } : ${  message}`,
         );
       },
-      onload: function (loadType, vectorSource, features) {
+      onload (loadType, vectorSource, features) {
         vm.features.clear();
         vm.updateFeatureFilter(0);
         vm.features.extend(features.sort(vm.featureOrder));
@@ -647,11 +635,11 @@ export default {
 					  })
 			  }*/
 
-        $.each(features, function (index, feature) {
+        $.each(features, (index, feature) => {
           //var hotspotNo = feature.get('hotspot_no').toString()
           //feature.setStyle(s(hotspot_no))
-          var imagesString = feature.get('images');
-          var imagesArray = imagesString.split(',');
+          const imagesString = feature.get('images');
+          const imagesArray = imagesString.split(',');
           feature.shortImages = imagesArray;
         });
       },
@@ -661,22 +649,22 @@ export default {
       type: 'WFSLayer',
       name: 'Thermal Imaging Flight Footprints',
       id: 'hotspots:hotspot_flight_footprints',
-      features: vm._footprintlist,
-      getFeatureInfo: function (f) {
+      features: vm.footprintList,
+      getFeatureInfo (f) {
         return { flight_datetime: f.get('flight_datetime') };
       },
-      onerror: function (status, message) {
-        this.thermalStatus.phaseFailed(
+      onerror (status, message) {
+        this.thermalStatus.failedMessage(
           'load_hotspots',
-          status + ' : ' + message,
+          `${status  } : ${  message}`,
         );
       },
-      onload: function (loadType, vectorSource, features) {
+      onload (loadType, vectorSource, features) {
         vm.footprints.clear();
         vm.footprints.extend(features);
         vm.updateFootprintFilter(0);
 
-        $.each(features, function (index, feature) {
+        $.each(features, (index, feature) => {
           feature.setStyle(
             new Style({
               stroke: new Stroke({
@@ -688,36 +676,24 @@ export default {
         });
       },
     });
-
-    this.thermalStatus.phaseEnd('load_hotspots');
-
-    this.thermalStatus.phaseEnd('initialize');
-
-    this.thermalStatus.phaseBegin('gk-init', 30, "Listen 'gk-init' event");
   },
   methods: {
     initialiseThermal() {
       const vm = this;
-
-      this._thermalInitialised = true;
-
-      this.thermalStatus.phaseEnd('gk-init');
-
-      this.thermalStatus.phaseBegin('attach_events', 10, 'Attach events');
-
-      vm.map.olMap.getView().on('propertychange', function () {
+      this.thermalComponentInitialised = true;
+      vm.map.olMap.getView().on('propertychange', () => {
         vm.updateViewport();
       });
 
-      vm.selectedFeatures.on('add', function () {
+      vm.selectedFeatures.on('add', () => {
         vm.selectRevision += 1;
       });
 
-      vm.selectedFeatures.on('remove', function () {
+      vm.selectedFeatures.on('remove', () => {
         vm.selectRevision += 1;
       });
 
-      vm.map.olMap.on('removeLayer', function (ev) {
+      vm.map.olMap.on('removeLayer', (ev) => {
         if (ev.mapLayer.get('id') === 'hotspots:hotspot_centroids') {
           vm.features.clear();
           vm.featureList.clear();
@@ -725,11 +701,11 @@ export default {
           ev.mapLayer.get('id') === 'hotspots:hotspot_flight_footprints'
         ) {
           vm.footprints.clear();
-          vm._footprintlist.clear();
+          vm.footprintList.clear();
         }
       });
 
-      vm._resolutionChanged = debounce(function () {
+      vm._resolutionChanged = debounce(() => {
         vm.featureLabelDisabled =
           vm.map.olMap.getView().getResolution() >= 0.003;
 
@@ -738,24 +714,20 @@ export default {
 
       vm._resolutionChanged();
 
-      vm.map.olMap.getView().on('change:resolution', function () {
+      vm.map.olMap.getView().on('change:resolution', () => {
         vm._resolutionChanged();
       });
 
-      this.thermalStatus.phaseEnd('attach_events');
-
-      this.thermalStatus.phaseBegin('init_tools', 10, 'Initialize tools');
-
-      $.each([vm.annotations.ui.defaultPan], function (index, t) {
+      $.each([vm.annotations.ui.defaultPan], (index, t) => {
         t.scope = t.scope || [];
         t.scope.push('thermal');
       });
 
-      vm.tools = vm.annotations.tools.filter(function (t) {
-        return t.scope && t.scope.indexOf('thermal') >= 0;
+      vm.tools = vm.annotations.tools.filter((t) => {
+        return t.scope && t.scope.includes('thermal');
       });
 
-      var tools = [
+      const tools = [
         {
           name: 'Thermal Imaging Select',
           label: 'Select',
@@ -766,27 +738,27 @@ export default {
           interactions: [
             vm.annotations.dragSelectInterFactory({
               listeners: {
-                selected: function () {
+                selected () {
                   vm.scrollToSelected();
                 },
               },
             }),
             vm.annotations.polygonSelectInterFactory({
               listeners: {
-                selected: function () {
+                selected () {
                   vm.scrollToSelected();
                 },
               },
             }),
             vm.annotations.selectInterFactory({
               listeners: {
-                selected: function () {
+                selected () {
                   vm.scrollToSelected();
                 },
               },
             }),
           ],
-          onSet: function () {
+          onSet () {
             vm.annotations.ui.dragSelectInter.setMulti(true);
             vm.annotations.ui.selectInter.setMulti(true);
           },
@@ -804,13 +776,11 @@ export default {
         },
       ];
 
-      tools.forEach(function (tool) {
+      tools.forEach((tool) => {
         vm.annotations.tools.push(tool);
       });
-
-      this.thermalStatus.phaseEnd('init_tools');
     },
-    adjustHeight: function () {
+    adjustHeight () {
       if (this.activeMenu === 'thermal') {
         $('#hotspot-list').height(
           (this.screenHeight -
@@ -821,12 +791,12 @@ export default {
         );
       }
     },
-    changeThermalDateRange: function () {
+    changeThermalDateRange () {
       if (this.thermalDateRange === '-1') {
         //customized
         if (!this.thermalFromDate) {
           //fromDate is null, set to default value "Last 24 hours"
-          let range = getDateRange(21024, 'YYYY-MM-DD HH:mm');
+          const range = getDateRange(21024, 'YYYY-MM-DD HH:mm');
           this.thermalFromDate = range[0] || '';
           if ((range[1] || '') !== this.thermalToDate) {
             this.thermalToDate = range[1] || '';
@@ -838,29 +808,29 @@ export default {
           this.changeThermalToDate();
         }
       } else {
-        let range = getDateRange(this.thermalDateRange, 'YYYY-MM-DD HH:mm');
+        const range = getDateRange(this.thermalDateRange, 'YYYY-MM-DD HH:mm');
         this.thermalFromDate = range[0] || '';
         this.thermalToDate = range[1] || '';
       }
     },
 
-    hasDateFilter: function () {
-      var dateFilterSpecified = false;
+    hasDateFilter () {
+      let dateFilterSpecified = false;
       if (this.showDateRange || this.thermalSingleDate != undefined) {
         dateFilterSpecified = true;
       }
       return dateFilterSpecified;
     },
 
-    showFeature: function (feat) {
+    showFeature (feat) {
       return this.revision && (!this.viewportOnly || feat.inViewport);
     },
 
-    scrollToSelected: function () {
-      if (this.selectedFeatures.getLength() === 0) return;
-      var index = -1;
+    scrollToSelected () {
+      if (this.selectedFeatures.getLength() === 0) {return;}
+      let index = -1;
 
-      for (var i = 0; i < this.featureList.getLength(); i++) {
+      for (let i = 0; i < this.featureList.getLength(); i++) {
         if (this.showFeature(this.featureList.item(i))) {
           index += 1;
           if (this.featureList.item(i) === this.selectedFeatures.item(0)) {
@@ -869,7 +839,7 @@ export default {
         }
       }
       if (index >= 0) {
-        var listElement = document.getElementById('hotspot-list');
+        const listElement = document.getElementById('hotspot-list');
         if (index < listElement.children.length) {
           listElement.scrollTop +=
             listElement.children[index].getBoundingClientRect().top -
@@ -878,7 +848,7 @@ export default {
       }
     },
 
-    toggleSelect: function (f) {
+    toggleSelect (f) {
       if (this.isFeatureSelected(f)) {
         this.selectedFeatures.remove(f);
       } else {
@@ -886,17 +856,17 @@ export default {
       }
     },
 
-    toggleViewportOnly: function () {
+    toggleViewportOnly () {
       this.viewportOnly = !this.viewportOnly;
       this.export.saveState();
     },
-    toggleFlightFootprint: function () {
+    toggleFlightFootprint () {
       this.showFlightFootprint = !this.showFlightFootprint;
       this.export.saveState();
-      var map = this.map;
+      const {map} = this;
       // Check if footprints layer already loaded
-      var hotspotsLoaded = false;
-      map.olMap.getLayers().forEach(function (layer) {
+      let hotspotsLoaded = false;
+      map.olMap.getLayers().forEach((layer) => {
         if (layer.get('name') === 'Thermal Imaging Flight Footprints') {
           // TODO: Resolve unused variable
           // toggleFlightFootprint = true
@@ -907,9 +877,9 @@ export default {
       });
       if (hotspotsLoaded && this.showFlightFootprint) {
         this.flightFootprintLayer.style = this.footprintStyle;
-        var footprintOLLayer = map['createWFSLayer'](this.flightFootprintLayer);
-        var ThermalImagingFlightFootprintsExists = false;
-        map.olMap.getLayers().forEach(function (layer) {
+        const footprintOLLayer = map['createWFSLayer'](this.flightFootprintLayer);
+        let ThermalImagingFlightFootprintsExists = false;
+        map.olMap.getLayers().forEach((layer) => {
           if (layer.get('name') === 'Thermal Imaging Flight Footprints') {
             ThermalImagingFlightFootprintsExists = true;
           }
@@ -920,26 +890,26 @@ export default {
           footprintOLLayer.refresh();
         }
       } else if (hotspotsLoaded && !this.showFlightFootprint) {
-        map.olMap.getLayers().forEach(function (layer) {
+        map.olMap.getLayers().forEach((layer) => {
           if (layer.get('name') === 'Thermal Imaging Flight Footprints') {
             map.olMap.removeLayer(layer);
           }
         });
       }
     },
-    toggleRawImageMosaic: function () {
+    toggleRawImageMosaic () {
       this.showRawImageMosaic = !this.showRawImageMosaic;
       this.export.saveState();
 
-      var vm = this;
-      var map = this.map;
+      const vm = this;
+      const {map} = this;
       // Check if mosaic layer already loaded
       // TODO fix unused variable
       // var mosaicLoaded;
-      var hotspotsLoaded = this.isFeatureSelected;
-      var mosaicPosition = null;
+      let hotspotsLoaded = this.isFeatureSelected;
+      let mosaicPosition = null;
 
-      map.olMap.getLayers().forEach(function (layer) {
+      map.olMap.getLayers().forEach((layer) => {
         if (layer.get('name') === 'Flight mosaics') {
           // TODO: Resolve unused variable
           // mosaicLoaded = true
@@ -948,7 +918,7 @@ export default {
           mosaicPosition = map.olMap
             .getLayers()
             .getArray()
-            .findIndex(function (l) {
+            .findIndex((l) => {
               return l === layer;
             });
           hotspotsLoaded = true;
@@ -965,14 +935,14 @@ export default {
 			var mosaicLayersOLLayer = map['createWMSLayer'](mosaicLayers, position)*/
         // map.olMap.addLayer(mosaicLayersOLLayer)
         // mosaicLayersOLLayer.refresh()
-        var dateInfo = this.getDateInfoForMosaics(vm);
+        const dateInfo = this.getDateInfoForMosaics(vm);
         if (mosaicPosition && dateInfo.length > 0) {
           map['createWMSLayer'](mosaicPosition, dateInfo);
         }
         // map.olMap.addLayer(mosaicPositionOLLayer)
         // mosaicPositionOLLayer.refresh()
       } else if (hotspotsLoaded && !this.showRawImageMosaic) {
-        map.olMap.getLayers().forEach(function (layer) {
+        map.olMap.getLayers().forEach((layer) => {
           if (layer) {
             if (layer.get('name') === 'Flight mosaics') {
               map.olMap.removeLayer(layer);
@@ -982,7 +952,7 @@ export default {
       }
     },
 
-    toggleDateRange: function () {
+    toggleDateRange () {
       this.thermalSingleDate = undefined;
       if (this.showDateRange) {
         ((this.thermalFromDate = undefined), (this.thermalToDate = undefined));
@@ -994,20 +964,20 @@ export default {
       }
     },
 
-    isFeatureSelected: function (f) {
+    isFeatureSelected (f) {
       return (
-        this.selectedFeatures.getArray().findIndex(function (o) {
+        this.selectedFeatures.getArray().findIndex((o) => {
           return f === o;
         }) >= 0
       );
     },
 
-    updateCQLFilter: function (wait) {
-      var vm = this;
+    updateCQLFilter (wait) {
+      const vm = this;
       if (!vm._updateCQLFilter) {
-        vm._updateCQLFilter = debounce(function () {
+        vm._updateCQLFilter = debounce(() => {
           try {
-            var cqlFilter = '';
+            const cqlFilter = '';
             if (cqlFilter === vm.hotspotLayer.cql_filter) {
               //filter not changed
               return;
@@ -1026,18 +996,18 @@ export default {
       } else if (wait === undefined || wait === null) {
         vm._updateCQLFilter();
       } else {
-        vm._updateCQLFilter.call({ wait: wait });
+        vm._updateCQLFilter.call({ wait });
       }
     },
 
-    getDateInfoForMosaics: function (vm) {
-      var dateInfo = [];
+    getDateInfoForMosaics (vm) {
+      const dateInfo = [];
       if (vm.showDateRange) {
-        var start = vm.thermalFromDate
+        const start = vm.thermalFromDate
           .replace(/-/g, '')
           .replace(' ', '_')
           .replace(':', '');
-        var end = vm.thermalToDate
+        const end = vm.thermalToDate
           .replace(/-/g, '')
           .replace(' ', '_')
           .replace(':', '');
@@ -1048,34 +1018,34 @@ export default {
           dateInfo.push(end);
         }
       } else if (vm.thermalSingleDate != undefined) {
-        var singleDate = vm.thermalSingleDate.replace(/-/g, '');
+        const singleDate = vm.thermalSingleDate.replace(/-/g, '');
         dateInfo.push(singleDate);
       }
       return dateInfo;
     },
 
-    removeHotspotList: function () {
-      var hotspotButtons = document
+    removeHotspotList () {
+      const hotspotButtons = document
         .getElementById('hotspot-list')
         .querySelectorAll('.collapsible');
-      hotspotButtons.forEach(function (button) {
+      hotspotButtons.forEach((button) => {
         // button.parentNode.remove()
         button.parentNode.style.display = 'none';
       });
     },
 
-    removeImages: function () {
+    removeImages () {
       this.isHotspotImageON = false;
-      var hotspotButtons =
+      const hotspotButtons =
         (this.map,
         document
           .getElementById('hotspot-list')
           .querySelectorAll('.collapsible'));
-      var i = 0;
+      let i = 0;
       return (
-        hotspotButtons.forEach(function (button) {
+        hotspotButtons.forEach((button) => {
           'block' === button.nextElementSibling.style.display &&
-            (setTimeout(function () {
+            (setTimeout(() => {
               button.click();
             }, 10),
             (i += 1));
@@ -1084,44 +1054,44 @@ export default {
       );
     },
 
-    loadHotspotLayers: function () {
+    loadHotspotLayers () {
       if (this.invalidDateFilter) {
         return;
       }
       this.showHotspotImages = false;
-      var _this = this;
-      var vm = this;
+      const _this = this;
+      const vm = this;
 
       vm.featureList.clear();
       vm.setExtentFeatureSize();
-      var cqlFilter = '';
-      var fromDate;
-      var toDate;
+      let cqlFilter = '';
+      let fromDate;
+      let toDate;
       if (vm.hasDateFilter()) {
         if (vm.thermalSingleDate != undefined) {
-          var singleDate = vm.thermalSingleDate.replace(/-/g, '');
+          const singleDate = vm.thermalSingleDate.replace(/-/g, '');
           cqlFilter =
-            "strStartsWith(flight_datetime,'" + singleDate + "')=true";
+            `strStartsWith(flight_datetime,'${  singleDate  }')=true`;
         } else if (vm.thermalToDate == '') {
           fromDate = vm.thermalFromDate.replace(/-/g, '');
-          cqlFilter = "flight_datetime>'" + fromDate + "'";
+          cqlFilter = `flight_datetime>'${  fromDate  }'`;
         } else {
           toDate = vm.thermalToDate.replace(/-/g, '');
           fromDate = vm.thermalFromDate.replace(/-/g, '');
           cqlFilter =
-            "flight_datetime between '" + fromDate + "' and '" + toDate + "'";
+            `flight_datetime between '${  fromDate  }' and '${  toDate  }'`;
         }
       }
-      var map = vm.map;
-      var imagesRemoved = vm.removeImages();
-      var timeout = 10 * imagesRemoved;
-      setTimeout(function () {
+      const {map} = vm;
+      const imagesRemoved = vm.removeImages();
+      const timeout = 10 * imagesRemoved;
+      setTimeout(() => {
         map.olMap
           .getLayers()
           .getArray()
           .slice()
-          .forEach(function (layer) {
-            var layerName = layer.get('name');
+          .forEach((layer) => {
+            const layerName = layer.get('name');
 
             //"Thermal Imaging Flight Footprints"===layer.get("name")&&map.olMap.removeLayer(layer),"Flight mosaics"===layer.get("name")&&map.olMap.removeLayer(layer)
             // if (layer.get("name") == "Thermal Imaging Hotspots"){
@@ -1140,7 +1110,7 @@ export default {
         //Use footprint to set extent,then remove
         vm.flightFootprintLayer.hotspotFilter = cqlFilter;
         vm.flightFootprintLayer.style = vm.footprintStyle;
-        var footprintOLLayer = map.createWFSLayer(vm.flightFootprintLayer);
+        const footprintOLLayer = map.createWFSLayer(vm.flightFootprintLayer);
         map.olMap.addLayer(footprintOLLayer);
         footprintOLLayer.refresh();
 
@@ -1148,14 +1118,14 @@ export default {
           .getLayers()
           .getArray()
           .slice()
-          .forEach(function (layer) {
+          .forEach((layer) => {
             if (layer.get('name') == 'Thermal Imaging Flight Footprints') {
               map.olMap.removeLayer(layer);
             }
           });
-        var insertPosition = map.olMap.getLayers().getArray().length;
+        const insertPosition = map.olMap.getLayers().getArray().length;
         map.createWMSLayerHotspots(cqlFilter, insertPosition);
-        var mosaicPosition = insertPosition;
+        const mosaicPosition = insertPosition;
 
         if (vm.showFlightFootprint) {
           //vm.flightFootprintLayer.style = vm.footprintStyle
@@ -1164,13 +1134,13 @@ export default {
         }
 
         if (vm.showRawImageMosaic) {
-          var dateInfo = _this.getDateInfoForMosaics(vm);
+          const dateInfo = _this.getDateInfoForMosaics(vm);
           map.createWMSLayer(mosaicPosition, dateInfo);
         }
-        var hotspotOLLayer = map.createWFSLayer(vm.hotspotLayer);
+        const hotspotOLLayer = map.createWFSLayer(vm.hotspotLayer);
         hotspotOLLayer
           .getSource()
-          .retrieveFeatures(cqlFilter, function (features) {
+          .retrieveFeatures(cqlFilter, (features) => {
             vm.features.clear();
             vm.updateFeatureFilter(0);
             vm.features.extend(features.sort(vm.featureOrder));
@@ -1183,7 +1153,7 @@ export default {
       }, timeout);
     },
 
-    clearHotspotLayers: function () {
+    clearHotspotLayers () {
       this.showHotspotImages = false;
       this.removeImages();
       this.removeHotspotLayers();
@@ -1193,19 +1163,19 @@ export default {
       }, 100);
     },
 
-    featureFilter: function (f) {
-      var search = this.search ? this.search.toLowerCase().trim() : '';
-      var found =
+    featureFilter (f) {
+      const search = this.search ? this.search.toLowerCase().trim() : '';
+      const found =
         !search ||
-        this.fields.some(function (key) {
-          return ('' + f.get(key)).toLowerCase().indexOf(search) > -1;
+        this.fields.some((key) => {
+          return (`${  f.get(key)}`).toLowerCase().includes(search);
         });
       return found;
     },
 
-    featureOrder: function (a, b) {
-      var as = [a.get('flight_datetime'), a.get('hotspot_no')];
-      var bs = [b.get('flight_datetime'), b.get('hotspot_no')];
+    featureOrder (a, b) {
+      const as = [a.get('flight_datetime'), a.get('hotspot_no')];
+      const bs = [b.get('flight_datetime'), b.get('hotspot_no')];
       if (as[0] < bs[0]) {
         return 1;
       } else if (as[0] > bs[0]) {
@@ -1219,37 +1189,37 @@ export default {
     },
 
     //filter the loaded hotspot features
-    updateFeatureFilter: function (wait) {
-      var vm = this;
+    updateFeatureFilter (wait) {
+      const vm = this;
       vm.flights = [];
       if (!vm._updateFeatureFilter) {
-        vm._updateFeatureFilter = debounce(function () {
-          var list = vm.features.getArray();
+        vm._updateFeatureFilter = debounce(() => {
+          let list = vm.features.getArray();
           //var list = vm.features.getArray().sort(vm.featureOrder)
           if (vm.hasFeatureFilter) {
             list = list.filter(vm.featureFilter);
           }
           if (vm.hasDateFilter()) {
             if (vm.thermalSingleDate != undefined) {
-              var singleDate = vm.thermalSingleDate.replace(/-/g, '');
-              list = list.filter(function (feature) {
+              const singleDate = vm.thermalSingleDate.replace(/-/g, '');
+              list = list.filter((feature) => {
                 return feature.get('flight_datetime').startsWith(singleDate);
               });
             } else if (vm.showDateRange) {
-              var start = vm.thermalFromDate
+              const start = vm.thermalFromDate
                 .replace(/-/g, '')
                 .replace(' ', '_')
                 .replace(':', '');
-              var end = vm.thermalToDate
+              const end = vm.thermalToDate
                 .replace(/-/g, '')
                 .replace(' ', '_')
                 .replace(':', '');
               if (end === '') {
-                list = list.filter(function (feature) {
+                list = list.filter((feature) => {
                   return feature.get('flight_datetime') > start;
                 });
               } else {
-                list = list.filter(function (feature) {
+                list = list.filter((feature) => {
                   return (
                     feature.get('flight_datetime') > start &&
                     feature.get('flight_datetime') < end
@@ -1262,8 +1232,8 @@ export default {
               return;
             }
 
-            list.forEach(function (feature) {
-              var flight = feature.get('flight_datetime');
+            list.forEach((feature) => {
+              const flight = feature.get('flight_datetime');
               if (!vm.flights.includes(flight)) {
                 vm.flights.push(flight);
               }
@@ -1275,8 +1245,8 @@ export default {
 
           //get extent of filtered features and set extent of map to this
           if (!vm.showFlightFootprint) {
-            var extent = list[0].getGeometry().getExtent(); //.slice(0)
-            list.forEach(function (feature) {
+            const extent = list[0].getGeometry().getExtent(); //.slice(0)
+            list.forEach((feature) => {
               extend(extent, feature.getGeometry().getExtent());
             });
             vm.map.olMap.getView().fit(extent, vm.map.olMap.getSize());
@@ -1294,7 +1264,7 @@ export default {
                 index--
               ) {
                 if (
-                  !list.find(function (f) {
+                  !list.find((f) => {
                     return f === vm.selectedFeatures.item(index);
                   })
                 ) {
@@ -1311,40 +1281,40 @@ export default {
       } else if (wait === undefined || wait === null) {
         vm._updateFeatureFilter();
       } else {
-        vm._updateFeatureFilter.call({ wait: wait });
+        vm._updateFeatureFilter.call({ wait });
       }
     },
 
     //filter the loaded footprints
-    updateFootprintFilter: function (wait) {
-      var vm = this;
+    updateFootprintFilter (wait) {
+      const vm = this;
       if (!vm._updateFootprintFilter) {
-        vm._updateFootprintFilter = debounce(function () {
-          var list = vm.footprints.getArray();
+        vm._updateFootprintFilter = debounce(() => {
+          let list = vm.footprints.getArray();
           if (vm.hasFeatureFilter) {
             list = list.filter(vm.featureFilter);
           }
           if (vm.hasDateFilter()) {
             if (vm.thermalSingleDate != undefined) {
-              var singleDate = vm.thermalSingleDate.replace(/-/g, '');
-              list = list.filter(function (feature) {
+              const singleDate = vm.thermalSingleDate.replace(/-/g, '');
+              list = list.filter((feature) => {
                 return feature.get('flight_datetime').startsWith(singleDate);
               });
             } else if (vm.showDateRange) {
-              var start = vm.thermalFromDate
+              const start = vm.thermalFromDate
                 .replace(/-/g, '')
                 .replace(' ', '_')
                 .replace(':', '');
-              var end = vm.thermalToDate
+              const end = vm.thermalToDate
                 .replace(/-/g, '')
                 .replace(' ', '_')
                 .replace(':', '');
               if (end === '') {
-                list = list.filter(function (feature) {
+                list = list.filter((feature) => {
                   return feature.get('flight_datetime') > start;
                 });
               } else {
-                list = list.filter(function (feature) {
+                list = list.filter((feature) => {
                   return (
                     feature.get('flight_datetime') > start &&
                     feature.get('flight_datetime') < end
@@ -1353,12 +1323,12 @@ export default {
               }
             }
           }
-          vm._footprintlist.clear();
-          vm._footprintlist.extend(list);
+          vm.footprintList.clear();
+          vm.footprintList.extend(list);
 
           //get extent of filtered features and set extent of map to this
-          var extent = list[0].getGeometry().getExtent(); //.slice(0)
-          list.forEach(function (feature) {
+          const extent = list[0].getGeometry().getExtent(); //.slice(0)
+          list.forEach((feature) => {
             extend(extent, feature.getGeometry().getExtent());
           });
           vm.map.olMap.getView().fit(extent, vm.map.olMap.getSize());
@@ -1369,34 +1339,34 @@ export default {
       } else if (wait === undefined || wait === null) {
         vm._updateFootprintFilter();
       } else {
-        vm._updateFootprintFilter.call({ wait: wait });
+        vm._updateFootprintFilter.call({ wait });
       }
     },
 
-    toggleImageList: function (event, feature) {
+    toggleImageList (event, feature) {
       //event.target is the button wh was clicked; its nextElementSibling is the associated content (list of images for that hotspot)
-      var imagesString = feature.get('images');
-      var imagesArray = imagesString.split(',');
+      const imagesString = feature.get('images');
+      const imagesArray = imagesString.split(',');
       this.showHotspotImages = true;
-      const selectedFeature = this.featurelist.find(function (f) {
+      const selectedFeature = this.featurelist.find((f) => {
         return f.id_ === feature.id_;
       });
       selectedFeature.shortImages = imagesArray;
-      var hotspotID = event.target.innerHTML;
-      var imageListContent = event.target.nextElementSibling;
+      const hotspotID = event.target.innerHTML;
+      const imageListContent = event.target.nextElementSibling;
       if (imageListContent.style.display === 'block') {
-        var children = imageListContent.children; //HTML Collection object
-        for (let item of children) {
+        const {children} = imageListContent; //HTML Collection object
+        for (const item of children) {
           item.innerHTML = item.innerHTML
             .replace('<b>', '')
             .replace(' ON</b>', '');
         }
         imageListContent.style.display = 'none';
-        var map = this.map;
+        const {map} = this;
         // Close any single images for this hotspot
-        map.olMap.getLayers().forEach(function (layer) {
+        map.olMap.getLayers().forEach((layer) => {
           if (layer) {
-            if (layer.get('name') === 'Hotspot image ' + hotspotID) {
+            if (layer.get('name') === `Hotspot image ${  hotspotID}`) {
               map.olMap.removeLayer(layer);
             }
           }
@@ -1407,34 +1377,34 @@ export default {
       }
     },
 
-    listImageFiles: function (f) {
+    listImageFiles (f) {
       //Not used at present
-      var imagesString = f.get('images');
-      var imagesArrayPrelim = imagesString.split(',');
-      var imagesArray = [];
-      imagesArrayPrelim.forEach(function (item) {
-        var pos1 = item.indexOf('/PNGs/') + 6;
-        var pos2 = item.indexOf('.png');
-        var imageName = item.slice(pos1, pos2);
+      const imagesString = f.get('images');
+      const imagesArrayPrelim = imagesString.split(',');
+      const imagesArray = [];
+      imagesArrayPrelim.forEach((item) => {
+        const pos1 = item.indexOf('/PNGs/') + 6;
+        const pos2 = item.indexOf('.png');
+        const imageName = item.slice(pos1, pos2);
         imagesArray.push(imageName);
       });
       return imagesArray;
     },
 
-    showImage: function (flightDateTime, hotspotNo, file) {
+    showImage (flightDateTime, hotspotNo, file) {
       file = file.replace(' ', ''); // Get rid of whitespace
-      var map = this.map;
-      var hotspotsPosition = 0;
+      const {map} = this;
+      let hotspotsPosition = 0;
       this.isHotspotImageON = true;
       if (this.showRawImageMosaic) {
         this.toggleRawImageMosaic();
       }
       // Close any other single images for the same hotspot
-      map.olMap.getLayers().forEach(function (layer) {
+      map.olMap.getLayers().forEach((layer) => {
         if (layer) {
           if (
             layer.get('name') ===
-            'Hotspot image ' + flightDateTime + ' ' + hotspotNo
+            `Hotspot image ${  flightDateTime  } ${  hotspotNo}`
           ) {
             map.olMap.removeLayer(layer);
           }
@@ -1443,7 +1413,7 @@ export default {
       // Add new single image
       // TODO: This variable was not referenced
       // var position = map.olMap.getLayers().getArray().length - 1
-      map.olMap.getLayers().forEach(function (layer) {
+      map.olMap.getLayers().forEach((layer) => {
         if (layer.get('name') === 'Flight mosaics') {
           // TODO: Resolve unused variable
           // mosaicLoaded = true
@@ -1452,36 +1422,36 @@ export default {
           hotspotsPosition = map.olMap
             .getLayers()
             .getArray()
-            .findIndex(function (l) {
+            .findIndex((l) => {
               return l === layer;
             });
           // TODO: Resolve unused variable
           // hotspotsLoaded = true
         }
       });
-      let position = hotspotsPosition;
+      const position = hotspotsPosition;
       map.createWMSLayerSingleImage(position, flightDateTime, hotspotNo, file);
     },
 
-    changeButtons: function (event) {
-      var siblingButtons = this.getSiblingButtons(event.target);
+    changeButtons (event) {
+      const siblingButtons = this.getSiblingButtons(event.target);
       if (
         !event.target.innerHTML.endsWith(' ON') &&
         !event.target.innerHTML.endsWith(' ON</b>')
       ) {
         event.target.innerHTML =
-          event.target.innerHTML.replace('image ', '<b>image ') + ' ON</b>';
+          `${event.target.innerHTML.replace('image ', '<b>image ')  } ON</b>`;
       }
-      siblingButtons.forEach(function (item) {
+      siblingButtons.forEach((item) => {
         item.innerHTML = item.innerHTML
           .replace('<b>', '')
           .replace(' ON</b>', '');
       });
     },
 
-    getSiblingButtons: function (buttonElement) {
-      var siblings = [];
-      var sibling = buttonElement.parentNode.firstChild;
+    getSiblingButtons (buttonElement) {
+      const siblings = [];
+      let sibling = buttonElement.parentNode.firstChild;
       while (sibling) {
         if (sibling.nodeType === 1 && sibling !== buttonElement) {
           siblings.push(sibling);
@@ -1491,12 +1461,12 @@ export default {
       return siblings;
     },
 
-    removeHotspotLayers: function () {
+    removeHotspotLayers () {
       //not used at present (the removal is done in map.vue L1811)
       try {
-        var map = this.map;
+        const {map} = this;
         // Remove layers if exist
-        map.active.olLayers.forEach(function (layer) {
+        map.active.olLayers.forEach((layer) => {
           if (layer.get('name') === 'Thermal Imaging Hotspots') {
             map.olMap.removeLayer(layer);
           }
@@ -1509,12 +1479,12 @@ export default {
       }
     },
 
-    removeHotspotMosaic: function () {
+    removeHotspotMosaic () {
       //not used at present (the removal is done in map.vue L1811)
       try {
-        var map = this.map;
+        const {map} = this;
         // Remove layers if exist
-        map.olMap.getLayers().forEach(function (layer) {
+        map.olMap.getLayers().forEach((layer) => {
           if (layer.get('name') === 'Flight mosaics') {
             map.olMap.removeLayer(layer);
           }
@@ -1524,19 +1494,19 @@ export default {
       }
     },
 
-    showEmailComposerPanel_OLD: function () {
+    showEmailComposerPanel_OLD () {
       this.showEmailComposer = !this.showEmailComposer;
-      var vm = this;
+      const vm = this;
       if (vm.emailList.length == 0) {
         if (env.gokartService == '') {
           env.gokartServicewindow.location.href.slice(0, -4);
         }
-        $.get(env.gokartService + '/hotspot_email_list').then(
-          function (response) {
-            var jsonObject = JSON.parse(response);
+        $.get(`${env.gokartService  }/hotspot_email_list`).then(
+          (response) => {
+            const jsonObject = JSON.parse(response);
             vm.emailList = jsonObject['objects'];
             const select = document.getElementById('emailRecipient');
-            for (let email in vm.emailList) {
+            for (const email in vm.emailList) {
               select.add(new Option(vm.emailList[email]));
             }
           },
@@ -1544,22 +1514,22 @@ export default {
       }
     },
 
-    showEmailComposerPanel: function () {
+    showEmailComposerPanel () {
       if (this.flights.length == 0 && this.showEmailComposer == 0)
-        return void alert(
+        {return void alert(
           'The email function is designed to work only if one or more hotspot flights are loaded in the map.',
-        );
+        );}
       this.showEmailComposer = !this.showEmailComposer;
-      var vm = this;
+      const vm = this;
       if (vm.emailList.length == 0) {
         if (env.gokartService == '') {
           env.gokartServicewindow.location.href.slice(0, -4);
         }
-        $.get(env.gokartService + '/hotspot_email_list').then(
-          function (response) {
+        $.get(`${env.gokartService  }/hotspot_email_list`).then(
+          (response) => {
             vm.emailList = JSON.parse(response);
             const select = document.getElementById('emailRecipient');
-            for (let item in vm.emailList) {
+            for (const item in vm.emailList) {
               select.add(new Option(vm.emailList[item]['email']));
             }
           },
@@ -1567,16 +1537,16 @@ export default {
       }
     },
 
-    sendEmail_OLD: function () {
-      var recipient = document.getElementById('emailRecipient').value;
-      var messageText = document.getElementById('emailText').value;
-      var vm = this;
-      var cqlFilter = '';
+    sendEmail_OLD () {
+      const recipient = document.getElementById('emailRecipient').value;
+      const messageText = document.getElementById('emailText').value;
+      const vm = this;
+      let cqlFilter = '';
       if (vm.hasDateFilter()) {
         if (vm.thermalSingleDate != undefined) {
-          var singleDate = vm.thermalSingleDate.replace(/-/g, '');
+          const singleDate = vm.thermalSingleDate.replace(/-/g, '');
           cqlFilter =
-            "strStartsWith(flight_datetime, '" + singleDate + "') = true";
+            `strStartsWith(flight_datetime, '${  singleDate  }') = true`;
         }
       }
 
@@ -1587,54 +1557,54 @@ export default {
         return;
       }
       $.get(
-        env.gokartService +
-          '/send_hotspot_email/' +
-          recipient +
-          '/' +
-          messageText +
-          '/' +
-          vm.flights +
-          '/' +
-          cqlFilter,
-      ).then(function (response) {
+        `${env.gokartService 
+          }/send_hotspot_email/${ 
+          recipient 
+          }/${ 
+          messageText 
+          }/${ 
+          vm.flights 
+          }/${ 
+          cqlFilter}`,
+      ).then((response) => {
         alert(response);
       });
     },
 
-    sendEmail: function () {
-      var recipient = document.getElementById('emailRecipient').value,
+    sendEmail () {
+      let recipient = document.getElementById('emailRecipient').value,
         messageText = document.getElementById('emailText').value,
         vm = this,
         cqlFilter = '';
       if (vm.hasDateFilter() && void 0 != vm.thermalSingleDate) {
         cqlFilter =
-          "strStartsWith(flight_datetime, '" +
-          vm.thermalSingleDate.replace(/-/g, '') +
-          "') = true";
+          `strStartsWith(flight_datetime, '${ 
+          vm.thermalSingleDate.replace(/-/g, '') 
+          }') = true`;
       }
       this.getDateInfoForMosaics(vm);
       if (0 == messageText.length)
-        return void alert('You need to type in a message.');
+        {return void alert('You need to type in a message.');}
       try {
         $.get(
-          env.gokartService +
-            '/send_hotspot_email/' +
-            recipient +
-            '/' +
-            messageText +
-            '/' +
-            vm.flights +
-            '/' +
-            cqlFilter,
-        ).then(function (response) {
+          `${env.gokartService 
+            }/send_hotspot_email/${ 
+            recipient 
+            }/${ 
+            messageText 
+            }/${ 
+            vm.flights 
+            }/${ 
+            cqlFilter}`,
+        ).then((response) => {
           alert(response);
         });
       } catch (err) {
-        alert(err.name + ': ' + err.message);
+        alert(`${err.name  }: ${  err.message}`);
       }
     },
 
-    setExtentFeatureSize: function () {
+    setExtentFeatureSize () {
       // var size = 0
       // this.featureList.forEach(function(feat){
       //     if (feat.inViewport) {
@@ -1653,12 +1623,12 @@ export default {
       this.extentFeaturesSize = size;
     },
 
-    updateViewport: function (wait) {
-      var vm = this;
+    updateViewport (wait) {
+      const vm = this;
       if (!vm._updateViewport) {
-        vm._updateViewport = debounce(function () {
-          var viewportExtent = vm.map.extent;
-          vm.features.forEach(function (feat) {
+        vm._updateViewport = debounce(() => {
+          const viewportExtent = vm.map.extent;
+          vm.features.forEach((feat) => {
             feat.inViewport =
               feat.getGeometry() &&
               containsCoordinate(
@@ -1678,16 +1648,16 @@ export default {
         //vm._updateViewport()
         vm._updateViewport.call({ wait: 1 });
       } else {
-        vm._updateViewport.call({ wait: wait });
+        vm._updateViewport.call({ wait });
       }
     },
 
-    updateViewport_NEW: function (wait) {
-      var vm = this;
+    updateViewport_NEW (wait) {
+      const vm = this;
       (vm._updateViewport ||
-        (vm._updateViewport = debounce(function () {
-          var viewportExtent = vm.map.extent;
-          vm.features.forEach(function (feat) {
+        (vm._updateViewport = debounce(() => {
+          const viewportExtent = vm.map.extent;
+          vm.features.forEach((feat) => {
             feat.inViewport =
               feat.getGeometry() &&
               containsCoordinate(
@@ -1702,15 +1672,15 @@ export default {
           ? vm._updateViewport.call({ wait: 1 })
           : void 0 === wait || null === wait
             ? vm._updateViewport()
-            : vm._updateViewport.call({ wait: wait }));
+            : vm._updateViewport.call({ wait }));
     },
 
-    clipToSelection: function () {
+    clipToSelection () {
       if (this.selectedFeatures.getLength() === 0) {
         return;
       }
       this.clippedFeatures.splice(0, this.clippedFeatures.length);
-      for (var index = 0; index < this.selectedFeatures.getLength(); index++) {
+      for (let index = 0; index < this.selectedFeatures.getLength(); index++) {
         this.clippedFeatures.push(
           this.selectedFeatures.item(index).get('deviceid'),
         );
@@ -1721,11 +1691,11 @@ export default {
     },
 
     //filter the loaded features based on report name and fire number
-    setup: function () {
+    setup () {
       this.$nextTick(this.adjustHeight);
     },
 
-    teardown: function () {
+    teardown () {
       this.annotations.selectable.splice(0, this.annotations.selectable.length);
     },
   },

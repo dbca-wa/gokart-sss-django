@@ -124,13 +124,13 @@ export default {
     return { questionMarkPng, SPRITE_URL };
   },
   computed: {
-    layers: function () {
+    layers () {
       return useLayoutStore().component;
     },
-    info: function () {
+    info () {
       return useInfoStore().component;
     },
-    systemsetting: function () {
+    systemsetting () {
       return useSystemSettingStore().component;
     },
     hints() {
@@ -150,7 +150,7 @@ export default {
     // Show the panel on startup
     offCanvasLeft.addClass('reveal-responsive');
 
-    $('#menu-tabs').on('change.zf.tabs', function (target, selectedTab) {
+    $('#menu-tabs').on('change.zf.tabs', (target, selectedTab) => {
       const menu = selectedTab.attr('menu');
 
       offCanvasLeft.addClass('reveal-responsive');
@@ -159,7 +159,7 @@ export default {
       vm.switchMenu(menu);
     });
 
-    $('#side-pane-close').on('click', function () {
+    $('#side-pane-close').on('click', () => {
       offCanvasLeft.removeClass('reveal-responsive');
     });
   },

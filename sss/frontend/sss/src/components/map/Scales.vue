@@ -5,14 +5,14 @@
       id="menu-scale"
       ref="scaleSelect"
       class="map-control"
-      @change="map.setScale($event.target.value)"
+      @change="mapComponent.setScale($event.target.value)"
     >
-      <option v-if="map" :value="map.scale" selected>
+      <option v-if="mapComponent" :value="mapComponent.scale" selected>
         {{ scaleString }}
       </option>
 
       <option v-for="(s, index) in fixedScales" :key="index" :value="s">
-        {{ map ? map.getScaleString(s) : s }}
+        {{ mapComponent ? mapComponent.getScaleString(s) : s }}
       </option>
     </select>
   </div>
@@ -20,35 +20,37 @@
 
 <script>
 import { fixedScales } from '@/config/appData';
-
 import { useMapStore } from '@/stores/map';
 
 export default {
-  data: function () {
+  data() {
     return {
       scalesInitialised: false,
     };
   },
   computed: {
     // scale string for the current map zoom level
-    mapReady() {
-      return useMapStore().ready;
+    olMapReady() {
+      return useMapStore().olMapReady;
     },
-    map() {
-      return useMapStore()?.component;
+    olMap() {
+      return useMapStore().olMap;
+    },
+    mapComponent() {
+      return useMapStore().component;
     },
     fixedScales() {
       return fixedScales;
     },
     scaleString() {
-      if (!this.map) {
+      if (!this.mapComponent) {
         return '';
       }
-      return this.map.getScaleString(this.map.scale);
+      return this.mapComponent.getScaleString(this.mapComponent.scale);
     },
   },
   watch: {
-    mapReady: {
+    olMapReady: {
       immediate: true,
       handler(ready) {
         if (ready && !this.scalesInitialised) {
@@ -60,15 +62,16 @@ export default {
   },
   methods: {
     initialiseScales() {
-      const vm = this;
-
-      this.map.olMap.on('postrender', function () {
-        vm.reset();
+      this.olMap.on('postrender', () => {
+        this.reset();
       });
     },
     reset() {
-      if (this.$refs.scaleSelect) {
-        this.$refs.scaleSelect.selectedIndex = 0;
+      const { scaleSelect } = this.$refs;
+      const select = /** @type {HTMLSelectElement} */ (scaleSelect);
+
+      if (select) {
+        select.selectedIndex = 0;
       }
     },
   },

@@ -65,7 +65,10 @@ import env from '@/config/env';
 import { assetUrl } from '@/utils/assets';
 
 const toolBoxSvg = assetUrl('../../assets/images/toolbox.svg', import.meta.url);
-const nonToolSvg = assetUrl('../../assets/images/non-tool.svg', import.meta.url);
+const nonToolSvg = assetUrl(
+  '../../assets/images/non-tool.svg',
+  import.meta.url,
+);
 
 import { useLoadingStore } from '@/stores/loading';
 import { useMapStore } from '@/stores/map';
@@ -84,7 +87,7 @@ export default {
       nonToolSvg,
     };
   },
-  data: function () {
+  data() {
     return {
       toolBox: toolBoxSvg,
       tool: {},
@@ -95,7 +98,7 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    loading: function () {
+    loading() {
       return useLoadingStore();
     },
     mapReady() {
@@ -107,7 +110,7 @@ export default {
     annotationsReady() {
       return useAnnotationsStore().ready;
     },
-    annotations: function () {
+    annotations() {
       return useAnnotationsStore()?.component;
     },
     measureReady() {
@@ -134,7 +137,7 @@ export default {
     featureDetail() {
       return useFeatureDetailStore()?.component;
     },
-    components: function () {
+    components() {
       if (env.weatherForecastUrl) {
         return [
           this.weatherOutlook,
@@ -146,14 +149,24 @@ export default {
         return [this.weatherOutlook, this.featureDetail, this.measure];
       }
     },
-    enabled: function () {
-      return this.layers.length > 0;
+    componentsReady() {
+      const ready = [
+        this.measureReady,
+        this.weatherOutlookReady,
+        this.featureDetailReady,
+      ];
+
+      if (env.weatherForecastUrl) {
+        ready.push(this.weatherForecastReady);
+      }
+
+      return ready.every(Boolean);
     },
-    topPosition: function () {
+    topPosition() {
       return 180;
     },
-    topPositionStyle: function () {
-      return 'top:' + this.topPosition + 'px';
+    topPositionStyle() {
+      return `top:${this.topPosition}px`;
     },
     mapControl() {
       // TODO: Legacy code lazily cached the controller in a computed property.
@@ -165,12 +178,12 @@ export default {
         target: $('#external-controls').get(0),
       });
     },
-    isControlActivated: function () {
+    isControlActivated() {
       return this.tool && this.tool._component && this.tool._component !== this
         ? this.tool._component.isToolActivated(this.tool)
         : false;
     },
-    isControlWarning: function () {
+    isControlWarning() {
       return this.tool &&
         this.tool._component &&
         this.tool._component !== this &&
@@ -178,10 +191,10 @@ export default {
         ? this.tool._component.isToolWarning(this.tool)
         : false;
     },
-    showTool: function () {
+    showTool() {
       return this.tool && this.tool._component !== this && !this.showTools;
     },
-    toolTitle: function () {
+    toolTitle() {
       return this.tool.title;
     },
   },
@@ -189,7 +202,7 @@ export default {
     componentsReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this._componentsInitialised) {
+        if (ready && !this.toolboxInitialised) {
           this.initialiseToolbox();
         }
       },
@@ -207,28 +220,18 @@ export default {
         return;
       }
 
-      this._toolboxStatus = vm.loading.register('toolbox', 'Toolbox Component');
+      vm.loading.register('toolbox', 'Toolbox Component');
 
-      this._toolboxStatus.phaseBegin(
-        'gk-init',
-        80,
-        "Listen 'gk-init' event",
-        true,
-        true,
-      );
-
-      vm._toolboxStatus.phaseEnd('gk-init');
-
-      vm._toolboxStatus.phaseBegin('initialize', 20, 'Initialize', true, false);
-
-      let defaultTool = null;
-      var nonTool = {
+      const nonTool = {
         toolid: 'deselect-tool',
         title: '',
         icon: nonToolSvg,
         _component: vm,
         assistantButtons: [],
       };
+
+      let defaultTool = nonTool;
+
       vm.tools.push(nonTool);
 
       if (vm.tools.length) {
@@ -240,11 +243,9 @@ export default {
 
         vm.selectTool(defaultTool, false);
       }
-      vm._toolboxStatus.phaseEnd('initialize');
-
-      var index = 1;
-      $.each(vm.components, function (index1, component) {
-        $.each(component.tools, function (index2, tool) {
+      let index = 1;
+      $.each(vm.components, (index1, component) => {
+        $.each(component.tools, (index2, tool) => {
           tool._component = component;
           tool.assistantButtons =
             tool.assistantButtons === null ||
@@ -260,48 +261,53 @@ export default {
       });
       this.toolboxInitialised = true;
     },
-    inToolbox: function (component) {
+    inToolbox(component) {
       return (
-        this.components.findIndex(function (o) {
+        this.components.findIndex((o) => {
           return o === component;
         }) >= 0
       );
     },
-    selectTool: function (tool, enabled) {
+    selectTool(tool, enabled) {
+      const shouldEnable = enabled ?? true;
+
       this.showTools = false;
-      enabled = enabled === null || enabled === undefined ? true : enabled;
+
       if (!tool._component || tool._component === this) {
-        //select a non tool
         if (this.isControlActivated) {
-          //current selected tool is activated,deactivate it
           this.toggleTool();
         }
+
         this.tool = tool;
-      } else {
-        this.tool = tool;
-        this.tool._component.selectTool(this.tool);
-        if (enabled) {
-          this.tool._component.toggleTool(true, this.tool);
-        }
+        return;
+      }
+
+      this.tool = tool;
+      this.tool._component.selectTool(tool);
+
+      if (shouldEnable) {
+        this.tool._component.toggleTool(true, tool);
       }
     },
-    toggleTool: function (enabled) {
-      if (this.tool._component && this.tool._component !== this)
+    toggleTool(enabled) {
+      if (this.tool._component && this.tool._component !== this) {
         this.tool._component.toggleTool(enabled, this.tool);
+      }
     },
-    isToolSelected: function (t) {
+    isToolSelected(t) {
       return this.tool === t;
     },
-    showAssistantButton: function (button) {
+    showAssistantButton(button) {
       return this.showTools
         ? false
         : this.tool._component !== this &&
             this.tool._component.showAssistantButton &&
             this.tool._component.showAssistantButton(button);
     },
-    clickAssistantButton: function (button) {
-      if (this.tool._component && this.tool._component !== this)
+    clickAssistantButton(button) {
+      if (this.tool._component && this.tool._component !== this) {
         this.tool._component.clickAssistantButton(button);
+      }
     },
   },
 };

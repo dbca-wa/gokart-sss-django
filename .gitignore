@@ -20,6 +20,7 @@ media/
 *.db
 *.dump
 *.djcache
+sessionid*
 
 # Cache & Local State (Keep these explicit and root-relative)
 /cache/

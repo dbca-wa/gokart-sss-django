@@ -33,7 +33,7 @@
             :disabled="messageAttr(message, 'disabled')"
             @click.stop.prevent="processEvent(message, 'click')"
           >
-            {{ messageAttr('title') }}
+            {{ messageAttr(message, 'title') }}
           </button>
           <img
             v-if="messageType(message) === 'img'"
@@ -41,8 +41,8 @@
             @click.stop.prevent="processEvent(message, 'click')"
           />
           <input
-            v-if="['radio', 'checkbox'].indexOf(messageType(message)) >= 0"
-            :type="message[2].type"
+            v-if="['radio', 'checkbox'].includes(messageType(message))"
+            :type="messageType(message)"
             :name="messageAttr(message, 'name')"
             :value="message[0]"
             :disabled="messageAttr(message, 'disabled', false)"
@@ -67,7 +67,7 @@
         </div>
 
         <div class="small-2 columns small-centered">
-          Succeed: {{ mergedTasks }}
+          Merged: {{ mergedTasks }}
         </div>
 
         <div class="small-2 columns small-centered">
@@ -100,7 +100,7 @@
     <div v-for="(line, lineIndex) in footer" :key="lineIndex" class="row">
       <br />
       <div
-        v-for="(message, messageIndex) in revision && line"
+        v-for="(message, messageIndex) in line"
         :key="messageIndex"
         :class="[`small-${message[1]}`, 'columns', messageClass(message)]"
         :style="messageAttr(message, 'style')"
@@ -135,8 +135,8 @@
           >{{ message[0] }}</a
         >
         <input
-          v-if="['radio', 'checkbox'].indexOf(messageType(message)) >= 0"
-          :type="message[2]['type']"
+          v-if="['radio', 'checkbox'].includes(messageType(message))"
+          :type="messageType(message)"
           :name="messageAttr(message, 'name')"
           :value="message[0]"
           :disabled="messageAttr(message, 'disabled', false)"
@@ -170,7 +170,7 @@ import { editResource, getHeight } from '@/utils';
 import { useLoadingStore } from '@/stores/loading';
 
 export default {
-  data: function () {
+  data() {
     return {
       classes: 'small',
       title: '',
@@ -194,64 +194,66 @@ export default {
     };
   },
   computed: {
-    loading: function () {
+    loading() {
       return useLoadingStore();
     },
-    hasFooter: function () {
+    hasFooter() {
       return this.footer.length > 0;
     },
-    isProgressBar: function () {
+    isProgressBar() {
       return this.tasks > 0;
     },
-    completedTasks: function () {
+    completedTasks() {
       return (
         this.succeedTasks +
         this.failedTasks +
         this.warningTasks +
-        this.ignoredTasks
+        this.ignoredTasks +
+        // TODO: Added mergedTasks here. Confirm that is desired during functional testing
+        this.mergedTasks
       );
     },
-    fillstyle: function () {
-      return 'width:' + (this.completedTasks / this.tasks) * 100 + '%';
+    fillstyle() {
+      return `width:${(this.completedTasks / this.tasks) * 100}%`;
     },
-    messages: function () {
+    messages() {
       return this.revision && this.messagesList;
     },
-    footer: function () {
+    footer() {
       return this.revision && this.footerList;
     },
   },
   mounted() {
-    var vm = this;
     this.messagesList = [];
     this.footerList = [];
     this.dialogStatus = this.loading.register('dialog', 'Dialog Component');
     this.dialogStatus.phaseBegin('initialize', 100, 'Initialize');
 
-    $('#userdialog').on('open.zf.reveal', function () {
+    $('#userdialog').on('open.zf.reveal', () => {
       $('#userdialog').css(
         'top',
-        Math.floor(
+        `${Math.floor(
           ($('#userdialog').parent().height() - getHeight($('#userdialog'))) /
             2,
-        ) + 'px',
+        )}px`,
       );
     });
 
-    $('#userdialog').on('closed.zf.reveal', function () {
-      vm.messagesList.splice(0, vm.messagesList.length);
-      vm.footerList.splice(0, vm.footerList.length);
-      vm.revision += 1;
-      if (vm.callback) {
-        var value =
-          vm.option === null || vm.option === undefined
-            ? vm.defaultOption
-            : vm.option;
+    $('#userdialog').on('closed.zf.reveal', () => {
+      if (this.callback) {
+        const value = this.option ?? this.defaultOption;
+
         if (value !== null && value !== undefined) {
-          vm.callback(value, vm.getData());
+          const data = this.getData();
+          this.callback(value, data);
         }
-        vm.callback = null;
+
+        this.callback = null;
       }
+
+      this.messagesList.splice(0, this.messagesList.length);
+      this.footerList.splice(0, this.footerList.length);
+      this.revision += 1;
     });
 
     this.dialogStatus.phaseEnd('initialize');
@@ -269,27 +271,28 @@ export default {
     // 3. array of array of string or [message(string), columns,type(link, radio, checkbox,input,text(default),img,button), {element properies,event handlers,classes}  ]
     //defaultOption: used if user close the dialog
     //callback: called if user click one button or have a defaultOption
-    editResource: function (event) {
+    editResource(event) {
       editResource(event);
     },
-    show: function (options) {
+    show(options) {
       if (options === undefined) {
         $('#userdialog').foundation('open');
         return;
       }
-      var vm = this;
+      const vm = this;
       this.classes = options.classes || 'small';
       this.title = options.title || '';
       this.messagesList.splice(0, this.messagesList.length);
+      this.footerList.splice(0, this.footerList.length);
       if (Array.isArray(options.messages)) {
-        $.each(options.messages, function (index, line) {
+        $.each(options.messages, (index, line) => {
           vm.addMessage(line);
         });
       } else {
         this.messagesList.push([[options.messages, 12]]);
       }
       if (Array.isArray(options.footer)) {
-        $.each(options.footer, function (index, line) {
+        $.each(options.footer, (index, line) => {
           vm.addMessage(line, vm.footerList);
         });
       } else {
@@ -306,46 +309,45 @@ export default {
       this.ignoredTasks = this.isProgressBar ? 0 : null;
       this.mergedTasks = this.isProgressBar ? 0 : null;
       this.initData = options.initData || null;
-      var initFunc = options.initFunc;
+      const { initFunc } = options;
       this.revision += 1;
 
-      this.$nextTick(function () {
+      this.$nextTick(() => {
         if (initFunc) {
           initFunc();
         }
         $('#userdialog').foundation('open');
       });
     },
-    close: function (button) {
-      if (button && button[2]['is_valid']) {
-        if (button[2]['is_valid'](button, this.getData()) === false) {
-          return;
-        }
+    close(button) {
+      if (button?.[2]?.is_valid?.(button, this.getData()) === false) {
+        return;
       }
-      this.option =
-        button && button[0] !== undefined ? button[0] : this.defaultOption;
+
+      this.option = button?.[0] !== undefined ? button[0] : this.defaultOption;
+
       $('#userdialog').foundation('close');
     },
-    rerend: function () {
-      var messages = this.messagesList;
+    rerend() {
+      const messages = this.messagesList;
       this.messagesList = [];
-      let footerTemp = this.footerList;
+      const footerTemp = this.footerList;
       this.footerList = [];
       this.revision += 1;
-      var vm = this;
-      this.$nextTick(function () {
+      const vm = this;
+      this.$nextTick(() => {
         vm.messagesList = messages;
         vm.footerList = footerTemp;
         vm.revision += 1;
       });
     },
     //messages is optional, default is this.messages
-    addMessage: function (message, messages) {
-      messages = messages || this.messagesList;
-      let messageLine = [];
-      messages.push(messageLine);
+    addMessage(message, messages) {
+      const targetMessages = messages || this.messagesList;
+      const messageLine = [];
+      targetMessages.push(messageLine);
       if (Array.isArray(message)) {
-        $.each(message, function (index, column) {
+        $.each(message, (index, column) => {
           if (Array.isArray(column)) {
             messageLine.push(column);
           } else {
@@ -356,52 +358,51 @@ export default {
         messageLine.push([message, 12]);
       }
     },
-    addSucceedTask: function () {
+    addSucceedTask() {
       this.succeedTasks += 1;
     },
-    addWarningTask: function () {
+    addWarningTask() {
       this.warningTasks += 1;
     },
-    addFailedTask: function () {
+    addFailedTask() {
       this.failedTasks += 1;
     },
-    addIgnoredTask: function () {
+    addIgnoredTask() {
       this.ignoredTasks += 1;
     },
-    addMergedTask: function () {
+    addMergedTask() {
       this.mergedTasks += 1;
     },
-    addTasks: function (newTasks) {
+    addTasks(newTasks) {
       this.tasks += newTasks;
     },
-    isLink: function (msg) {
-      this._linkRe = this._linkRe || /^\s*https?:\/\/.+/i;
-      return this._linkRe.test(msg);
+    isLink(msg) {
+      return /^\s*https?:\/\/.+/i.test(msg);
     },
-    messageAttr: function (msg, attr, defaultValue) {
-      return msg[2] && msg[2][attr] ? msg[2][attr] : defaultValue;
+    messageAttr(msg, attr, defaultValue) {
+      return msg[2]?.[attr] ?? defaultValue;
     },
-    messageClass: function (msg) {
+    messageClass(msg) {
       return this.messageAttr(msg, 'class', '');
     },
-    messageType: function (msg) {
+    messageType(msg) {
       return this.messageAttr(msg, 'type', 'show');
     },
-    messageName: function (msg) {
+    messageName(msg) {
       return this.messageAttr(msg, 'name', '');
     },
-    getValue: function (msg) {
+    getValue(msg) {
       if (this.initData && this.messageName(msg) in this.initData) {
         return this.initData[this.messageName(msg)];
       } else {
         return msg[0];
       }
     },
-    isChecked: function (msg) {
+    isChecked(msg) {
       if (this.initData && this.messageName(msg) in this.initData) {
-        let value = this.initData[this.messageName(msg)];
+        const value = this.initData[this.messageName(msg)];
         if (Array.isArray(value)) {
-          return value.indexOf(msg[0]);
+          return value.includes(msg[0]);
         } else {
           return value === msg[0];
         }
@@ -409,42 +410,50 @@ export default {
         return this.messageAttr(msg, 'checked', false);
       }
     },
-    getData: function () {
-      let result = {};
+    getData() {
+      const result = {};
+
       $('#userdialog input').each(function () {
-        if ($(this).prop('disabled')) {
-          //is disabled,ignore
+        const input = $(this);
+        const value = input.val();
+
+        if (input.prop('disabled') || typeof value !== 'string') {
           return;
-        } else if ($(this).val().trim().length === 0) {
-          //is empty,ignore
+        }
+
+        const trimmedValue = value.trim();
+
+        if (!trimmedValue) {
           return;
-        } else if (
-          ['radio', 'checkbox'].indexOf($(this).prop('type').toLowerCase()) >=
-            0 &&
-          !$(this).prop('checked')
-        ) {
-          //is not checked
-        } else if (!($(this).prop('name') in result)) {
-          // is not in results
-          result[$(this).prop('name')] = $(this).val().trim();
-        } else if (typeof result[$(this).prop('name')] === 'string') {
-          //is string value, change it to array
-          result[$(this).prop('name')] = [
-            result[$(this).prop('name')],
-            $(this).val().trim(),
-          ];
+        }
+
+        const type = input.prop('type').toLowerCase();
+
+        if (['radio', 'checkbox'].includes(type) && !input.prop('checked')) {
+          return;
+        }
+
+        const name = input.prop('name');
+
+        if (!(name in result)) {
+          result[name] = trimmedValue;
+        } else if (typeof result[name] === 'string') {
+          result[name] = [result[name], trimmedValue];
         } else {
-          //is array value, append the new value
-          result[$(this).prop('name')].push($(this).val().trim());
+          result[name].push(trimmedValue);
         }
       });
+
       return result;
     },
-    processEvent: function (message, eventKey, ev) {
-      var eventHandler = this.messageAttr(message, eventKey);
+    processEvent(message, eventKey, ev) {
+      const eventHandler = this.messageAttr(message, eventKey);
+
       if (!eventHandler) {
         return;
-      } else if (eventHandler === 'close') {
+      }
+
+      if (eventHandler === 'close') {
         this.close(message);
       } else {
         eventHandler.call(this, ev, message);

@@ -16,7 +16,6 @@
 </template>
 
 <script>
-// @ts-nocheck
 import OlMap from 'ol/Map';
 
 import Feature from 'ol/Feature';
@@ -104,12 +103,12 @@ import { useAnnotationsStore } from '@/stores/annotations';
 import { useActiveStore } from '@/stores/active';
 import { useMeasureStore } from '@/stores/measure';
 import { useStateStore } from '@/stores/state';
+import { useSettingsStore } from '@/stores/settings';
 
 export default {
   store: {
     dpmm: 'dpmm',
     view: 'view',
-    displayGraticule: 'settings.graticule',
     displayResolution: 'displayResolution',
   },
   components: {
@@ -126,10 +125,10 @@ export default {
       bgImage: bgPng,
     };
   },
-  data: function () {
+  data () {
     return {
       olMap: null,
-      fixedScales: fixedScales,
+      fixedScales,
       scale: 0,
       mapControls: {},
       graticule: new Graticule({
@@ -143,19 +142,19 @@ export default {
         showLabels: true,
         lonLabelPosition: 0.02,
         latLabelPosition: 0.98,
-        latLabelFormatter: function (lat) {
-          var formattedLat = Math.abs(Math.round(lat * 1000) / 1000);
+        latLabelFormatter (lat) {
+          let formattedLat = Math.abs(Math.round(lat * 1000) / 1000);
           formattedLat += lat < 0 ? 'S' : lat > 0 ? 'N' : '';
           return formattedLat;
         },
-        lonLabelFormatter: function (lon) {
-          var formattedLon = Math.abs(Math.round(lon * 1000) / 1000);
+        lonLabelFormatter (lon) {
+          let formattedLon = Math.abs(Math.round(lon * 1000) / 1000);
           formattedLon += lon < 0 ? 'W' : lon > 0 ? 'E' : '';
           return formattedLon;
         },
       }),
       dragPanInter: new DragPan({
-        condition: function (mapBrowserEvent) {
+        condition (mapBrowserEvent) {
           if (
             mapBrowserEvent.pointerEvent &&
             mapBrowserEvent.pointerEvent.button === 1
@@ -169,7 +168,7 @@ export default {
       keyboardPanInter: new KeyboardPan(),
       keyboardZoomInter: new KeyboardZoom(),
       middleDragPanInter: new DragPan({
-        condition: function (mapBrowserEvent) {
+        condition (mapBrowserEvent) {
           if (
             mapBrowserEvent.pointerEvent &&
             mapBrowserEvent.pointerEvent.button === 1
@@ -184,20 +183,23 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    loading: function () {
+    loading () {
       return useLoadingStore();
     },
-    catalogue: function () {
+    catalogue () {
       return useCatalogueStore().component;
     },
-    annotations: function () {
+    annotations () {
       return useAnnotationsStore().component;
     },
-    active: function () {
+    active () {
       return useActiveStore().component;
     },
-    measure: function () {
+    measure () {
       return useMeasureStore().component;
+    },
+    displayGraticule() {
+      return useSettingsStore().settings.displayGraticule;
     },
     // because the viewport size changes when the tab pane opens, don't cache the map width and height
     width: {
@@ -212,15 +214,15 @@ export default {
         return $('#map').height();
       },
     },
-    extent: function () {
+    extent () {
       return this.olMap.getView().calculateExtent(this.olMap.getSize());
     },
-    resolution: function () {
+    resolution () {
       return this.olMap.getView().getResolution();
     },
   },
   watch: {
-    displayGraticule: function (newValue) {
+    displayGraticule (newValue) {
       this.showGraticule(newValue);
     },
   },
@@ -244,7 +246,7 @@ export default {
       this._setRefreshInterval = function (layer, interval) {
         layer.refresh = interval;
         if (layer.dependentLayers) {
-          $.each(layer.dependentLayers, function (index, dependentLayer) {
+          $.each(layer.dependentLayers, (index, dependentLayer) => {
             if (dependentLayer.inheritRefresh) {
               dependentLayer['mapLayer'].stopAutoRefresh();
             }
@@ -257,7 +259,7 @@ export default {
           delete olLayer.autoRefresh;
         }
         if (olLayer.dependentLayers) {
-          $.each(olLayer.dependentLayers, function (index, dependentLayer) {
+          $.each(olLayer.dependentLayers, (index, dependentLayer) => {
             if (dependentLayer['mapLayer']) {
               dependentLayer['mapLayer'].stopAutoRefresh();
             }
@@ -268,13 +270,13 @@ export default {
       this._startAutoRefresh = function (olLayer) {
         if (olLayer.layer) {
           if (olLayer.layer.refresh && !olLayer.autoRefresh) {
-            olLayer.autoRefresh = setInterval(function () {
+            olLayer.autoRefresh = setInterval(() => {
               olLayer.refresh();
             }, olLayer.layer.refresh * 1000);
           }
         }
         if (olLayer.dependentLayers) {
-          $.each(olLayer.dependentLayers, function (index, dependentLayer) {
+          $.each(olLayer.dependentLayers, (index, dependentLayer) => {
             if (dependentLayer['mapLayer'] && dependentLayer['mapLayer'].show) {
               dependentLayer['mapLayer'].startAutoRefresh();
             }
@@ -295,13 +297,13 @@ export default {
       };
 
       // generate matrix IDs from name and level number
-      $.each(matrixSets, function (projection, innerMatrixSets) {
-        $.each(innerMatrixSets, function (tileSize, matrixSet) {
-          var matrixIds = new Array(
+      $.each(matrixSets, (projection, innerMatrixSets) => {
+        $.each(innerMatrixSets, (tileSize, matrixSet) => {
+          const matrixIds = new Array(
             matrixSet.maxLevel - matrixSet.minLevel + 1,
           );
-          for (var z = matrixSet.minLevel; z <= matrixSet.maxLevel; ++z) {
-            matrixIds[z] = matrixSet.name + ':' + z;
+          for (let z = matrixSet.minLevel; z <= matrixSet.maxLevel; ++z) {
+            matrixIds[z] = `${matrixSet.name  }:${  z}`;
           }
           matrixSet.matrixIds = matrixIds;
         });
@@ -340,7 +342,7 @@ export default {
               100,
           ) / 100;
       }
-      vm.showGraticule(vm.displayGraticule);
+      // vm.showGraticule(vm.displayGraticule);
 
       this.mapStatus.phaseEnd('post-init');
       return true;
@@ -357,21 +359,21 @@ export default {
 
       return event;
     },
-    clearFeatureProperties: function (feature) {
-      $.each(feature.getKeys(), function (index, key) {
+    clearFeatureProperties (feature) {
+      $.each(feature.getKeys(), (index, key) => {
         if (key !== feature.getGeometryName()) {
           feature.unset(key);
         }
       });
     },
-    cloneFeature: function (feat, cloneGeometry, excludedProperties) {
+    cloneFeature (feat, cloneGeometry, excludedProperties) {
       if (cloneGeometry === false) {
-        var feature = new Feature();
-        $.each(feat.getProperties(), function (key, value) {
+        const feature = new Feature();
+        $.each(feat.getProperties(), (key, value) => {
           if (key === feat.getGeometryName()) {
             return;
           }
-          if (excludedProperties && excludedProperties.indexOf(key) >= 0) {
+          if (excludedProperties && excludedProperties.includes(key)) {
             return;
           }
           feature.set(key, value, true);
@@ -380,17 +382,17 @@ export default {
       } else {
         const feature = feat.clone();
         if (excludedProperties) {
-          $.each(excludedProperties, function (index, p) {
+          $.each(excludedProperties, (index, p) => {
             feature.unset(p, true);
           });
         }
         return feature;
       }
     },
-    isGeometryEqual: function (geom1, geom2, epsilon) {
+    isGeometryEqual (geom1, geom2, epsilon) {
       epsilon = epsilon === null || epsilon === undefined ? false : epsilon;
-      var initGeom = function (geom) {
-        var geometries;
+      const initGeom = function (geom) {
+        let geometries;
         if (geom instanceof GeometryCollection) {
           geometries = geom.getGeometriesArray();
         } else if (geom instanceof MultiPolygon) {
@@ -412,7 +414,7 @@ export default {
           return geom;
         }
       };
-      var isCoordinateEqual = function (coords1, coords2) {
+      const isCoordinateEqual = function (coords1, coords2) {
         if (epsilon) {
           return (
             Math.abs(coords1[0] - coords2[0]) <= epsilon &&
@@ -439,17 +441,17 @@ export default {
         const coords2 = geom2.getCoordinates();
         let len1 = coords1.length;
         let len2 = coords2.length;
-        if (len1 !== len2) return false;
+        if (len1 !== len2) {return false;}
         if (this.isGeometryEqual(coords1[0], coords1[len1 - 1])) {
           len1 = len1 - 1;
         }
         if (this.isGeometryEqual(coords2[0], coords2[len1 - 1])) {
           len2 = len2 - 1;
         }
-        if (len1 !== len2) return false;
+        if (len1 !== len2) {return false;}
 
         const baseIndex1 = 0;
-        const baseIndex2 = coords2.findIndex(function (c) {
+        const baseIndex2 = coords2.findIndex((c) => {
           return isCoordinateEqual(c, coords1[baseIndex1]);
         });
         if (baseIndex2 < 0) {
@@ -489,10 +491,10 @@ export default {
         const coords2 = geom2.getCoordinates();
         const len1 = coords1.length - 1;
         const len2 = coords2.length - 1;
-        if (len1 !== len2) return false;
+        if (len1 !== len2) {return false;}
 
         const baseIndex1 = 0;
-        const baseIndex2 = coords2.findIndex(function (c) {
+        const baseIndex2 = coords2.findIndex((c) => {
           return isCoordinateEqual(c, coords1[baseIndex1]);
         });
         if (baseIndex2 < 0) {
@@ -529,16 +531,16 @@ export default {
         return true;
       } else if (geom1 instanceof Polygon && geom2 instanceof Polygon) {
         var vm = this;
-        var rings1 = geom1.getLinearRings();
-        var rings2 = geom2.getLinearRings();
+        const rings1 = geom1.getLinearRings();
+        const rings2 = geom2.getLinearRings();
         if (rings1.length != rings2.length) {
           return false;
         }
-        var foundIndexes = [];
+        const foundIndexes = [];
         for (let i = 0; i < rings1.length; i++) {
           if (
-            !rings2.find(function (r2, index) {
-              if (foundIndexes.indexOf(index) >= 0) {
+            !rings2.find((r2, index) => {
+              if (foundIndexes.includes(index)) {
                 return false;
               } else if (vm.isGeometryEqual(r2, rings1[i])) {
                 foundIndexes.push(index);
@@ -564,8 +566,8 @@ export default {
         const foundIndexes = [];
         for (let i = 0; i < lines1.length; i++) {
           if (
-            !lines2.find(function (l2, index) {
-              if (foundIndexes.indexOf(index) >= 0) {
+            !lines2.find((l2, index) => {
+              if (foundIndexes.includes(index)) {
                 return false;
               } else if (vm.isGeometryEqual(l2, lines1[i])) {
                 foundIndexes.push(index);
@@ -591,8 +593,8 @@ export default {
         const foundIndexes = [];
         for (let i = 0; i < polygons1.length; i++) {
           if (
-            !polygons2.find(function (p2, index) {
-              if (foundIndexes.indexOf(index) >= 0) {
+            !polygons2.find((p2, index) => {
+              if (foundIndexes.includes(index)) {
                 return false;
               } else if (vm.isGeometryEqual(p2, polygons1[i])) {
                 foundIndexes.push(index);
@@ -619,8 +621,8 @@ export default {
         const foundIndexes = [];
         for (let i = 0; i < geometries1.length; i++) {
           if (
-            !geometries2.find(function (p2, index) {
-              if (foundIndexes.indexOf(index) >= 0) {
+            !geometries2.find((p2, index) => {
+              if (foundIndexes.includes(index)) {
                 return false;
               } else if (vm.isGeometryEqual(p2, geometries1[i])) {
                 foundIndexes.push(index);
@@ -637,21 +639,21 @@ export default {
       }
       return false;
     },
-    showGraticule: function (show) {
+    showGraticule (show) {
       this.graticule.setMap(show ? this.olMap : null);
     },
     //enable or disable a control
-    getControl: function (controlName) {
-      var control = this.mapControls[controlName];
+    getControl (controlName) {
+      const control = this.mapControls[controlName];
       return control ? control.controls : undefined;
     },
-    isControlEnabled: function (controlName) {
-      var control = this.mapControls[controlName];
+    isControlEnabled (controlName) {
+      const control = this.mapControls[controlName];
       return control ? control.enabled : undefined;
     },
-    enableControl: function (controlName, enable) {
-      var vm = this;
-      var control = this.mapControls[controlName];
+    enableControl (controlName, enable) {
+      const vm = this;
+      const control = this.mapControls[controlName];
       if (!control || control.enabled === enable) {
         //already enabled or disabled
         return;
@@ -682,27 +684,27 @@ export default {
           control.preenable.call(control, enable);
         }
         if (Array.isArray(control.controls)) {
-          $.each(control.controls, function (index, c) {
+          $.each(control.controls, (index, c) => {
             if (enable) {
               // console.log("ADDING CONTROLS");
               // console.log(c);
               //vm.olMap.addControl(c)
               // START
-              var button = document.createElement('button');
+              const button = document.createElement('button');
               button.innerHTML = 'N';
 
-              var handleRotateNorth = function () {
+              const handleRotateNorth = function () {
                 vm.map.getView().setRotation(0);
               };
 
               button.addEventListener('click', handleRotateNorth, false);
 
-              var element = document.createElement('div');
+              const element = document.createElement('div');
               element.className = 'rotate-north ol-unselectable ol-control';
               element.appendChild(button);
 
               new Control({
-                element: element,
+                element,
               });
 
               // vm.olMap.addControl(RotateNorthControl)
@@ -724,16 +726,16 @@ export default {
       }
       control.enabled = enable;
     },
-    tintSVG: function (svgstring, tints) {
-      tints.forEach(function (colour) {
+    tintSVG (svgstring, tints) {
+      tints.forEach((colour) => {
         svgstring = svgstring.split(colour[0]).join(colour[1]);
       });
       return svgstring;
     },
     //keys:[url,tint?,dims?]
     //if url is array, the blob is generated by drawing icon on the canvas one by one
-    getBlob: function (feature, keys, tintSettings, callback) {
-      var vm = this;
+    getBlob (feature, keys, tintSettings, callback) {
+      const vm = this;
       // console.log("getBlob");
       // console.log(feature)
       // method to precache SVGs as raster (PNGs)
@@ -741,7 +743,7 @@ export default {
       // returns a url or undefined if svg isn't baked yet
       // console.log("getBlob keys (many)");
       // console.log(keys)
-      var toolname = undefined;
+      let toolname = undefined;
       if (Object.prototype.hasOwnProperty.call(feature, 'tool')) {
         if (Object.prototype.hasOwnProperty.call(feature.tool, 'name')) {
           // console.log(feature['tool']['name']);
@@ -757,10 +759,10 @@ export default {
       }
       // console.log("TOOLNAME: "+toolname);
       //var tool = feature.get('toolName')?vm.annotations.getTool(feature.get('toolName')):{}
-      var tool = toolname ? vm.annotations.getTool(toolname) : {};
+      const tool = toolname ? vm.annotations.getTool(toolname) : {};
       // console.log(tool)
-      var key = JSON.stringify(
-        keys.map(function (k) {
+      const key = JSON.stringify(
+        keys.map((k) => {
           return vm.annotations.getStyleProperty(feature, k, 'default', tool);
         }),
       );
@@ -774,7 +776,7 @@ export default {
       if (this.svgBlobs[key]) {
         return this.svgBlobs[key];
       } else if (this.jobs[key]) {
-        vm.jobs[key].then(function () {
+        vm.jobs[key].then(() => {
           if (feature.changed === undefined) {
             console.log('No funcation  feature.changed()');
           } else {
@@ -785,11 +787,11 @@ export default {
           }
         });
       } else {
-        var dimsKey = keys.length >= 3 ? keys[2] : 'dims';
-        var tintKey = keys.length >= 2 ? keys[1] : 'tint';
+        const dimsKey = keys.length >= 3 ? keys[2] : 'dims';
+        const tintKey = keys.length >= 2 ? keys[1] : 'tint';
 
-        var dims = tool[dimsKey] || [48, 48];
-        var tint = vm.annotations.getStyleProperty(
+        const dims = tool[dimsKey] || [48, 48];
+        let tint = vm.annotations.getStyleProperty(
           feature,
           tintKey,
           'default',
@@ -799,17 +801,17 @@ export default {
           //tint is a named tint,get the tint setting from tints object
           tint = tintSettings && tintSettings[tint] ? tintSettings[tint] : [];
         }
-        var url = vm.annotations.getStyleProperty(feature, keys[0], null, tool);
+        let url = vm.annotations.getStyleProperty(feature, keys[0], null, tool);
         if (typeof tint === 'string') {
           //tint is not just a color replacement, is a totally different icon;
           //will have some issue if url is a array .
           url = tint;
           tint = [];
         }
-        vm.jobs[key] = new Promise(function (resolve) {
+        vm.jobs[key] = new Promise((resolve) => {
           vm.addSVG(key, url, tint, dims, resolve);
           //console.log("getBlob " + key)
-        }).then(function () {
+        }).then(() => {
           if (feature.changed === undefined) {
             console.log('No funcation  feature.changed()');
           } else {
@@ -824,7 +826,7 @@ export default {
       }
     },
     // url can be array of url
-    addSVG: function (key, url, tint, dims, pResolve) {
+    addSVG (key, url, tint, dims, pResolve) {
       if (!this._addSVG) {
         this._addSVG = function (vm, key, url, tint, dims, pResolve) {
           this.key = key;
@@ -837,9 +839,9 @@ export default {
         };
 
         this._addSVG.prototype.draw = function () {
-          if (this.svgToAdd === 0) return;
+          if (this.svgToAdd === 0) {return;}
           if (Array.isArray(this.url)) {
-            for (var i = 0; i < this.url.length; i++) {
+            for (let i = 0; i < this.url.length; i++) {
               this._load(this.url[i]);
             }
           } else {
@@ -848,7 +850,7 @@ export default {
         };
         this._addSVG.prototype._draw = function () {
           this.svgToAdd -= 1;
-          if (this.svgToAdd > 0) return;
+          if (this.svgToAdd > 0) {return;}
           if (typeof this.vm.svgBlobs[this.key] !== 'undefined') {
             this.pResolve();
           }
@@ -858,12 +860,12 @@ export default {
           // completed in the constructor before the svgBlobs array is even set
           //vm.svgBlobs[this.key] = ''
           //console.log("_addSVG._draw " + this.key + "\t" + this.svgToAdd + ": " + this.url)
-          var self = this;
-          new Promise(function (resolve, reject) {
+          const self = this;
+          new Promise((resolve, reject) => {
             if (Array.isArray(self.url)) {
               self.vm.drawSVG(
                 self.key,
-                self.url.map(function (u) {
+                self.url.map((u) => {
                   return self.vm.svgTemplates[u];
                 }),
                 self.tint,
@@ -881,24 +883,24 @@ export default {
                 reject,
               );
             }
-          }).then(function () {
+          }).then(() => {
             self.pResolve();
           });
         };
         this._addSVG.prototype._load = function (svgUrl) {
-          var self = this;
+          const self = this;
           if (self.vm.svgTemplates[svgUrl]) {
             // render from loaded svg or queue render post load promise
             self._draw();
           } else if (self.vm.jobs[svgUrl]) {
-            self.vm.jobs[svgUrl].then(function () {
+            self.vm.jobs[svgUrl].then(() => {
               self._draw();
             });
           } else {
-            self.vm.jobs[svgUrl] = new Promise(function (resolve, reject) {
+            self.vm.jobs[svgUrl] = new Promise((resolve, reject) => {
               // load svg
               //console.log('addSVG: Cache miss for '+ self.key)
-              var req = new window.XMLHttpRequest();
+              const req = new window.XMLHttpRequest();
               // TODO: Remove the withCredentials as not sure we really need it for a generic svg symbol image?
               // req.withCredentials = true;
               req.onload = function () {
@@ -914,7 +916,7 @@ export default {
               };
               req.open('GET', svgUrl);
               req.send();
-            }).then(function () {
+            }).then(() => {
               self._draw();
               delete self.vm.jobs[svgUrl];
             });
@@ -923,7 +925,7 @@ export default {
       }
       new this._addSVG(this, key, url, tint, dims, pResolve).draw();
     },
-    drawSVG: function (key, svgstring, tints, dims, resolve, reject) {
+    drawSVG (key, svgstring, tints, dims, resolve, reject) {
       //console.log('drawSVG: Cache miss for '+key)
       if (!this._drawSVG) {
         this._drawSVG = function (
@@ -947,7 +949,7 @@ export default {
           this.vm = vm;
         };
         this._drawSVG.prototype.draw = function () {
-          var canvas = document.createElement('canvas');
+          const canvas = document.createElement('canvas');
 
           canvas.width = this.dims[0];
           canvas.height = this.dims[1];
@@ -957,7 +959,7 @@ export default {
           }
 
           if (Array.isArray(this.svgstring)) {
-            for (var i = 0; i < this.svgstring.length; i++) {
+            for (let i = 0; i < this.svgstring.length; i++) {
               this._drawImage(canvas, this.svgstring[i]);
             }
           } else {
@@ -965,23 +967,23 @@ export default {
           }
         };
         this._drawSVG.prototype._drawImage = function (canvas, svgstr) {
-          var self = this;
+          const self = this;
 
-          var dataUrl =
-            'data:image/svg+xml;utf8,' +
-            encodeURIComponent(self.vm.tintSVG(svgstr, self.tints));
+          const dataUrl =
+            `data:image/svg+xml;utf8,${ 
+            encodeURIComponent(self.vm.tintSVG(svgstr, self.tints))}`;
 
-          var img = new Image();
+          const img = new Image();
 
           img.onload = function () {
-            var ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d');
 
             ctx.drawImage(img, 0, 0, self.dims[0], self.dims[1]);
 
             self.imagesToDraw -= 1;
 
             if (self.imagesToDraw === 0) {
-              canvas.toBlob(function (blob) {
+              canvas.toBlob((blob) => {
                 self.vm.svgBlobs[self.key] = window.URL.createObjectURL(blob);
 
                 self.resolve();
@@ -1009,8 +1011,8 @@ export default {
       ).draw();
     },
     //always using style array to simplify the logic
-    cacheStyle: function (styleFunc, feature, keys, suffix) {
-      var vm = this;
+    cacheStyle (styleFunc, feature, keys, suffix) {
+      const vm = this;
       // console.log("cacheStyle (MAP)");
       // console.log(feature);
       // console.log("cachedStyles HASH 1")
@@ -1019,8 +1021,8 @@ export default {
         // console.log("cacheStyle feature");
         // console.log(keys);
 
-        var key = keys
-          .map(function (k) {
+        let key = keys
+          .map((k) => {
             // console.log("cachedStyles HASH 2")
             // console.log(vm.cachedStyles);
 
@@ -1030,8 +1032,8 @@ export default {
           .join(';');
         // console.log("%ccache style key"+ key,"background: #32a852; color: #fff");
         // console.log(key);
-        key = suffix ? key + ';' + suffix : key;
-        var style = vm.cachedStyles[key];
+        key = suffix ? `${key  };${  suffix}` : key;
+        let style = vm.cachedStyles[key];
         if (style) {
           return style;
         }
@@ -1048,14 +1050,14 @@ export default {
       return new VectorLayer().getStyleFunction()();
     },
 
-    animate: function (location) {
+    animate (location) {
       const duration = 2000;
-      var mapView = this.olMap.getView();
+      const mapView = this.olMap.getView();
       const zoom = mapView.getZoom();
 
       mapView.animate({
         center: location,
-        duration: duration,
+        duration,
       });
       mapView.animate(
         {
@@ -1070,9 +1072,9 @@ export default {
     },
 
     // force OL to approximate a fixed scale (1:1K increments)
-    setScale: function (scale) {
+    setScale (scale) {
       // while (Math.abs(this.getScale() - scale) > 0.001) {
-      var currentScale = this.getScale();
+      const currentScale = this.getScale();
       if (currentScale === null) {
         return;
       }
@@ -1086,25 +1088,25 @@ export default {
     },
     // return the scale (1:1K increments)
     // Returns null if the map size is not yet available (e.g. during viewport changes on mobile)
-    getScale: function () {
-      var size = this.olMap.getSize();
+    getScale () {
+      const size = this.olMap.getSize();
       if (!size || size[0] === 0 || size[1] === 0) {
         return null;
       }
-      var center = this.getCenter();
-      var extent = this.olMap.getView().calculateExtent(size);
+      const center = this.getCenter();
+      const extent = this.olMap.getView().calculateExtent(size);
       // var center_lat_lon = ol.proj.transform(this.getCenter(), 'EPSG:3857', 'EPSG:4326')
       // var extent_lat_lon = ol.proj.transform(extent, 'EPSG:3857', 'EPSG:4326')
 
       // var distance = this.$root.wgs84Sphere.haversineDistance([extent[0], center[1]], center) * 2
-      var distance = getDistance([extent[0], center[1]], center) * 2;
-      var scale = (distance * this.dpmm) / size[0];
+      const distance = getDistance([extent[0], center[1]], center) * 2;
+      const scale = (distance * this.dpmm) / size[0];
       return isFinite(scale) ? scale : null;
     },
     // get the fixed scale (1:1K increments) closest to specified or the current scale
-    getFixedScale: function (scale) {
+    getFixedScale (scale) {
       scale = scale || this.getScale();
-      var closest = null;
+      let closest = null;
       $.each(this.fixedScales, function () {
         if (
           closest === null ||
@@ -1116,47 +1118,47 @@ export default {
       return closest;
     },
     // generate a human-readable scale string
-    getScaleString: function (scale) {
+    getScaleString (scale) {
       if (scale === null || scale === undefined || !isFinite(scale)) {
         return '';
       }
       if (Math.round(scale * 100) / 100 < 10.0) {
-        return '1:' + Math.round(scale * 1000).toLocaleString();
+        return `1:${  Math.round(scale * 1000).toLocaleString()}`;
       } else if (Math.round(scale * 100) / 100 >= 1000.0) {
-        return '1:' + Math.round(scale / 1000).toLocaleString() + ' M';
+        return `1:${  Math.round(scale / 1000).toLocaleString()  } M`;
       }
-      return '1:' + Math.round(scale).toLocaleString() + ' K';
+      return `1:${  Math.round(scale).toLocaleString()  } K`;
     },
     // get the decimal degrees representation of some EPSG:4326 coordinates
-    getDeg: function (coords) {
-      return coords[0].toFixed(5) + ', ' + coords[1].toFixed(5);
+    getDeg (coords) {
+      return `${coords[0].toFixed(5)  }, ${  coords[1].toFixed(5)}`;
     },
     // get the DMS representation of some EPSG:4326 coordinates
-    getDMS: function (coords) {
+    getDMS (coords) {
       return (
-        degreesToStringHDMS('EW', coords[0], 1) +
-        ', ' +
-        degreesToStringHDMS('NS', coords[1], 1)
+        `${degreesToStringHDMS('EW', coords[0], 1) 
+        }, ${ 
+        degreesToStringHDMS('NS', coords[1], 1)}`
       );
     },
     // get the MGA representation of some EPSG:4326 coordinates
-    getMGA: function (coords) {
-      var mga = this.getMGARaw(coords);
+    getMGA (coords) {
+      const mga = this.getMGARaw(coords);
       if (mga) {
         return (
-          'MGA ' +
-          mga.mgaZone +
-          ' ' +
-          Math.round(mga.mgaEast) +
-          'E ' +
-          Math.round(mga.mgaNorth) +
-          'N'
+          `MGA ${ 
+          mga.mgaZone 
+          } ${ 
+          Math.round(mga.mgaEast) 
+          }E ${ 
+          Math.round(mga.mgaNorth) 
+          }N`
         );
       }
       return '';
     },
-    getMGARaw: function (coords) {
-      var results = {};
+    getMGARaw (coords) {
+      const results = {};
       if (coords[0] >= 108 && coords[0] < 114) {
         results.mgaZone = 49;
       } else if (coords[0] >= 114 && coords[0] < 120) {
@@ -1177,7 +1179,7 @@ export default {
         // fail if not in the bounding box for MGA
         return null;
       }
-      var newCoords = proj4('EPSG:4326', 'EPSG:283' + results.mgaZone).forward(
+      const newCoords = proj4('EPSG:4326', `EPSG:283${  results.mgaZone}`).forward(
         coords,
       );
       results.mgaEast = newCoords[0];
@@ -1185,30 +1187,30 @@ export default {
       return results;
     },
     // parse a string containing coordinates in decimal or DMS format
-    parseDMSString: function (dmsStr) {
+    parseDMSString (dmsStr) {
       // https://regex101.com/r/kS2zR1/22
-      var dmsRegex =
+      const dmsRegex =
         /^\s*(-)?(\d+(?:\.\d+)?)[°º:d\s]?\s*(?:(\d+(?:\.\d+)?)['’‘′:m]\s*(?:(\d{1,2}(?:\.\d+)?)(?:"|″|’’|''|s)?)?)?\s*([NSEW])?[,:\s]+(-)?(\d+(?:\.\d+)?)[°º:d\s]?\s?(?:(\d+(?:\.\d+)?)['’‘′:m]\s*(?:(\d{1,2}(?:\.\d+)?)(?:"|″|’’|''|s)?)?)?\s*([NSEW])?$/gim;
 
-      var groups = dmsRegex.exec(dmsStr);
+      const groups = dmsRegex.exec(dmsStr);
 
       if (!groups) {
         return null;
       }
 
-      var dmsToDecimal = function (sign, deg, min, sec, dir) {
-        var sg = sign ? -1 : 1;
-        sg = sg * ('wWsS'.indexOf(dir) >= 0 ? -1 : 1);
-        var d = Number(deg);
-        var m = min ? Number(min) : 0;
-        var s = sec ? Number(sec) : 0;
-        if (!(d >= 0 && d <= 180)) return null;
-        if (!(m >= 0 && m <= 60)) return null;
-        if (!(s >= 0 && s <= 60)) return null;
+      const dmsToDecimal = function (sign, deg, min, sec, dir) {
+        let sg = sign ? -1 : 1;
+        sg = sg * ('wWsS'.includes(dir) ? -1 : 1);
+        const d = Number(deg);
+        const m = min ? Number(min) : 0;
+        const s = sec ? Number(sec) : 0;
+        if (!(d >= 0 && d <= 180)) {return null;}
+        if (!(m >= 0 && m <= 60)) {return null;}
+        if (!(s >= 0 && s <= 60)) {return null;}
         return sg * (d + m / 60 + s / 3600);
       };
 
-      var coords = [
+      let coords = [
         dmsToDecimal(groups[1], groups[2], groups[3], groups[4], groups[5]),
         dmsToDecimal(groups[6], groups[7], groups[8], groups[9], groups[10]),
       ];
@@ -1242,24 +1244,24 @@ export default {
         coords = coords.reverse();
       } else if (!groups[5] || !groups[10]) {
         // if only one is explicitly defined, swap if required
-        if (groups[5] && 'nNsS'.indexOf(groups[5]) >= 0) {
+        if (groups[5] && 'nNsS'.includes(groups[5])) {
           coords = coords.reverse();
-        } else if (groups[10] && 'wWeE'.indexOf(groups[10]) >= 0) {
+        } else if (groups[10] && 'wWeE'.includes(groups[10])) {
           coords = coords.reverse();
         }
       } else {
         // both are explicitly defined
         // bomb out if someone describes two of the same
-        if ('nNsS'.indexOf(groups[5]) >= 0 && 'nNsS'.indexOf(groups[10]) >= 0) {
+        if ('nNsS'.includes(groups[5]) && 'nNsS'.includes(groups[10])) {
           return null;
         } else if (
-          'wWeE'.indexOf(groups[5]) >= 0 &&
-          'wWeE'.indexOf(groups[10]) >= 0
+          'wWeE'.includes(groups[5]) &&
+          'wWeE'.includes(groups[10])
         ) {
           return null;
         }
         // swap if defined around the other way
-        if ('nNsS'.indexOf(groups[5]) >= 0 && 'wWeE'.indexOf(groups[10]) >= 0) {
+        if ('nNsS'.includes(groups[5]) && 'wWeE'.includes(groups[10])) {
           coords = coords.reverse();
         }
       }
@@ -1267,17 +1269,17 @@ export default {
     },
     // parse a string containing coordinates in MGA grid reference format
     // e.g. MGA 51 340000 6340000, MGA 51 340000mE 6340000mN, MGA 51 3406340
-    parseMGAString: function (mgaStr) {
+    parseMGAString (mgaStr) {
       // https://regex101.com/r/zY8dW4/2
-      var mgaRegex =
+      const mgaRegex =
         /(?:MGA|mga)\s*(49|50|51|52|53|54|55|56)\s*(\d{3,7})\s*[mM]{0,1}\s*([nNeE]{0,1})\s*,*\s*(\d{4,7})\s*[mM]{0,1}\s*([nNeE]{0,1})/gi;
-      var groups = mgaRegex.exec(mgaStr);
+      const groups = mgaRegex.exec(mgaStr);
 
       if (!groups) {
         return null;
       }
 
-      var results = {
+      const results = {
         mgaZone: parseInt(groups[1]),
         mgaEast: groups[2],
         mgaNorth: groups[4],
@@ -1287,8 +1289,8 @@ export default {
         results.mgaNorth = groups[2];
       }
       if (results.mgaEast.length === 3 && results.mgaNorth.length === 4) {
-        results.mgaEast = results.mgaEast + '000';
-        results.mgaNorth = results.mgaNorth + '000';
+        results.mgaEast = `${results.mgaEast  }000`;
+        results.mgaNorth = `${results.mgaNorth  }000`;
       } else if (
         results.mgaEast.length === 6 &&
         results.mgaNorth.length === 7
@@ -1300,7 +1302,7 @@ export default {
       results.mgaEast = parseInt(results.mgaEast);
       results.mgaNorth = parseInt(results.mgaNorth);
 
-      var coords = proj4('EPSG:283' + groups[1], 'EPSG:4326').forward([
+      const coords = proj4(`EPSG:283${  groups[1]}`, 'EPSG:4326').forward([
         results.mgaEast,
         results.mgaNorth,
       ]);
@@ -1309,13 +1311,13 @@ export default {
       return results;
     },
     // parse a string containing a FD Grid reference
-    parseGridString: function (fdStr) {
-      var fdRegex = /(FD|fd|PIL|pil)\s*([a-zA-Z]{1,2})\s*([0-9]{1,5})/gi;
-      var groups = fdRegex.exec(fdStr);
+    parseGridString (fdStr) {
+      const fdRegex = /(FD|fd|PIL|pil)\s*([a-zA-Z]{1,2})\s*([0-9]{1,5})/gi;
+      const groups = fdRegex.exec(fdStr);
       if (!groups) {
         return null;
       }
-      var results = {
+      const results = {
         gridType: groups[1].toUpperCase(),
         gridNorth: groups[2].toUpperCase(),
         gridEast: groups[3],
@@ -1323,17 +1325,17 @@ export default {
       return results;
     },
 
-    getCenter: function () {
+    getCenter () {
       return this.olMap.getView().getCenter();
     },
 
     // reusable tile loader hook to update a loading indicator
-    tileLoaderHook: function (tileSource, tileLayer) {
+    tileLoaderHook (tileSource, tileLayer) {
       // number of tiles currently in flight
-      var numLoadingTiles = 0;
+      let numLoadingTiles = 0;
       // number of misses for the current set
-      var badTiles = 0;
-      var tileLoader = tileSource.getTileLoadFunction();
+      let badTiles = 0;
+      const tileLoader = tileSource.getTileLoadFunction();
       return function (tile, src) {
         console.log('WMTS', src);
         if (numLoadingTiles === 0) {
@@ -1341,7 +1343,7 @@ export default {
           badTiles = 0;
         }
         numLoadingTiles++;
-        var image = tile.getImage();
+        const image = tile.getImage();
         // to hell with you, cross origin policy!
         image.crossOrigin = 'use-credentials';
         image.onload = function () {
@@ -1362,20 +1364,20 @@ export default {
       };
     },
 
-    setUrlTimestamp: function (tileSource, time) {
+    setUrlTimestamp (tileSource, time) {
       if (!tileSource.setUrlTimestamp) {
         tileSource.setUrlTimestamp = (function () {
-          var originFunc = tileSource.getTileUrlFunction();
+          const originFunc = tileSource.getTileUrlFunction();
           return function (time) {
             tileSource.setTileUrlFunction(
-              function (tileCoord, pixelRatio, projection) {
+              (tileCoord, pixelRatio, projection) => {
                 return (
-                  originFunc(tileCoord, pixelRatio, projection) +
-                  '&time=' +
-                  time
+                  `${originFunc(tileCoord, pixelRatio, projection) 
+                  }&time=${ 
+                  time}`
                 );
               },
-              tileSource.getUrls()[0] + '?time=' + time,
+              `${tileSource.getUrls()[0]  }?time=${  time}`,
             );
           };
         })();
@@ -1383,8 +1385,8 @@ export default {
       tileSource.setUrlTimestamp(time);
     },
 
-    refreshLayerTile: function (tileLayer) {
-      var vm = this;
+    refreshLayerTile (tileLayer) {
+      const vm = this;
       //for timeline layer, layer's source will be changed when change timeline index
       if (!tileLayer.getSource().load) {
         tileLayer.getSource().load = function () {
@@ -1400,12 +1402,12 @@ export default {
       tileLayer.getSource().load();
     },
 
-    refreshTimelineFunc: function (layerOptions, postFetchTimelineFunc) {
-      var vm = this;
-      var _func = null;
-      var layer = layerOptions;
+    refreshTimelineFunc (layerOptions, postFetchTimelineFunc) {
+      const vm = this;
+      let _func = null;
+      const layer = layerOptions;
       //return the refresh time, if need refresh,otherwise return null
-      var _getRefreshTime = function () {
+      const _getRefreshTime = function () {
         if (!layer.lastTimelineRefreshTime) {
           return moment.tz('Australia/Perth');
         } else if (
@@ -1417,8 +1419,8 @@ export default {
           return null;
         }
       };
-      var _getNextRefreshTime = function () {
-        var nextTime;
+      const _getNextRefreshTime = function () {
+        let nextTime;
         if (!layer.lastTimelineRefreshTime) {
           nextTime = moment.tz('Australia/Perth');
         } else if (
@@ -1432,12 +1434,12 @@ export default {
         nextTime.seconds(nextTime.seconds() + layer.timelineRefresh);
         return nextTime;
       };
-      var _setTimeIndex = function (tileLayer, previousTimeline) {
+      const _setTimeIndex = function (tileLayer, previousTimeline) {
         if (!layer.timeline) {
           return;
         }
-        var _func = function (layer, tileLayer) {
-          var d = null;
+        const _func = function (layer, tileLayer) {
+          let d = null;
           if (
             previousTimeline &&
             previousTimeline.length > 0 &&
@@ -1451,9 +1453,9 @@ export default {
           } else {
             d = moment.tz('Australia/Perth');
           }
-          var timediff = 0;
-          var timeIndex = null;
-          $.each(layer.timeline, function (index, timelineLayer) {
+          let timediff = 0;
+          let timeIndex = null;
+          $.each(layer.timeline, (index, timelineLayer) => {
             timediff = d - moment.fromLocaleString(timelineLayer[0]);
             if (timediff < 0) {
               timeIndex = index == 0 ? 0 : index - 1;
@@ -1472,7 +1474,7 @@ export default {
           _func(layer, tileLayer, previousTimeline);
         }
       };
-      var _fetchTimelineFailed = function (
+      const _fetchTimelineFailed = function (
         layer,
         tileLayer,
         auto,
@@ -1492,20 +1494,20 @@ export default {
         tileLayer.progress = 'error';
         tileLayer.set(
           'updated',
-          layer.lastUpdatetime + '\r\n' + status + ' : ' + statusText,
+          `${layer.lastUpdatetime  }\r\n${  status  } : ${  statusText}`,
         );
         vm.active.refreshRevision += 1;
         //console.warn(moment().toLocaleString() + " : Update the timeline of " + layer.name + " failed. code = " + status + ", reason = " + statusText )
         if (!auto) {
           return;
         }
-        var waitTimes = _getNextRefreshTime() - moment();
-        tileLayer.autoTimelineRefresh = setTimeout(function () {
+        const waitTimes = _getNextRefreshTime() - moment();
+        tileLayer.autoTimelineRefresh = setTimeout(() => {
           _func(true);
         }, waitTimes);
         //console.log(moment().toLocaleString() + " : " + tileLayer.autoTimelineRefresh + " - Next timeline refresh time for " + layer.name + " is " + waitTimes + " milliseconds later" )
       };
-      var _timelineNotChanged = function (layer, tileLayer, auto) {
+      const _timelineNotChanged = function (layer, tileLayer, auto) {
         if (!layer.previewLayer && vm.getMapLayer(layer) !== tileLayer) {
           //console.log(moment().toLocaleString() + " : " + tileLayer.autoTimelineRefresh + " - Stop run because " + layer.name + " is removed from map" )
           return;
@@ -1522,13 +1524,13 @@ export default {
         if (!auto) {
           return;
         }
-        var waitTimes = _getNextRefreshTime() - moment();
-        tileLayer.autoTimelineRefresh = setTimeout(function () {
+        const waitTimes = _getNextRefreshTime() - moment();
+        tileLayer.autoTimelineRefresh = setTimeout(() => {
           _func(true);
         }, waitTimes);
         //console.log(moment().toLocaleString() + " : " + tileLayer.autoTimelineRefresh + " - Next timeline refresh time for " + layer.name + " is " + waitTimes + " milliseconds later" )
       };
-      var _processTimeline = function (layer, tileLayer, auto, timeline) {
+      const _processTimeline = function (layer, tileLayer, auto, timeline) {
         if (!layer.previewLayer && vm.getMapLayer(layer) !== tileLayer) {
           //console.log(moment().toLocaleString() + " : " + tileLayer.autoTimelineRefresh + " - Stop run because " + layer.name + " is removed from map" )
           return;
@@ -1537,7 +1539,7 @@ export default {
         if (postFetchTimelineFunc) {
           postFetchTimelineFunc(layer, tileLayer, timeline);
         }
-        var previousTimeline = layer.timeline;
+        const previousTimeline = layer.timeline;
         layer.timeline = timeline.layers;
 
         //get new time index for current displayed timeline layer
@@ -1552,18 +1554,18 @@ export default {
         if (!auto) {
           return;
         }
-        var waitTimes = _getNextRefreshTime() - moment();
-        tileLayer.autoTimelineRefresh = setTimeout(function () {
+        const waitTimes = _getNextRefreshTime() - moment();
+        tileLayer.autoTimelineRefresh = setTimeout(() => {
           _func(true);
         }, waitTimes);
         //console.log(moment().toLocaleString() + " : " + tileLayer.autoTimelineRefresh + " - Next timeline refresh time for " + layer.name + " is " + waitTimes + " milliseconds later" )
       };
 
       _func = function (auto) {
-        var tileLayer = layer.mapLayer;
+        const tileLayer = layer.mapLayer;
         //console.log(moment().toLocaleString() + " : " + tileLayer.autoTimelineRefresh + " - Begin to refresh the timeline of " + layer.name)
-        if (!tileLayer) throw 'Maplayer is null.';
-        var currentRefreshTime = _getRefreshTime();
+        if (!tileLayer) {throw 'Maplayer is null.';}
+        const currentRefreshTime = _getRefreshTime();
         if (currentRefreshTime === null) {
           if (!tileLayer.get('timeIndex')) {
             _setTimeIndex(tileLayer);
@@ -1574,8 +1576,8 @@ export default {
           if (!auto) {
             return;
           }
-          var waitTimes = _getNextRefreshTime() - moment();
-          tileLayer.autoTimelineRefresh = setTimeout(function () {
+          const waitTimes = _getNextRefreshTime() - moment();
+          tileLayer.autoTimelineRefresh = setTimeout(() => {
             _func(true);
           }, waitTimes);
           //console.log(moment().toLocaleString() + " : " + tileLayer.autoTimelineRefresh + " - Next timeline refresh time for " + layer.name + " is " + waitTimes + " milliseconds later" )
@@ -1588,7 +1590,7 @@ export default {
               withCredentials: true,
             },
             dataType: 'json',
-            success: function (data, status, jqXHR) {
+            success (data, status, jqXHR) {
               if (jqXHR.status === 290) {
                 _timelineNotChanged(layer, tileLayer, auto);
                 return;
@@ -1596,7 +1598,7 @@ export default {
               layer.lastUpdatetime = data.updatetime;
               _processTimeline(layer, tileLayer, auto, data);
             },
-            error: function (jqXHR) {
+            error (jqXHR) {
               _fetchTimelineFailed(
                 layer,
                 tileLayer,
@@ -1611,9 +1613,9 @@ export default {
       return _func;
     },
     // loader for layers with a "time" axis, e.g. live satellite imagery
-    createTimelineLayer: function (options) {
-      if (options.mapLayer) return options.mapLayer;
-      var vm = this;
+    createTimelineLayer (options) {
+      if (options.mapLayer) {return options.mapLayer;}
+      const vm = this;
       options.params = $.extend(
         {
           FORMAT: 'image/jpeg',
@@ -1625,16 +1627,16 @@ export default {
       // technically, we can specify a WMS source and a layer without
       // either the source URL or the layerID. which is good, because
       // we need to do that later on in a callback.
-      var tileSource = new TileWMS({
+      const tileSource = new TileWMS({
         params: options.params,
         tileGrid: new TileGrid({
           extent: [-180, -90, 180, 90],
-          resolutions: resolutions,
+          resolutions,
           tileSize: [1024, 1024],
         }),
       });
 
-      var tileLayer = new TileLayer({
+      const tileLayer = new TileLayer({
         opacity: options.opacity || 1,
         source: tileSource,
       });
@@ -1646,7 +1648,7 @@ export default {
       );
 
       // hook to swap the tile layer when timeIndex changes
-      tileLayer.on('propertychange', function (event) {
+      tileLayer.on('propertychange', (event) => {
         if (event.key === 'timeIndex') {
           if (options.timeline && options.timeline.length > 0) {
             tileSource.updateParams({
@@ -1665,7 +1667,7 @@ export default {
       ) {
         options.refreshTimeline = vm.refreshTimelineFunc(
           options,
-          function (layer, tileLayer, timeline) {
+          (layer, tileLayer, timeline) => {
             tileLayer.getSource().setUrls(timeline.servers);
           },
         );
@@ -1721,17 +1723,17 @@ export default {
     },
 
     // loader for vector layers with hover querying
-    createWFSLayer: function (options) {
+    createWFSLayer (options) {
       if (
         !options ||
         !options.id ||
         !options.id.includes('resource_tracking_history') ||
         options.cql_filter !== false
       ) {
-        if (options.mapLayer) return options.mapLayer;
-        var vm = this;
-        var layerId = getLayerId(options.identifier || options.id);
-        var url = env.kmiService + '/wfs';
+        if (options.mapLayer) {return options.mapLayer;}
+        const vm = this;
+        const layerId = getLayerId(options.identifier || options.id);
+        let url = `${env.kmiService  }/wfs`;
         if (
           env.bfrsProxyUrl &&
           (env.envType.toLowerCase() === 'uat' ||
@@ -1740,12 +1742,12 @@ export default {
         ) {
           url = '/api/bfrs-proxy/';
         } else if (isKbLayer(layerId)) {
-          url = getLayerUrl(layerId, env) + '/wfs';
+          url = `${getLayerUrl(layerId, env)  }/wfs`;
         }
-        var withCredentialsSetting = true;
+        let withCredentialsSetting = true;
         if (options.id.startsWith('hotspots:')) {
           withCredentialsSetting = false;
-          url = env.hotspotsUrl + '/wfs';
+          url = `${env.hotspotsUrl  }/wfs`;
         }
 
         // default overridable params sent to the WFS source
@@ -1762,12 +1764,12 @@ export default {
           options.params || {},
         );
 
-        var vectorSource = new VectorSource({
+        const vectorSource = new VectorSource({
           features: options.features || undefined,
           params: options.params,
         });
 
-        var vector = new VectorLayer({
+        const vector = new VectorLayer({
           opacity: options.opacity || 1,
           source: vectorSource,
           style: options.style,
@@ -1776,7 +1778,7 @@ export default {
 
         vector.progress = ''; // NB can add properties to object this way
         vectorSource.retrieveFeatures = function (filter, onSuccess, onError) {
-          var params = $.extend({}, options.params);
+          const params = $.extend({}, options.params);
 
           if (filter) {
             params.cql_filter = filter;
@@ -1785,12 +1787,12 @@ export default {
           }
 
           $.ajax({
-            url: url + '?' + $.param(params),
-            success: function (response) {
-              var features = geojson.readFeatures(response);
+            url: `${url  }?${  $.param(params)}`,
+            success (response) {
+              const features = geojson.readFeatures(response);
               onSuccess(features);
             },
-            error: function (jqXHR, status, message) {
+            error (jqXHR, status, message) {
               if (onError) {
                 onError(status, message);
               }
@@ -1815,10 +1817,10 @@ export default {
             options.params.cql_filter = options.hotspotFilter;
           }
           $.ajax({
-            url: url + '?' + $.param(options.params),
-            success: function (response) {
-              var features = geojson.readFeatures(response);
-              var defaultOnload = function (loadType, source, features) {
+            url: `${url  }?${  $.param(options.params)}`,
+            success (response) {
+              const features = geojson.readFeatures(response);
+              const defaultOnload = function (loadType, source, features) {
                 source.clear(true);
                 source.addFeatures(features);
               };
@@ -1832,7 +1834,7 @@ export default {
               vm.active.refreshRevision += 1;
               vector.progress = 'idle';
               if (options.getUpdatedTime) {
-                var time = options.getUpdatedTime(features);
+                const time = options.getUpdatedTime(features);
                 if (time) {
                   vector.set('updated', time.toLocaleString());
                 } else {
@@ -1846,7 +1848,7 @@ export default {
                 onSuccess();
               }
             },
-            error: function (jqXHR, status, message) {
+            error (jqXHR, status, message) {
               vm.active.refreshRevision += 1;
               vector.progress = 'error';
               if (options.onerror) {
@@ -1862,7 +1864,7 @@ export default {
         };
 
         if (options.onadd) {
-          vectorSource.on('addfeature', function (event) {
+          vectorSource.on('addfeature', (event) => {
             options.onadd(event.feature);
           });
         }
@@ -1905,27 +1907,27 @@ export default {
       }
     },
 
-    createWMSLayer: function (mosaicPosition, dateInfo) {
+    createWMSLayer (mosaicPosition, dateInfo) {
       // Added Nov 2020 to enable loading of hotspot mosaic magery
       //mosaicPosition is the position within the map layers array in which the mosaic layers should be loaded (immediately below hotspots and footprints)
       //dateInfo is an array of length 0, 1 or 2
       // length = 0: no date filter
       // length = 1: single date
       // length = 2: start and end dates
-      var vm = this;
-      var parser = new WMSCapabilities();
-      var layerNames = []; // Will be used to hold names of all layers in geoserver hotspots.dbca.wa.gov.au
-      var mosaicLayersString = ''; // Will be used to form string of layers passed in (mosaicLayers) which exist on geoserver
+      const vm = this;
+      const parser = new WMSCapabilities();
+      const layerNames = []; // Will be used to hold names of all layers in geoserver hotspots.dbca.wa.gov.au
+      let mosaicLayersString = ''; // Will be used to form string of layers passed in (mosaicLayers) which exist on geoserver
       // Fill layerNames (all geoserver layer names)
 
       $.get(
-        env.hotspotsUrl +
-          '/hotspots/ows?service=WMS&version=1.1.1&request=GetCapabilities',
-      ).then(function (response) {
-        var capabilities = parser.read(response);
+        `${env.hotspotsUrl 
+          }/hotspots/ows?service=WMS&version=1.1.1&request=GetCapabilities`,
+      ).then((response) => {
+        const capabilities = parser.read(response);
         $.each(
           Object.keys(capabilities.Capability.Layer.Layer),
-          function (index) {
+          (index) => {
             //Object.keys(capabilities.Capability.Layer.Layer) gives array of indices of layers e.g. [0,1,2,3]
             layerNames.push(capabilities.Capability.Layer.Layer[index].Name);
           },
@@ -1933,37 +1935,37 @@ export default {
         if (dateInfo.length == 0) {
           mosaicLayersString += 'vrt-test';
         } else if (dateInfo.length == 1) {
-          $.each(layerNames, function (index) {
-            if (layerNames[index].startsWith('FireFlight_' + dateInfo[0])) {
+          $.each(layerNames, (index) => {
+            if (layerNames[index].startsWith(`FireFlight_${  dateInfo[0]}`)) {
               if (mosaicLayersString == '') {
                 mosaicLayersString += layerNames[index];
               } else {
-                mosaicLayersString += ',' + layerNames[index];
+                mosaicLayersString += `,${  layerNames[index]}`;
               }
             }
           });
         } else if (dateInfo.length == 2) {
-          $.each(layerNames, function (index) {
+          $.each(layerNames, (index) => {
             if (dateInfo[1] == 'now') {
               if (
                 layerNames[index].startsWith('FireFlight_') &&
-                layerNames[index] >= 'FireFlight_' + dateInfo[0]
+                layerNames[index] >= `FireFlight_${  dateInfo[0]}`
               ) {
                 if (mosaicLayersString == '') {
                   mosaicLayersString += layerNames[index];
                 } else {
-                  mosaicLayersString += ',' + layerNames[index];
+                  mosaicLayersString += `,${  layerNames[index]}`;
                 }
               }
             } else {
               if (
-                layerNames[index] >= 'FireFlight_' + dateInfo[0] &&
-                layerNames[index] <= 'FireFlight_' + dateInfo[1]
+                layerNames[index] >= `FireFlight_${  dateInfo[0]}` &&
+                layerNames[index] <= `FireFlight_${  dateInfo[1]}`
               ) {
                 if (mosaicLayersString == '') {
                   mosaicLayersString += layerNames[index];
                 } else {
-                  mosaicLayersString += ',' + layerNames[index];
+                  mosaicLayersString += `,${  layerNames[index]}`;
                 }
               }
             }
@@ -1975,8 +1977,8 @@ export default {
         // Create map layer NB env.hotSpotService does not work inside $get so URL is created from the GetCapabilities run above
         const layerId = 'hotspots: flight_mosaics';
         const layerName = 'Flight mosaics';
-        var imgSource = new ImageWMS({
-          url: env.hotspotsUrl + '/hotspots/wms',
+        const imgSource = new ImageWMS({
+          url: `${env.hotspotsUrl  }/hotspots/wms`,
           serverType: 'geoserver',
           crossOrigin: 'anonymous',
           params: {
@@ -1985,7 +1987,7 @@ export default {
           projection: 'EPSG:28350',
         });
 
-        var imgLayer = new Image({
+        const imgLayer = new Image({
           opacity: 1,
           source: imgSource,
           name: layerName,
@@ -2005,7 +2007,7 @@ export default {
       });
     },
 
-    createWMSLayerSingleImage: function (
+    createWMSLayerSingleImage (
       position,
       flightDatetime,
       hotSpotNo,
@@ -2013,19 +2015,19 @@ export default {
     ) {
       // Added Nov/Dec 2020 to enable loading of hotspot imagery
       //position is the position within the map layers array in which the mosaic layers should be loaded (immediately below hotspots and footprints)
-      var vm = this;
-      const layerId = 'hotspots: ' + flightDatetime + '_img_' + imageName;
-      const layerName = 'Hotspot image ' + flightDatetime + ' ' + hotSpotNo;
-      var imgSource = new ImageWMS({
-        url: env.hotspotsUrl + '/wms',
+      const vm = this;
+      const layerId = `hotspots: ${  flightDatetime  }_img_${  imageName}`;
+      const layerName = `Hotspot image ${  flightDatetime  } ${  hotSpotNo}`;
+      const imgSource = new ImageWMS({
+        url: `${env.hotspotsUrl  }/wms`,
         serverType: 'geoserver',
         crossOrigin: 'anonymous',
         params: {
-          LAYERS: flightDatetime + '_img_' + imageName,
+          LAYERS: `${flightDatetime  }_img_${  imageName}`,
         },
         projection: 'EPSG:28350',
       });
-      var imgLayer = new Image({
+      const imgLayer = new Image({
         opacity: 1,
         source: imgSource,
         name: layerName,
@@ -2042,12 +2044,12 @@ export default {
       //vm.olMap.getLayers().insertAt(1, imgLayer)
     },
 
-    createWMSLayerHotspots: function (filter, insertPosition) {
+    createWMSLayerHotspots (filter, insertPosition) {
       // Added Nov/Dec 2020 to enable loading of hotspot imagery
       //position is the position within the map layers array in which the mosaic layers should be loaded (immediately below hotspots and footprints)
-      var vm = this;
-      var imgSource = new ImageWMS({
-        url: env.hotspotsUrl + '/wms',
+      const vm = this;
+      const imgSource = new ImageWMS({
+        url: `${env.hotspotsUrl  }/wms`,
         serverType: 'geoserver',
         crossOrigin: 'anonymous',
         params: {
@@ -2056,7 +2058,7 @@ export default {
         },
         projection: 'EPSG:4326',
       });
-      var imgLayer = new Image({
+      const imgLayer = new Image({
         opacity: 1,
         source: imgSource,
         name: 'Thermal Imaging Hotspots',
@@ -2067,24 +2069,24 @@ export default {
       // imgSource.setTileLoadFunction(this.$root.map.tileLoaderHook(imgSource, imgLayer))
     },
 
-    createAnnotations: function (layer) {
+    createAnnotations (layer) {
       if (!this.annotations.featureOverlay['layer']) {
         this.annotations.featureOverlay.layer = layer;
         layer.mapLayer = this.annotations.featureOverlay;
       }
       return this.annotations.featureOverlay;
     },
-    createTileWMSLayer: function (options) {
-      if (options.mapLayer) return options.mapLayer;
-      var vm = this;
+    createTileWMSLayer (options) {
+      if (options.mapLayer) {return options.mapLayer;}
+      const vm = this;
       if (options.base) {
         options.format = 'image/jpeg';
       }
-      var layerId = getLayerId(options.identifier || options.id);
-      var layerUrl = isKbLayer(layerId)
+      const layerId = getLayerId(options.identifier || options.id);
+      const layerUrl = isKbLayer(layerId)
         ? getLayerUrl(layerId, env)
         : options.map_server_url;
-      var layer = $.extend(
+      const layer = $.extend(
         {
           opacity: 1,
           //name: 'Mapbox Outdoors',
@@ -2096,7 +2098,7 @@ export default {
           tileSize: 1024,
           //style: '',
           projection: 'EPSG:4326',
-          wmts_url: layerUrl + '/gwc/service/wmts',
+          wmts_url: `${layerUrl  }/gwc/service/wmts`,
         },
         options,
       );
@@ -2157,20 +2159,20 @@ export default {
       //   opacity: layer.opacity || 1,
       //   source: tileSource
       // })
-      var projection = get('EPSG:4326');
-      var projectionExtent = projection.getExtent();
+      const projection = get('EPSG:4326');
+      const projectionExtent = projection.getExtent();
 
-      var s = getWidth(projectionExtent) / 1024;
-      var matrixSet = 'mercator';
-      var resolutions = new Array(21);
-      var matrixIds = new Array(21);
-      for (var c = 0; c < 21; ++c)
-        ((resolutions[c] = s / Math.pow(2, c)),
-          (matrixIds[c] = matrixSet + ':' + c));
-      var m = new WMTSTileGrid({
+      const s = getWidth(projectionExtent) / 1024;
+      const matrixSet = 'mercator';
+      const resolutions = new Array(21);
+      const matrixIds = new Array(21);
+      for (let c = 0; c < 21; ++c)
+        {((resolutions[c] = s / 2**c),
+          (matrixIds[c] = `${matrixSet  }:${  c}`));}
+      const m = new WMTSTileGrid({
         origin: getTopLeft(projectionExtent),
-        resolutions: resolutions,
-        matrixIds: matrixIds,
+        resolutions,
+        matrixIds,
         tileSize: [1024, 1024],
       });
 
@@ -2185,10 +2187,10 @@ export default {
       //       tileGrid: m
       // })
 
-      var wmsVersion = options.service_type_version || '1.1.1';
+      const wmsVersion = options.service_type_version || '1.1.1';
 
-      var tileSource = new TileWMS({
-        url: layerUrl + '/gwc/service/wms',
+      const tileSource = new TileWMS({
+        url: `${layerUrl  }/gwc/service/wms`,
         params: {
           FORMAT: 'image/png',
           VERSION: wmsVersion,
@@ -2199,7 +2201,7 @@ export default {
         tileGrid: m,
       });
 
-      var tileLayer = new TileLayer({
+      const tileLayer = new TileLayer({
         //name: "street",
         name: options.title,
         canDelete: 'no',
@@ -2228,7 +2230,7 @@ export default {
       }
 
       // hook to swap the tile layer when timeIndex changes
-      tileLayer.on('propertychange', function (event) {
+      tileLayer.on('propertychange', (event) => {
         if (event.key === 'timeIndex') {
           if (options.timeline && options.timeline.length > 0) {
             if (!options.timeline[event.target.get(event.key)][2]) {
@@ -2276,10 +2278,10 @@ export default {
       ) {
         options.refreshTimeline = vm.refreshTimelineFunc(
           options,
-          function (layer, tileLayer, timeline) {
+          (layer, tileLayer, timeline) => {
             if (layer.timeline) {
               //reuse already created tile source
-              $.each(timeline.layers, function (index, timelineLayer) {
+              $.each(timeline.layers, (index, timelineLayer) => {
                 if (
                   layer.timeline.length > index &&
                   layer.timeline[index][2] &&
@@ -2346,15 +2348,15 @@ export default {
     },
 
     // loader to create a WMTS layer from a kmi datasource
-    createTileLayer: function (options) {
-      if (options.mapLayer) return options.mapLayer;
-      var vm = this;
+    createTileLayer (options) {
+      if (options.mapLayer) {return options.mapLayer;}
+      const vm = this;
       if (options.base) {
         options.format = 'image/jpeg';
       }
-      var layerId = getLayerId(options.identifier || options.id);
+      const layerId = getLayerId(options.identifier || options.id);
       const url = getLayerUrl(layerId, env);
-      var layer = $.extend(
+      const layer = $.extend(
         {
           opacity: 1,
           name: 'Mapbox Outdoors',
@@ -2363,12 +2365,12 @@ export default {
           tileSize: 1024,
           style: '',
           projection: 'EPSG:4326',
-          wmts_url: url + '/gwc/service/wmts',
+          wmts_url: `${url  }/gwc/service/wmts`,
         },
         options,
       );
       if (isKbLayer(layerId)) {
-        layer.wmts_url = url + '/gwc/service/wmts';
+        layer.wmts_url = `${url  }/gwc/service/wmts`;
       }
       // // wmts_url: env.kmiService+ "/gwc/service/wmts"
       // create a tile grid using the stock KMI resolutions
@@ -2425,20 +2427,19 @@ export default {
       // });
 
       // create a tile grid using the stock KMI resolutions
-      var matrixSet = matrixSets[layer.projection][layer.tileSize];
+      const matrixSet = matrixSets[layer.projection][layer.tileSize];
 
       console.log(layer.projection);
       console.log(layer.tileSize);
       console.log(matrixSets[layer.projection]);
       console.log(matrixSets[layer.projection][layer.tileSize]);
 
-      var tileGrid = new WMTSTileGrid({
+      const tileGrid = new WMTSTileGrid({
         origin: getTopLeft([-180, -90, 180, 90]),
-        resolutions: resolutions,
+        resolutions,
         matrixIds: matrixSet.matrixIds,
         tileSize: layer.tileSize,
       });
-
 
       const orig = tileGrid.getTileCoordForCoordAndResolution;
 
@@ -2468,7 +2469,7 @@ export default {
         return tileGrid.origGetZForResolution(resolution * 1.4, -1);
       };
 
-      var tileSource = new WMTS({
+      const tileSource = new WMTS({
         url: layer.wmts_url,
         layer: getLayerId(layer.identifier || layer.id),
         matrixSet: matrixSet.name,
@@ -2476,10 +2477,10 @@ export default {
         style: layer.style,
         projection: layer.projection,
         wrapX: true,
-        tileGrid: tileGrid,
+        tileGrid,
       });
 
-      var tileLayer = new TileLayer({
+      const tileLayer = new TileLayer({
         //name: "street",
         name: options.title,
         canDelete: 'no',
@@ -2501,7 +2502,7 @@ export default {
       }
 
       // hook to swap the tile layer when timeIndex changes
-      tileLayer.on('propertychange', function (event) {
+      tileLayer.on('propertychange', (event) => {
         if (event.key === 'timeIndex') {
           if (options.timeline && options.timeline.length > 0) {
             if (!options.timeline[event.target.get(event.key)][2]) {
@@ -2515,7 +2516,7 @@ export default {
                 style: layer.style,
                 projection: layer.projection,
                 wrapX: true,
-                tileGrid: tileGrid,
+                tileGrid,
               });
               options.timeline[
                 event.target.get(event.key)
@@ -2549,10 +2550,10 @@ export default {
       ) {
         options.refreshTimeline = vm.refreshTimelineFunc(
           options,
-          function (layer, tileLayer, timeline) {
+          (layer, tileLayer, timeline) => {
             if (layer.timeline) {
               //reuse already created tile source
-              $.each(timeline.layers, function (index, timelineLayer) {
+              $.each(timeline.layers, (index, timelineLayer) => {
                 if (
                   layer.timeline.length > index &&
                   layer.timeline[index][2] &&
@@ -2619,21 +2620,21 @@ export default {
     },
 
     // loader to create a WMTS layer from a kmi datasource
-    createTileLayerOld: function (options) {
+    createTileLayerOld (options) {
       // console.log("createTileLayer");
       // console.log(options);
       // console.log(options.map_server_url);
 
-      if (options.mapLayer) return options.mapLayer;
-      var vm = this;
+      if (options.mapLayer) {return options.mapLayer;}
+      const vm = this;
       if (options.base) {
         options.format = 'image/jpeg';
       }
-      var layerId = getLayerId(options.identifier || options.id);
-      var layerUrl = isKbLayer(layerId)
+      const layerId = getLayerId(options.identifier || options.id);
+      const layerUrl = isKbLayer(layerId)
         ? getLayerUrl(layerId, env)
         : options.map_server_url;
-      var layer = $.extend(
+      const layer = $.extend(
         {
           opacity: 1,
           name: 'Mapbox Outdoors',
@@ -2642,19 +2643,19 @@ export default {
           tileSize: 1024,
           style: '',
           projection: 'EPSG:4326',
-          wmts_url: layerUrl + '/gwc/service/wmts',
+          wmts_url: `${layerUrl  }/gwc/service/wmts`,
         },
         options,
       );
       if (isKbLayer(layerId)) {
-        layer.wmts_url = layerUrl + '/gwc/service/wmts';
+        layer.wmts_url = `${layerUrl  }/gwc/service/wmts`;
       }
       // wmts_url: env.kmiService+ "/gwc/service/wmts"
       // create a tile grid using the stock KMI resolutions
-      var matrixSet = matrixSets[layer.projection][layer.tileSize];
-      var tileGrid = new WMTSTileGrid({
+      const matrixSet = matrixSets[layer.projection][layer.tileSize];
+      const tileGrid = new WMTSTileGrid({
         origin: getTopLeft([-180, -90, 180, 90]),
-        resolutions: resolutions,
+        resolutions,
         matrixIds: matrixSet.matrixIds,
         tileSize: layer.tileSize,
       });
@@ -2670,7 +2671,7 @@ export default {
       };
 
       // create a tile source
-      var tileSource = new WMTS({
+      const tileSource = new WMTS({
         url: layer.wmts_url,
         layer: getLayerId(layer.identifier || layer.id),
         matrixSet: matrixSet.name,
@@ -2678,10 +2679,10 @@ export default {
         style: layer.style,
         projection: layer.projection,
         wrapX: true,
-        tileGrid: tileGrid,
+        tileGrid,
       });
 
-      var tileLayer = new TileLayer({
+      const tileLayer = new TileLayer({
         opacity: layer.opacity || 1,
         source: tileSource,
       });
@@ -2700,7 +2701,7 @@ export default {
       }
 
       // hook to swap the tile layer when timeIndex changes
-      tileLayer.on('propertychange', function (event) {
+      tileLayer.on('propertychange', (event) => {
         if (event.key === 'timeIndex') {
           if (options.timeline && options.timeline.length > 0) {
             if (!options.timeline[event.target.get(event.key)][2]) {
@@ -2714,7 +2715,7 @@ export default {
                 style: layer.style,
                 projection: layer.projection,
                 wrapX: true,
-                tileGrid: tileGrid,
+                tileGrid,
               });
               options.timeline[
                 event.target.get(event.key)
@@ -2748,10 +2749,10 @@ export default {
       ) {
         options.refreshTimeline = vm.refreshTimelineFunc(
           options,
-          function (layer, tileLayer, timeline) {
+          (layer, tileLayer, timeline) => {
             if (layer.timeline) {
               //reuse already created tile source
-              $.each(timeline.layers, function (index, timelineLayer) {
+              $.each(timeline.layers, (index, timelineLayer) => {
                 if (
                   layer.timeline.length > index &&
                   layer.timeline[index][2] &&
@@ -2818,12 +2819,12 @@ export default {
     },
 
     // loader to create a WMTS layer from a kmi datasource
-    createImageLayer: function (options) {
+    createImageLayer (options) {
       // console.log("CREATE IMAGE LAYER");
       // console.log(options);
-      if (options.mapLayer) return options.mapLayer;
-      var vm = this;
-      var url;
+      if (options.mapLayer) {return options.mapLayer;}
+      const vm = this;
+      let url;
       if (options.base) {
         options.format = 'image/jpeg';
       }
@@ -2835,7 +2836,7 @@ export default {
         url = getLayerUrl(options.id, env);
       }
 
-      var layer = $.extend(
+      const layer = $.extend(
         {
           opacity: 1,
           name: 'Mapbox Outdoors',
@@ -2844,15 +2845,15 @@ export default {
           tileSize: 1024,
           style: '',
           projection: 'EPSG:4326',
-          wms_url: url + '/wms',
+          wms_url: `${url  }/wms`,
         },
         options,
       );
       if (isKbLayer(options.identifier || options.id)) {
-        layer.wms_url = url + '/wms';
+        layer.wms_url = `${url  }/wms`;
       }
       // create a tile source
-      var imgSource = new ImageWMS({
+      const imgSource = new ImageWMS({
         url: layer.wms_url,
         crossOrigin: 'use-credentials',
         serverType: 'geoserver',
@@ -2863,7 +2864,7 @@ export default {
         projection: layer.projection,
       });
 
-      var imgLayer = new Image({
+      const imgLayer = new Image({
         opacity: layer.opacity || 1,
         source: imgSource,
       });
@@ -2876,7 +2877,7 @@ export default {
       };
 
       imgLayer.setParams = function (options) {
-        var params = imgSource.getParams();
+        const params = imgSource.getParams();
         $.extend(params, options);
         params['timestamp'] = moment.utc().unix();
         imgSource.updateParams(params);
@@ -2887,7 +2888,7 @@ export default {
           imgLayer.set('updated', moment().toLocaleString());
           vm.active.refreshRevision += 1;
         }
-        var params = imgSource.getParams();
+        const params = imgSource.getParams();
         params['timestamp'] = moment.utc().unix();
         imgSource.updateParams(params);
       };
@@ -2923,10 +2924,10 @@ export default {
       return imgLayer;
     },
 
-    enableDependentLayer: function (olLayer, dependentLayerId, enabled) {
-      if (!olLayer.layer || !olLayer.layer.dependentLayers) return;
+    enableDependentLayer (olLayer, dependentLayerId, enabled) {
+      if (!olLayer.layer || !olLayer.layer.dependentLayers) {return;}
 
-      var dependentLayer = olLayer.layer.dependentLayers.find(function (l) {
+      const dependentLayer = olLayer.layer.dependentLayers.find((l) => {
         return l.mapLayerId === dependentLayerId;
       });
 
@@ -2938,7 +2939,7 @@ export default {
             this.olMap
               .getLayers()
               .getArray()
-              .find(function (l) {
+              .find((l) => {
                 return l === dependentLayer.mapLayer;
               })
           ) {
@@ -2954,7 +2955,7 @@ export default {
         this.olMap
           .getLayers()
           .getArray()
-          .find(function (l) {
+          .find((l) => {
             return l === dependentLayer.mapLayer;
           })
       ) {
@@ -2962,14 +2963,14 @@ export default {
         dependentLayer.mapLayer.show = true;
         return;
       }
-      var index = this.olMap
+      let index = this.olMap
         .getLayers()
         .getArray()
-        .findIndex(function (l) {
+        .findIndex((l) => {
           return l === olLayer;
         });
-      if (index < 0) return;
-      var vm = this;
+      if (index < 0) {return;}
+      const vm = this;
       for (let i = olLayer.layer.dependentLayers.length - 1; i >= 0; i--) {
         const l = olLayer.layer.dependentLayers[i];
         if (l.mapLayerId === dependentLayerId) {
@@ -2985,7 +2986,7 @@ export default {
       }
     },
 
-    getMapLayer: function (id) {
+    getMapLayer (id) {
       if (!this.olMap) {
         return undefined;
       }
@@ -2995,7 +2996,7 @@ export default {
       return this.olMap
         .getLayers()
         .getArray()
-        .find(function (layer) {
+        .find((layer) => {
           if (
             id == 'hotspots:hotspot_centroids' &&
             layer.get('id') == 'hotspots:hotspot_centroids_two'
@@ -3008,8 +3009,8 @@ export default {
     },
 
     // initialise map
-    init: function () {
-      var vm = this;
+    init () {
+      const vm = this;
 
       // add some extra projections
       proj4.defs(
@@ -3088,18 +3089,18 @@ export default {
       this.graticule.setMap(this.olMap);
 
       // setup scale events
-      this.olMap.on('postrender', function () {
-        var s = vm.getScale();
+      this.olMap.on('postrender', () => {
+        const s = vm.getScale();
         if (s !== null) {
           vm.scale = s;
         }
       });
 
-      vm.olMap.getLayers().on('remove', function (ev) {
+      vm.olMap.getLayers().on('remove', (ev) => {
         // vm.olMap.on("removeLayer",function(ev){
-        if (ev.element.postRemove) ev.element.postRemove();
+        if (ev.element.postRemove) {ev.element.postRemove();}
         if (ev.element.layer && ev.element.layer.dependentLayers) {
-          $.each(ev.layer.dependentLayers, function (index, dependentLayer) {
+          $.each(ev.layer.dependentLayers, (index, dependentLayer) => {
             if (!dependentLayer['element']) {
               return;
             }
@@ -3113,19 +3114,19 @@ export default {
         }
       });
 
-      vm.olMap.getLayers().on('add', function (ev) {
+      vm.olMap.getLayers().on('add', (ev) => {
         // vm.olMap.on("addLayer", function(ev) {
 
-        if (ev.element.postAdd) ev.element.postAdd();
+        if (ev.element.postAdd) {ev.element.postAdd();}
         if (ev.element.layer && ev.element.layer.dependentLayers) {
-          var position = vm.olMap
+          let position = vm.olMap
             .getLayers()
             .getArray()
-            .findIndex(function (l) {
+            .findIndex((l) => {
               return l === ev.element;
             });
           if (position >= 0) {
-            $.each(ev.element.layer.dependentLayers, function (index, l) {
+            $.each(ev.element.layer.dependentLayers, (index, l) => {
               if (!l.map_server_url) {
                 const catalogueLayer = vm.catalogue.getLayer(
                   ev.element.layer.id,
@@ -3140,11 +3141,11 @@ export default {
                 }
               }
               if (!l.element) {
-                l.element = vm['create' + l.type](l);
+                l.element = vm[`create${  l.type}`](l);
                 l.element.setOpacity(l.opacity || 1);
                 l.element.dependentLayer = true;
               }
-              if (l.autoAdd === false) return;
+              if (l.autoAdd === false) {return;}
               vm.olMap.getLayers().insertAt(position++, l.element);
               l.element.show = true;
               vm.olMap.dispatchEvent(
@@ -3155,12 +3156,12 @@ export default {
         }
       });
 
-      vm.olMap.on('changeLayerOrder', function (ev) {
+      vm.olMap.on('changeLayerOrder', (ev) => {
         if (ev.mapLayer.layer && ev.mapLayer.layer.dependentLayers) {
           //remove dependentlayer first
           $.each(
             ev.mapLayer.layer.dependentLayers,
-            function (index, dependentLayer) {
+            (index, dependentLayer) => {
               if (
                 !dependentLayer['mapLayer'] ||
                 !dependentLayer['mapLayer'].show
@@ -3171,16 +3172,16 @@ export default {
             },
           );
           //add dependentlayer at the correct position
-          var position = vm.olMap
+          let position = vm.olMap
             .getLayers()
             .getArray()
-            .findIndex(function (l) {
+            .findIndex((l) => {
               return l === ev.mapLayer;
             });
           if (position >= 0) {
             $.each(
               ev.mapLayer.layer.dependentLayers,
-              function (index, dependentLayer) {
+              (index, dependentLayer) => {
                 if (dependentLayer.mapLayer && dependentLayer.mapLayer.show) {
                   vm.olMap
                     .getLayers()
@@ -3192,7 +3193,7 @@ export default {
           //send changeLayerOrder for dependent layers
           $.each(
             ev.mapLayer.layer.dependentLayers,
-            function (index, dependentLayer) {
+            (index, dependentLayer) => {
               if (
                 !dependentLayer['mapLayer'] ||
                 !dependentLayer['mapLayer'].show ||
@@ -3213,12 +3214,12 @@ export default {
       mapStore.setMap(this);
     },
 
-    initLayers: function (resolvedFixedLayers, activeLayers, catalogue) {
-      var vm = this;
+    initLayers (resolvedFixedLayers, activeLayers, catalogue) {
+      const vm = this;
 
-      $.each(resolvedFixedLayers, function (index, entry) {
-        var fixedLayer = entry.fixedLayer;
-        var catLayer = entry.catLayer;
+      $.each(resolvedFixedLayers, (index, entry) => {
+        const {fixedLayer} = entry;
+        const {catLayer} = entry;
 
         if (catLayer) {
           //fixed layer already exist, update the properties
@@ -3228,7 +3229,7 @@ export default {
             abstract: catLayer['abstract'] || fixedLayer['abstract'],
           });
           if (catLayer.dependentLayers) {
-            $.each(catLayer.dependentLayers, function (index, layer) {
+            $.each(catLayer.dependentLayers, (index, layer) => {
               layer.mapLayerId = layer.mapLayerId || layer.id;
             });
           }
@@ -3242,7 +3243,7 @@ export default {
         $.extend({}, catalogue.getLayer(env.overviewLayer));
 
       //ignore the active layers which does not exist in the catalogue layers.
-      activeLayers = activeLayers.filter(function (activeLayer) {
+      activeLayers = activeLayers.filter((activeLayer) => {
         return catalogue.getLayer(activeLayer[0]) && true;
       });
 
@@ -3252,29 +3253,29 @@ export default {
         })*/
 
       //merge custom options of active layer to catalogue layer
-      var initialLayers = activeLayers.reverse().map(function (activeLayer) {
+      const initialLayers = activeLayers.reverse().map((activeLayer) => {
         return $.extend(catalogue.getLayer(activeLayer[0]), activeLayer[1]);
       });
       //add active layers into map
-      $.each(initialLayers, function (index, layer) {
+      $.each(initialLayers, (index, layer) => {
         catalogue.onLayerChange(layer, true);
       });
       //enable controls
       // ADD FROM V3 START
-      var projection = get('EPSG:3857');
-      var projectionExtent = projection.getExtent();
-      var s = getWidth(projectionExtent) / 256;
+      const projection = get('EPSG:3857');
+      const projectionExtent = projection.getExtent();
+      const s = getWidth(projectionExtent) / 256;
 
-      var matrixSet = 'mercator';
-      var resolutions = new Array(21);
-      var matrixIds = new Array(21);
-      for (var c = 0; c < 21; ++c)
-        ((resolutions[c] = s / Math.pow(2, c)),
-          (matrixIds[c] = matrixSet + ':' + c));
+      const matrixSet = 'mercator';
+      const resolutions = new Array(21);
+      const matrixIds = new Array(21);
+      for (let c = 0; c < 21; ++c)
+        {((resolutions[c] = s / 2**c),
+          (matrixIds[c] = `${matrixSet  }:${  c}`));}
       new WMTS({
         origin: getTopLeft(projectionExtent),
-        resolutions: resolutions,
-        matrixIds: matrixIds,
+        resolutions,
+        matrixIds,
       });
       // Added from V3 END
 
@@ -3309,13 +3310,13 @@ export default {
               projection: 'EPSG:4326',
             }),
           }),
-          preenable: function (enable) {
+          preenable (enable) {
             if (enable) {
               if (vm._overviewLayer && vm._overviewLayer.type) {
                 this.controls
                   .getOverviewMap()
                   .addLayer(
-                    vm['create' + vm._overviewLayer.type](vm._overviewLayer),
+                    vm[`create${  vm._overviewLayer.type}`](vm._overviewLayer),
                   );
                 // new ol.Map().addLayer(vm['create' + vm._overviewLayer.type](vm._overviewLayer))
                 vm._overviewLayer.mapLayer.postAdd();
@@ -3389,13 +3390,13 @@ export default {
         mousePosition: {
           enabled: false,
           controls: new MousePosition({
-            coordinateFormat: function (coordinate) {
+            coordinateFormat (coordinate) {
               return (
-                vm.getDeg(coordinate) +
-                '<br/>' +
-                vm.getDMS(coordinate) +
-                '<br/>' +
-                vm.getMGA(coordinate)
+                `${vm.getDeg(coordinate) 
+                }<br/>${ 
+                vm.getDMS(coordinate) 
+                }<br/>${ 
+                vm.getMGA(coordinate)}`
               );
             },
           }),
@@ -3424,26 +3425,26 @@ export default {
         },
       });
 
-      $.each(vm.mapControls, function (key, control) {
+      $.each(vm.mapControls, (key, control) => {
         if (control.autoenable === undefined || control.autoenable) {
           vm.enableControl(key, true);
         }
       });
     },
 
-    zoomToSelected: function (minScale, getExtent) {
-      var selectedFeatures = this.annotations.selectedFeatures;
+    zoomToSelected (minScale, getExtent) {
+      const {selectedFeatures} = this.annotations;
       if (selectedFeatures.getLength() === 0) {
-        return;
+        
       } else {
-        var extent = null;
+        let extent = null;
         if (selectedFeatures.getLength() === 1) {
           extent = getExtent
             ? getExtent(selectedFeatures.item(0))
             : selectedFeatures.item(0).getGeometry().getExtent();
           extent = isEmpty(extent) ? null : extent;
         } else {
-          selectedFeatures.forEach(function (f) {
+          selectedFeatures.forEach((f) => {
             if (
               !isEmpty(getExtent ? getExtent(f) : f.getGeometry().getExtent())
             ) {
@@ -3464,11 +3465,11 @@ export default {
       }
     },
 
-    setRefreshInterval: function (layer, interval) {
-      var vm = this;
+    setRefreshInterval (layer, interval) {
+      const vm = this;
       layer.refresh = interval;
       if (layer.dependentLayers) {
-        $.each(layer.dependentLayers, function (index, dependentLayer) {
+        $.each(layer.dependentLayers, (index, dependentLayer) => {
           vm.setRefreshInterval(
             dependentLayer,
             dependentLayer.inheritRefresh
@@ -3480,32 +3481,32 @@ export default {
     },
     //Return the first feature which contains the coordinate.
     //layers: list of layer definition.{id:layerId,geom_field:geometry field,properties:{field:column}}
-    getFeature: function (layers, coordinate, successCallback, failedCallback) {
+    getFeature (layers, coordinate, successCallback, failedCallback) {
       if (!Array.isArray(layers)) {
         layers = [layers];
       }
-      var _getFeature = function (index) {
+      const _getFeature = function (index) {
         const layerId = getLayerId(layers[index]['id']);
-        var url = getLayerUrl(layerId, env);
+        const url = getLayerUrl(layerId, env);
         // KB layers use different geometry/attribute names; use the layer's 'kb' overrides when routed to KB
         const layer =
           url === env.kbService && layers[index]['kb']
-            ? Object.assign({}, layers[index], layers[index]['kb'])
+            ? ({ ...layers[index], ...layers[index]['kb']})
             : layers[index];
         $.ajax({
           url:
-            url +
-            '/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=' +
-            layerId +
-            '&outputFormat=json&cql_filter=CONTAINS(' +
-            (layer['geom_field'] || 'wkb_geometry') +
-            ',POINT(' +
-            coordinate[1] +
-            ' ' +
-            coordinate[0] +
-            '))',
+            `${url 
+            }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
+            layerId 
+            }&outputFormat=json&cql_filter=CONTAINS(${ 
+            layer['geom_field'] || 'wkb_geometry' 
+            },POINT(${ 
+            coordinate[1] 
+            } ${ 
+            coordinate[0] 
+            }))`,
           dataType: 'json',
-          success: function (response) {
+          success (response) {
             if (response.totalFeatures === 0) {
               if (index === layers.length - 1) {
                 if (successCallback) {
@@ -3517,10 +3518,10 @@ export default {
                 _getFeature(index + 1);
               }
             } else {
-              var feature = null;
+              let feature = null;
               if (layer['properties']) {
                 feature = {};
-                $.each(layer['properties'], function (field, column) {
+                $.each(layer['properties'], (field, column) => {
                   feature[field] = response.features[0]['properties'][column];
                 });
               } else {
@@ -3533,12 +3534,12 @@ export default {
               }
             }
           },
-          error: function (xhr, status, message) {
+          error (xhr, status, message) {
             if (failedCallback) {
-              alert(xhr.status + ' : ' + (xhr.responseText || message));
+              alert(`${xhr.status  } : ${  xhr.responseText || message}`);
             } else {
               failedCallback(
-                xhr.status + ' : ' + (xhr.responseText || message),
+                `${xhr.status  } : ${  xhr.responseText || message}`,
               );
             }
           },
@@ -3550,7 +3551,7 @@ export default {
       _getFeature(0);
     },
 
-    getGridData: function (coordinate, successCallback, failedCallback) {
+    getGridData (coordinate, successCallback, failedCallback) {
       if (!successCallback) {
         successCallback = function (data) {
           alert(data);
@@ -3561,7 +3562,7 @@ export default {
           alert(msg);
         };
       }
-      var feat = new Feature({ geometry: new Point(coordinate) });
+      const feat = new Feature({ geometry: new Point(coordinate) });
       $.ajax({
         url: '/api/spatial',
         dataType: 'json',
@@ -3594,25 +3595,25 @@ export default {
           }),
         },
         method: 'POST',
-        success: function (response) {
+        success (response) {
           if (response.features[0]['grid']['failed']) {
             failedCallback(response.features[0]['grid']['failed']);
           } else if (response.features[0]['grid']['id'] === 'fd_grid_points') {
             successCallback(
-              'FD:' + response.features[0]['grid']['feature']['grid'],
+              `FD:${  response.features[0]['grid']['feature']['grid']}`,
             );
           } else if (
             response.features[0]['grid']['id'] === 'pilbara_grid_1km'
           ) {
             successCallback(
-              'PIL:' + response.features[0]['grid']['feature']['grid'],
+              `PIL:${  response.features[0]['grid']['feature']['grid']}`,
             );
           } else {
             successCallback(null);
           }
         },
-        error: function (xhr, status, message) {
-          failedCallback(xhr.status + ' : ' + (xhr.responseText || message));
+        error (xhr, status, message) {
+          failedCallback(`${xhr.status  } : ${  xhr.responseText || message}`);
         },
         xhrFields: {
           withCredentials: true,
@@ -3620,16 +3621,16 @@ export default {
       });
     },
 
-    getPosition: function (coordinate, successCallback, failedCallback) {
+    getPosition (coordinate, successCallback, failedCallback) {
       if (!successCallback) {
         successCallback = function () {};
       }
       if (!failedCallback) {
         failedCallback = function () {};
       }
-      var buffers = [50, 100, 150, 200, 300, 400, 1000, 2000, 100000];
-      var vm = this;
-      var parsePositionResponse = function (raw) {
+      const buffers = [50, 100, 150, 200, 300, 400, 1000, 2000, 100000];
+      const vm = this;
+      const parsePositionResponse = function (raw) {
         if (!raw) {
           return null;
         }
@@ -3640,7 +3641,7 @@ export default {
           return null;
         }
 
-        var text = raw.trim();
+        const text = raw.trim();
         if (!text) {
           return null;
         }
@@ -3652,15 +3653,15 @@ export default {
         }
 
         // Some proxy paths prepend status text like "200: { ... }".
-        var start = text.indexOf('{');
-        var end = text.lastIndexOf('}');
+        const start = text.indexOf('{');
+        const end = text.lastIndexOf('}');
         if (start >= 0 && end > start) {
           return JSON.parse(text.substring(start, end + 1));
         }
         return null;
       };
 
-      var processPositionResponse = function (response, index) {
+      const processPositionResponse = function (response, index) {
         if (
           !response ||
           response.totalFeatures === 0 ||
@@ -3671,10 +3672,10 @@ export default {
           return;
         }
 
-        var nearestTown = null;
-        var nearestDistance = null;
-        var distance = null;
-        $.each(response.features, function (index, feature) {
+        let nearestTown = null;
+        let nearestDistance = null;
+        let distance = null;
+        $.each(response.features, (index, feature) => {
           if (nearestTown === null) {
             nearestTown = feature;
             nearestDistance = vm.measure.getLength([
@@ -3693,21 +3694,21 @@ export default {
           }
         });
         nearestDistance = vm.measure.formatLength(nearestDistance, 'km');
-        var bearing;
-        var position;
+        let bearing;
+        let position;
         if (nearestDistance === 0) {
-          position = '0m of ' + nearestTown.properties['name'];
+          position = `0m of ${  nearestTown.properties['name']}`;
         } else {
           bearing = vm.measure.getBearing(
             nearestTown.geometry.coordinates,
             coordinate,
           );
           position =
-            nearestDistance +
-            ' ' +
-            vm.measure.getDirection(bearing, 16) +
-            ' of ' +
-            nearestTown.properties['name'];
+            `${nearestDistance 
+            } ${ 
+            vm.measure.getDirection(bearing, 16) 
+            } of ${ 
+            nearestTown.properties['name']}`;
         }
         successCallback(position);
       };
@@ -3716,30 +3717,30 @@ export default {
           successCallback(null);
           return;
         }
-        var buffered = bbox(
+        const buffered = bbox(
           buffer(point(coordinate), buffers[index], 'kilometers'),
         );
-        var townsiteLayerId = env.townsitePointsLayer;
-        var url = getLayerUrl(townsiteLayerId, env);
+        const townsiteLayerId = env.townsitePointsLayer;
+        const url = getLayerUrl(townsiteLayerId, env);
         $.ajax({
           url:
-            url +
-            '/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=' +
-            townsiteLayerId +
-            '&outputFormat=json&bbox=' +
-            buffered[1] +
-            ',' +
-            buffered[0] +
-            ',' +
-            buffered[3] +
-            ',' +
-            buffered[2],
+            `${url 
+            }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
+            townsiteLayerId 
+            }&outputFormat=json&bbox=${ 
+            buffered[1] 
+            },${ 
+            buffered[0] 
+            },${ 
+            buffered[3] 
+            },${ 
+            buffered[2]}`,
           dataType: 'json',
-          success: function (response) {
+          success (response) {
             processPositionResponse(response, index);
           },
-          error: function (xhr, status, message) {
-            var recoveredResponse = null;
+          error (xhr, status, message) {
+            let recoveredResponse = null;
             if (xhr) {
               recoveredResponse =
                 parsePositionResponse(xhr.responseJSON) ||
@@ -3758,9 +3759,9 @@ export default {
               processPositionResponse(recoveredResponse, index);
               return;
             }
-            var errorStatus = xhr ? xhr.status : 'error';
-            var errorText = xhr ? xhr.responseText || message : message;
-            failedCallback(errorStatus + ' : ' + errorText);
+            const errorStatus = xhr ? xhr.status : 'error';
+            const errorText = xhr ? xhr.responseText || message : message;
+            failedCallback(`${errorStatus  } : ${  errorText}`);
           },
           xhrFields: {
             withCredentials: true,

@@ -1,5 +1,5 @@
 <template>
-  <img :src="legendSvg" />
+  <img :src="legendSvg" alt="Map legend" />
 </template>
 <script>
 import { assetUrl } from '@/utils/assets';
@@ -9,24 +9,20 @@ const legendSvg = assetUrl('../../assets/images/legend.svg', import.meta.url);
 import { useExportStore } from '@/stores/export';
 
 export default {
-  // TODO: Currently not referenced by Export.vue template.
-  // Retained during migration pending review of export subsystem.
   setup() {
     return {
       legendSvg,
     };
   },
   computed: {
-    export() {
+    exportComponent() {
       return useExportStore().component;
     },
-    legendInfo: {
-      get: function () {
-        return this.export?.legendInfo();
-      },
+    legendInfo() {
+      return useExportStore().component?.legendInfo();
     },
-    title: function () {
-      return this.export?.title;
+    title() {
+      return useExportStore().component?.title;
     },
   },
 };

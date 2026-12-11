@@ -1,13 +1,19 @@
 <template>
-  <div istyle="display:none">
+  <!-- TODO confirm correcting attribute name here has no unintended side effects <div istyle="display:none"> -->
+  <div style="display: none">
     <input
       id="map-search"
       class="map-control"
       title="Search the map for any of the following. &#10;&#10;Places/Addresses, e.g.:&#10;- 17 Dick Perry Avenue, Kensington&#10;- Upper Swan, Western Australia&#10;&#10;Coordinates, e.g.:&#10;- 32.00858S 115.53978E&#10;- 115d 38m 58.0s E, 33d 20m 52.8s S&#10;- 115:38:58.0 E, 33:20:52.8 S&#10;- 115° 38′ 58.0″ E, 33° 20′ 52.8″ S&#10;&#10;Map Grid of Australia UTM coordinates, e.g.:&#10;- MGA 50 718776E 6190981N&#10;- MGA50 3816452&#10;&#10;Forestry Department/Pilbara grid references, e.g.:&#10;- FD ET 79&#10;- PIL AF50"
       placeholder="Search (places, °, MGA, FD)"
-      @keyup="searchKeyFix($event)"
+      @keyup.enter="runSearch"
     />
-    <button id="map-search-button" class="map-control" @click="runSearch">
+    <button
+      id="map-search-button"
+      class="map-control"
+      type="button"
+      @click="runSearch"
+    >
       <i class="fa fa-search"></i>
     </button>
   </div>
@@ -22,6 +28,7 @@ import Point from 'ol/geom/Point';
 import Control from 'ol/control/Control';
 
 import Style from 'ol/style/Style';
+import Text from 'ol/style/Text';
 import Fill from 'ol/style/Fill';
 import Stroke from 'ol/style/Stroke';
 import Circle from 'ol/style/Circle';
@@ -32,6 +39,7 @@ import VectorLayer from 'ol/layer/Vector';
 import { containsCoordinate } from 'ol/extent';
 
 import env from '@/config/env';
+import { WA_BBOX, PERTH_COORDINATES } from '@/config/appData';
 
 import { getLayerUrl } from '@/utils';
 
@@ -42,18 +50,28 @@ import { useWeatherForecastStore } from '@/stores/weatherForecast';
 import { useSearchStore } from '@/stores/search';
 
 export default {
-  store: ['resolutions'],
-  data: function () {
-    return {};
+  data() {
+    return {
+      style: null,
+      features: null,
+      source: null,
+      overlay: null,
+      searchInitialised: false,
+      /** @type {((method: string, coords: number[], name: string) => boolean) | null} */
+      setSearchPointFunction: null,
+    };
   },
   computed: {
-    mapReady() {
-      return useMapStore().ready;
+    mapComponent() {
+      return useMapStore().component;
     },
-    map: function () {
-      return useMapStore()?.component;
+    olMap() {
+      return useMapStore().olMap;
     },
-    annotations: function () {
+    olMapReady() {
+      return useMapStore().olMapReady;
+    },
+    annotations() {
       return useAnnotationsStore().component;
     },
     weatherOutlook() {
@@ -64,19 +82,22 @@ export default {
     },
   },
   watch: {
-    mapReady: {
-      immediate: true,
+    olMapReady: {
       handler(ready) {
-        if (ready && !this._trackingInitialized) {
+        if (ready) {
           this.initialiseSearch();
         }
       },
     },
   },
+  // TODO: During functional testing:
+  // - Evaluate using markRaw() for OpenLayers objects (features, source,
+  //   overlay) to prevent unwanted Vue reactivity/proxying.
+  // - Test all supported search coordinate formats: decimal degrees,
+  //   DMS, MGA/UTM, Forestry Department (FD), and Pilbara (PIL) grids.
+  // - Verify coordinate normalization, map animation, and marker placement
+  //   use the correct map projection.
   mounted() {
-    this._wa_bbox = [112.5, -36.0, 129.0, -13.0];
-    this._wa_perth = [115.8605, -31.9527];
-
     this.style = function (feature) {
       return new Style({
         image: new Circle({
@@ -111,10 +132,22 @@ export default {
       style: this.style,
     });
     useSearchStore().setComponent(this);
+    if (this.olMapReady) {
+      this.initialiseSearch();
+    }
   },
   methods: {
     initialiseSearch() {
-      this.map.mapControls.search = {
+      if (
+        this.searchInitialised ||
+        !this.overlay ||
+        !this.mapComponent?.mapControls ||
+        !this.olMap
+      ) {
+        return;
+      }
+
+      this.mapComponent.mapControls.search = {
         enabled: false,
         controls: [
           new Control({
@@ -128,93 +161,86 @@ export default {
         ],
       };
 
-      this.overlay.setMap(this.map.olMap);
+      this.overlay.setMap(this.olMap);
+      this.searchInitialised = true;
     },
-    searchKeyFix: function (ev) {
-      // run a search after pressing enter
-      if (ev.keyCode == 13) {
-        this.runSearch();
-      }
-    },
-    clearSearchPoint: function () {
+    clearSearchPoint() {
       this.features.clear();
     },
-    setSearchPointFunc: function (func) {
-      this._setSearchPointFunc = func;
+    setSearchPointFunc(func) {
+      this.setSearchPointFunction = func;
     },
-    runSearch: function () {
-      var vm = this;
-      var map = this.map;
+    runSearch() {
+      const vm = this;
+      const { mapComponent } = this;
       $('#map-search, #map-search-button').removeClass('alert success');
-      var query = $('#map-search').get(0).value;
+      const query = $('#map-search').val();
       if (!query) {
         this.clearSearchPoint();
         return;
       }
 
-      var victory = function (searchMethod, coords, name, updateName) {
+      const victory = (searchMethod, coords, name, updateName) => {
         $('#map-search, #map-search-button').addClass('success');
-        // map.animate({center:coords},{resolution:vm.resolutions[10]})
-        if (Array.isArray(coords) && Array.isArray(coords[0])) {
-          coords = coords[0];
-        }
-        map.animate(coords);
+        const coordinate =
+          Array.isArray(coords) && Array.isArray(coords[0])
+            ? coords[0]
+            : coords;
+        mapComponent.animate(coordinate);
         if (updateName) {
           $('#map-search').val(updateName);
         }
         if (
           vm.weatherOutlook &&
           vm.annotations.tool &&
-          vm.annotations.toname === 'WeatherOutlook'
+          vm.annotations.tool?.name === 'WeatherOutlook'
         ) {
           //weather outlook tool is activated.
-          vm.weatherOutlook.setPosition(coords);
+          vm.weatherOutlook.setPosition(coordinate);
         } else if (
           vm.weatherForecast &&
           vm.annotations.tool &&
-          vm.annotations.toname === 'WeatherForecast'
+          vm.annotations.tool?.name === 'WeatherForecast'
         ) {
           //weather forecast tool is activated.
-          vm.weatherForecast.setPosition(coords);
+          vm.weatherForecast.setPosition(coordinate);
         } else if (
-          !vm._setSearchPointFunc ||
-          !vm._setSearchPointFunc(searchMethod, coords, name)
+          !vm.setSearchPointFunction ||
+          !vm.setSearchPointFunction(searchMethod, coordinate, name)
         ) {
           vm.features.clear();
           vm.features.push(
             new Feature({
-              geometry: new Point(coords),
-              name: name,
+              geometry: new Point(coordinate),
+              name,
             }),
           );
         }
-        //console.log([name, coords[0], coords[1]])
       };
 
-      var failure = function () {
+      const failure = () => {
         $('#map-search, #map-search-button').addClass('alert');
-        //console.log(reason)
       };
 
       // check for EPSG:4326 coordinates
-      var dms = map.parseDMSString(query);
+      const dms = mapComponent.parseDMSString(query);
       if (dms) {
-        victory('DMS', dms, name);
+        victory('DMS', dms, query);
         return;
       }
 
       // check for MGA coordinates
-      var mga = map.parseMGAString(query);
+      const mga = mapComponent.parseMGAString(query);
       if (mga) {
-        victory('MGA', mga.coords, map.getMGA(mga.coords));
+        victory('MGA', mga.coords, mapComponent.getMGA(mga.coords));
         return;
       }
 
       // check for Grid Reference
-      var gd = map.parseGridString(query);
+      const gd = mapComponent.parseGridString(query);
       if (gd) {
         if (gd.gridType === 'FD') {
-          this.queryFD(gd.gridNorth + ' ' + gd.gridEast, victory, failure);
+          this.queryFD(`${gd.gridNorth} ${gd.gridEast}`, victory, failure);
         } else {
           this.queryPIL(gd.gridNorth + gd.gridEast, victory, failure);
         }
@@ -224,95 +250,80 @@ export default {
       // failing all that, ask mapbox
       this.queryGeocode(query, victory, failure);
     },
-    queryFD: function (fdStr, victory, failure) {
-      var layerId = env.fdGridPointsMappingLayer;
+    queryFD(fdStr, victory, failure) {
+      const layerId = env.fdGridPointsMappingLayer;
       $.ajax({
-        url:
-          getLayerUrl(layerId, env) +
-          '/wfs?' +
-          $.param({
-            version: '1.1.0',
-            service: 'WFS',
-            request: 'GetFeature',
-            outputFormat: 'application/json',
-            srsname: 'EPSG:4326',
-            typename: layerId,
-            cql_filter: "(FDGRID = '" + fdStr + "')",
-          }),
+        url: `${getLayerUrl(layerId, env)}/wfs?${$.param({
+          version: '1.1.0',
+          service: 'WFS',
+          request: 'GetFeature',
+          outputFormat: 'application/json',
+          srsname: 'EPSG:4326',
+          typename: layerId,
+          cql_filter: `(FDGRID = '${fdStr}')`,
+        })}`,
         dataType: 'json',
         xhrFields: {
           withCredentials: true,
         },
-        success: function (data) {
+        success(data) {
           if (data.features.length) {
-            victory('FD', data.features[0].geometry.coordinates, 'FD ' + fdStr);
+            victory('FD', data.features[0].geometry.coordinates, `FD ${fdStr}`);
           } else {
-            failure('No Forest Department Grid reference found for ' + fdStr);
+            failure(`No Forest Department Grid reference found for ${fdStr}`);
           }
         },
       });
     },
-    queryPIL: function (pilStr, victory, failure) {
-      var layerId = env.pilbaraGrid10kmMappingLayer;
+    queryPIL(pilStr, victory, failure) {
+      const layerId = env.pilbaraGrid10kmMappingLayer;
       $.ajax({
-        url:
-          getLayerUrl(layerId, env) +
-          '/wfs?' +
-          $.param({
-            version: '1.1.0',
-            service: 'WFS',
-            request: 'GetFeature',
-            outputFormat: 'application/json',
-            srsname: 'EPSG:4326',
-            typename: layerId,
-            cql_filter: "(grid = '" + pilStr + "')",
-          }),
+        url: `${getLayerUrl(layerId, env)}/wfs?${$.param({
+          version: '1.1.0',
+          service: 'WFS',
+          request: 'GetFeature',
+          outputFormat: 'application/json',
+          srsname: 'EPSG:4326',
+          typename: layerId,
+          cql_filter: `(grid = '${pilStr}')`,
+        })}`,
         dataType: 'json',
         xhrFields: {
           withCredentials: true,
         },
-        success: function (data) {
+        success(data) {
           if (data.features.length) {
             victory(
               'PIL',
               data.features[0].geometry.coordinates,
-              'PIL ' + pilStr,
+              `PIL ${pilStr}`,
             );
           } else {
-            failure('No Pilbara Grid reference found for ' + pilStr);
+            failure(`No Pilbara Grid reference found for ${pilStr}`);
           }
         },
       });
     },
-    queryGeocode: function (geoStr, victory, failure) {
-      var vm = this;
-      var center = this.map.getCenter();
-      if (!containsCoordinate(this._wa_bbox, center)) {
-        center = this._wa_perth;
+    queryGeocode(geoStr, victory, failure) {
+      let center = this.mapComponent.getCenter();
+      if (!containsCoordinate(WA_BBOX, center)) {
+        center = PERTH_COORDINATES;
       }
       $.ajax({
-        url:
-          '/api/mapbox.json?' +
-          $.param({
-            geo_str: encodeURIComponent(geoStr),
-            country: 'au',
-            //types: 'country,region,postcode,place,locality,address',
-            proximity: '' + center[0] + ',' + center[1],
-          }),
+        url: `/api/mapbox.json?${$.param({
+          geo_str: encodeURIComponent(geoStr),
+          country: 'au',
+          //types: 'country,region,postcode,place,locality,address',
+          proximity: `${center[0]},${center[1]}`,
+        })}`,
         method: 'GET',
         dataType: 'json',
-        success: function (data) {
+        success(data) {
           if (data.features.length) {
-            var feature = null;
-            //get the first place in wa bbox or get the first feature
-            $.each(data.features, function (index, f) {
-              if (containsCoordinate(vm._wa_bbox, f.center)) {
-                feature = f;
-                return false;
-              } else if (!feature) {
-                feature = f;
-              }
-            });
+            const feature =
+              data.features.find((candidate) =>
+                containsCoordinate(WA_BBOX, candidate.center),
+              ) ?? data.features[0];
 
             victory(
               'GEOCODE',
@@ -321,7 +332,7 @@ export default {
               feature.place_name,
             );
           } else {
-            failure('No location match found for ' + geoStr);
+            failure(`No location match found for ${geoStr}`);
           }
         },
       });

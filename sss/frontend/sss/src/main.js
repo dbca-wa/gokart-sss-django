@@ -1,7 +1,7 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import $ from 'jquery';
-import moment from 'moment';
+import moment from 'moment-timezone';
 
 import 'foundation-sites';
 
