@@ -76,7 +76,7 @@ import { jsPDF } from 'jspdf';
 
 import Foundation from 'foundation-sites';
 
-import { MM_PER_INCH, DEFAULT_DPI } from '@/config/appData';
+import { DPMM } from '@/config/appData';
 
 import { useCatalogueStore } from '@/stores/catalogue';
 import { useActiveStore } from '@/stores/active';
@@ -96,9 +96,6 @@ export default {
     };
   },
   computed: {
-    dpmm() {
-      return DEFAULT_DPI / MM_PER_INCH;
-    },
     catalogue() {
       return useCatalogueStore().component;
     },
@@ -396,8 +393,8 @@ export default {
               style.height - style.top - style.bottom - textHeight,
             ];
             const imgSize = [
-              Math.floor(img.naturalWidth / vm.dpmm),
-              Math.floor(img.naturalHeight / vm.dpmm),
+              Math.floor(img.naturalWidth / DPMM),
+              Math.floor(img.naturalHeight / DPMM),
             ];
 
             if (imgSize[0] / imgSize[1] > maxImageSize[0] / maxImageSize[1]) {
