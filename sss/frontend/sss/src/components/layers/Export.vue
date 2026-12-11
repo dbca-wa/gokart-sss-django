@@ -436,7 +436,7 @@ export default {
       mapDisclaimerSvg,
     };
   },
-  data () {
+  data() {
     return {
       importSpatialFileTypes,
       importSpatialFileTypeDesc,
@@ -479,10 +479,10 @@ export default {
     active() {
       return useActiveStore().component;
     },
-    annotations () {
+    annotations() {
       return useAnnotationsStore().component;
     },
-    layerlegends () {
+    layerlegends() {
       return this.$refs.layerlegends;
     },
     olMapReady() {
@@ -491,13 +491,13 @@ export default {
     mapReady() {
       return useMapStore().ready;
     },
-    map () {
+    map() {
       return useMapStore().component;
     },
     state() {
       return useStateStore();
     },
-    olMap () {
+    olMap() {
       return this.map?.olMap;
     },
     touring() {
@@ -505,7 +505,7 @@ export default {
     },
     shortUrl: {
       cache: false,
-      get () {
+      get() {
         if (!this.olMap) {
           return;
         }
@@ -517,10 +517,10 @@ export default {
         });
       },
     },
-    finalTitle () {
-      return this.title.length == 0 ? 'Quick Print' : this.title.trim();
+    finalTitle() {
+      return this.title.length === 0 ? 'Quick Print' : this.title.trim();
     },
-    hashKey () {
+    hashKey() {
       return hash({
         extent: this.printStatus.layout.extent.join(' '),
         author: this.legendInfo().author,
@@ -594,7 +594,7 @@ export default {
         ),
       );
     },
-    adjustHeight () {
+    adjustHeight() {
       if (this.activeMenu === 'layers' && this.activeSubmenu === 'export') {
         //console.log("screenHeight=" + this.screenHeight)
         //console.log("fixedHeight=" + $("#settings-fixpart").height() )
@@ -607,51 +607,48 @@ export default {
         );
       }
     },
-    toggleRetainBoundingbox () {
+    toggleRetainBoundingbox() {
       this.settings.print.retainBoundingbox =
         !this.settings.print.retainBoundingbox;
       this.saveState();
     },
-    toggleSnapToFixedScale () {
+    toggleSnapToFixedScale() {
       this.settings.print.snapToFixedScale =
         !this.settings.print.snapToFixedScale;
       this.saveState();
     },
     // info for the legend block on the print raster
-    legendInfo () {
+    legendInfo() {
       if (!this.map || !this.map.olMap) {
         return {};
       }
       const result = {
         title: this.finalTitle,
         author: 'Produced by the Department of Parks and Wildlife', //this.whoami.email,
-        date: `Map last amended ${  moment().toLocaleString()}`,
+        date: `Map last amended ${moment().toLocaleString()}`,
       };
       if (this.map) {
         result.km = (
           Math.round(this.map.getScale() * 40) / 1000
         ).toLocaleString();
-        result.scale = `${this.paperSize  } ${  this.scales.scaleString}`;
+        result.scale = `${this.paperSize} ${this.scales.scaleString}`;
       }
       return result;
     },
-    exportVector (features, name, format) {
+    exportVector(features, name, format) {
       //add applicaiton name and timestamp
-      const filename =
-        `${name || '' 
-        }.${ 
-        this.profile.name 
-        }_export_${ 
-        moment().format('YYYYMMDD_HHmmss')}`;
+      const filename = `${name || ''}.${
+        this.profile.name
+      }_export_${moment().format('YYYYMMDD_HHmmss')}`;
       const result = geojson.writeFeatures(features);
-      format = format || this.vectorFormat;
-      if (format === 'geojson') {
+      const selectedFormat = format || this.vectorFormat;
+      if (selectedFormat === 'geojson') {
         const blob = new window.Blob([result], {
           type: 'application/json;charset=utf-8',
         });
-        saveAs(blob, `${filename  }.geojson`);
+        saveAs(blob, `${filename}.geojson`);
       } else {
-        this.downloadVector(format, {
+        this.downloadVector(selectedFormat, {
           filename,
           datasources: {
             parameter: 'features',
@@ -663,7 +660,7 @@ export default {
         });
       }
     },
-    getFileFormat (filename) {
+    getFileFormat(filename) {
       return this._fileformats.find((f) => {
         return (
           filename.substring(filename.length - f[1].length).toLowerCase() ===
@@ -671,7 +668,7 @@ export default {
         );
       });
     },
-    convertFormat (format, ev) {
+    convertFormat(format, ev) {
       const file =
         ev.currentTarget.files.length > 0 ? ev.currentTarget.files[0] : null;
       ev.currentTarget.value = null;
@@ -681,7 +678,7 @@ export default {
 
       const fileFormat = this.getFileFormat(file.name);
       if (!fileFormat) {
-        alert(`Unsupported file format(${  file.name  })`);
+        alert(`Unsupported file format(${file.name})`);
         return;
       }
       if (fileFormat[0] === format) {
@@ -700,25 +697,26 @@ export default {
         srs: 'EPSG:4326',
       });
     },
-    downloadVector (format, options, callback) {
+    downloadVector(format, options, callback) {
       const vm = this;
       const formData = new window.FormData();
       let tasks = 1;
       let defaultFileName = null;
-      if (!callback) {
-        callback = function (status, msg) {
+      const functionCallback =
+        callback ||
+        function (_, msg) {
           if (msg) {
             alert(msg);
           }
         };
-      }
+
       const sendRequest = function () {
         if (tasks > 0) {
           return;
         }
         try {
           const req = new window.XMLHttpRequest();
-          req.open('POST', `/download/${  format}`);
+          req.open('POST', `/download/${format}`);
           req.responseType = 'blob';
           req.withCredentials = true;
           req.onload = function () {
@@ -726,7 +724,7 @@ export default {
               if (req.status >= 400) {
                 const reader = new FileReader();
                 reader.addEventListener('loadend', (e) => {
-                  callback(false, e.target.result);
+                  functionCallback(false, e.target.result);
                 });
                 reader.readAsText(req.response);
               } else {
@@ -741,7 +739,7 @@ export default {
                   // TODO: Legacy code referenced undefined variables
                   // "files" and "fileFormat" here.
                   // Determine intended fallback filename.
-                  filename = `download.${  format}`;
+                  filename = `download.${format}`;
                   //   filename =
                   //     files[0].name.substring(
                   //       0,
@@ -751,18 +749,18 @@ export default {
                   //     format;
                 }
                 if (!filename) {
-                  filename = `download.${  format}`;
+                  filename = `download.${format}`;
                 }
                 saveAs(req.response, filename);
-                callback(true);
+                functionCallback(true);
               }
             } catch (ex) {
-              callback(false, ex.message || ex);
+              functionCallback(false, ex.message || ex);
             }
           };
           req.send(formData);
         } catch (ex) {
-          callback(false, ex.message || ex);
+          functionCallback(false, ex.message || ex);
         }
       };
       try {
@@ -779,22 +777,19 @@ export default {
               tasks += 1;
               const fileFormat = vm.getFileFormat(file.name);
               if (!fileFormat) {
-                throw `Unsupported file format(${  file.name  })`;
+                throw `Unsupported file format(${file.name})`;
               }
               if (!defaultFileName) {
-                defaultFileName =
-                  `${file.name.substring(
-                    0,
-                    file.name.length - fileFormat[1].length,
-                  ) 
-                  }.${ 
-                  format}`;
+                defaultFileName = `${file.name.substring(
+                  0,
+                  file.name.length - fileFormat[1].length,
+                )}.${format}`;
               }
 
               const reader = new window.FileReader();
               reader.onload = (function () {
                 const parameter = name;
-                const fmt = fileFormat[2];
+                const [, fmt] = fileFormat;
                 const filename = file.name;
                 return function (e) {
                   formData.append(
@@ -819,7 +814,7 @@ export default {
         callback(false, ex.message || ex);
       }
     },
-    getSpatialInfo () {
+    getSpatialInfo() {
       const file =
         this.$refs.spatialinfofile.files.length > 0
           ? this.$refs.spatialinfofile.files[0]
@@ -830,17 +825,17 @@ export default {
       }
       const fileFormat = this.getFileFormat(file.name);
       if (!fileFormat) {
-        alert(`Unsupported file format(${  file.name  })`);
+        alert(`Unsupported file format(${file.name})`);
         return;
       }
       const vm = this;
       const reader = new window.FileReader();
-      reader.onload = function (e) {
+      reader.onload = function (event) {
         try {
           const formData = new window.FormData();
           formData.append(
             'datasource',
-            new window.Blob([e.target.result], { type: fileFormat[2] }),
+            new window.Blob([event.target.result], { type: fileFormat[2] }),
             file.name,
           );
           const req = new window.XMLHttpRequest();
@@ -849,17 +844,15 @@ export default {
           req.withCredentials = true;
           req.onload = function () {
             try {
+              const responseReader = new FileReader();
+              responseReader.readAsText(req.response);
               if (req.status >= 400) {
-                var reader = new FileReader();
-                reader.readAsText(req.response);
-                reader.addEventListener('loadend', (e) => {
-                  alert(e.target.result);
+                responseReader.addEventListener('loadend', (loadendEvent) => {
+                  alert(loadendEvent.target.result);
                 });
                 delete vm._importData;
               } else {
-                reader = new FileReader();
-                reader.readAsText(req.response);
-                reader.addEventListener('loadend', (e) => {
+                responseReader.addEventListener('loadend', (e) => {
                   if (!e.target.result) {
                     alert('No spatial data');
                     return;
@@ -867,7 +860,6 @@ export default {
                   const spatialInfo = JSON.parse(e.target.result);
                   if (!spatialInfo || !spatialInfo['layerCount']) {
                     alert('No spatial data');
-                    
                   } else {
                     vm.spatialInfo = spatialInfo;
                     vm.spatialInfo.title = file.name;
@@ -887,13 +879,14 @@ export default {
       };
       reader.readAsArrayBuffer(file);
     },
-    importVector (file, callback, failedCallback, crsValidation) {
-      crsValidation = crsValidation || false;
+    importVector(file, callback, failedCallback, crsValidation) {
+      const crsValidationSelected = crsValidation || false;
+
       // upload vector
       const vm = this;
       const fileFormat = this.getFileFormat(file.name);
       if (!fileFormat) {
-        const msg = `Unsupported file format(${  file.name  })`;
+        const msg = `Unsupported file format(${file.name})`;
         if (failedCallback) {
           failedCallback(msg);
         } else {
@@ -904,7 +897,7 @@ export default {
 
       try {
         if (fileFormat[0] === 'geojson' || fileFormat[0] === 'json') {
-          var reader = new window.FileReader();
+          const reader = new window.FileReader();
           reader.onload = function (e) {
             try {
               const features = new GeoJSON().readFeatures(e.target.result, {
@@ -914,12 +907,14 @@ export default {
                 callback(features, fileFormat[0]);
               }
             } catch (ex) {
-              if (failedCallback) {failedCallback(ex.message || ex);}
+              if (failedCallback) {
+                failedCallback(ex.message || ex);
+              }
             }
           };
           reader.readAsText(file);
         } else {
-          reader = new window.FileReader();
+          const reader = new window.FileReader();
           reader.onload = function (e) {
             try {
               vm._importData = {
@@ -932,8 +927,11 @@ export default {
                 new window.Blob([e.target.result], { type: fileFormat[2] }),
                 file.name,
               );
-              if (crsValidation) {
-                vm._importData.formData.append('crs_validation', crsValidation);
+              if (crsValidationSelected) {
+                vm._importData.formData.append(
+                  'crs_validation',
+                  crsValidationSelected,
+                );
               }
               const req = new window.XMLHttpRequest();
               req.open('POST', '/ogrinfo');
@@ -941,43 +939,51 @@ export default {
               req.withCredentials = true;
               req.onload = function () {
                 try {
+                  const responseReader = new FileReader();
                   if (req.status >= 400) {
-                    const reader = new FileReader();
-                    reader.readAsText(req.response);
-                    reader.addEventListener('loadend', (e) => {
-                      if (failedCallback) {
-                        failedCallback(e.target.result);
-                      } else {
-                        alert(e.target.result);
-                      }
-                    });
+                    responseReader.readAsText(req.response);
+                    responseReader.addEventListener(
+                      'loadend',
+                      (responseEvent) => {
+                        if (failedCallback) {
+                          failedCallback(responseEvent.target.result);
+                        } else {
+                          alert(responseEvent.target.result);
+                        }
+                      },
+                    );
                     delete vm._importData;
                   } else {
-                    const reader = new FileReader();
-                    reader.readAsText(req.response);
-                    reader.addEventListener('loadend', (e) => {
-                      if (!e.target.result) {
-                        if (failedCallback) {failedCallback('No spatial data');}
-                        return;
-                      }
-                      const spatialInfo = JSON.parse(e.target.result);
-                      if (!spatialInfo || !spatialInfo['layerCount']) {
-                        callback([], 'geojson');
-                        
-                      } else if (spatialInfo['layerCount'] === 1) {
-                        vm.importLayer(
-                          spatialInfo['datasources'][0]['datasource'],
-                          spatialInfo['datasources'][0]['layers'][0],
-                          true,
+                    responseReader.readAsText(req.response);
+                    responseReader.addEventListener(
+                      'loadend',
+                      (responseEvent) => {
+                        if (!responseEvent.target.result) {
+                          if (failedCallback) {
+                            failedCallback('No spatial data');
+                          }
+                          return;
+                        }
+                        const spatialInfo = JSON.parse(
+                          responseEvent.target.result,
                         );
-                      } else {
-                        vm.spatialInfo = spatialInfo;
-                        vm.spatialInfo.title =
-                          'Please choose the layer to import';
-                        vm.spatialInfo.upload = true;
-                        $('#spatialInfoDialog').foundation('open');
-                      }
-                    });
+                        if (!spatialInfo || !spatialInfo['layerCount']) {
+                          callback([], 'geojson');
+                        } else if (spatialInfo['layerCount'] === 1) {
+                          vm.importLayer(
+                            spatialInfo['datasources'][0]['datasource'],
+                            spatialInfo['datasources'][0]['layers'][0],
+                            true,
+                          );
+                        } else {
+                          vm.spatialInfo = spatialInfo;
+                          vm.spatialInfo.title =
+                            'Please choose the layer to import';
+                          vm.spatialInfo.upload = true;
+                          $('#spatialInfoDialog').foundation('open');
+                        }
+                      },
+                    );
                   }
                 } catch (ex) {
                   if (failedCallback) {
@@ -989,16 +995,20 @@ export default {
               };
               req.send(vm._importData.formData);
             } catch (ex) {
-              if (failedCallback) {failedCallback(ex.message || ex);}
+              if (failedCallback) {
+                failedCallback(ex.message || ex);
+              }
             }
           };
           reader.readAsArrayBuffer(file);
         }
       } catch (ex) {
-        if (failedCallback) {failedCallback(ex.message || ex);}
+        if (failedCallback) {
+          failedCallback(ex.message || ex);
+        }
       }
     },
-    importLayer (datasource, selectedLayer, autoChoose) {
+    importLayer(datasource, selectedLayer, autoChoose) {
       const fileFormat = this.getFileFormat(datasource);
       const importData = this._importData;
 
@@ -1008,7 +1018,7 @@ export default {
           return;
         }
         if (!fileFormat) {
-          const msg = `Unsupported file format(${  datasource  })`;
+          const msg = `Unsupported file format(${datasource})`;
           if (importData.failedCallback) {
             importData.failedCallback(msg);
           } else {
@@ -1087,7 +1097,7 @@ export default {
       }
     },
     // resize map to page dimensions (in mm) for printing, save layout
-    prepareMapForPrinting () {
+    prepareMapForPrinting() {
       const vm = this;
       $('body').css('cursor', 'progress');
       if (this.printStatus.jobs <= 0) {
@@ -1138,8 +1148,9 @@ export default {
         this.printStatus.startTime = new Date();
       }
 
-      this.printStatus.layout.width = this.paperSizes[this.paperSize][0];
-      this.printStatus.layout.height = this.paperSizes[this.paperSize][1];
+      [this.printStatus.layout.width, this.printStatus.layout.height] =
+        this.paperSizes[this.paperSize];
+
       //adjust the map for printing.
       if (this.settings.print.retainBoundingbox) {
         this.printStatus.layout.size = [
@@ -1212,7 +1223,7 @@ export default {
         this.printStatus.jobs >= 0 ? this.printStatus.jobs + 1 : 1;
     },
     // restore map to viewport dimensions
-    restoreMapFromPrinting () {
+    restoreMapFromPrinting() {
       const vm = this;
       this.printStatus.jobs -= 1;
       if (this.printStatus.jobs <= 0) {
@@ -1248,22 +1259,23 @@ export default {
       }
     },
     // generate legend block, scale ruler is 40mm wide
-    renderLegend (hashKey) {
+    renderLegend(hashKey) {
       const qrcanvas = hashKey
         ? kjua({
-            text: `${env.s3Service  }/download/${  hashKey  }.pdf`,
+            text: `${env.s3Service}/download/${hashKey}.pdf`,
             render: 'canvas',
             size: 100,
           })
         : null;
       return [
-        `data:image/svg+xml;utf8,${ 
-          encodeURIComponent(this.$refs.legendsvg.innerHTML)}`,
+        `data:image/svg+xml;utf8,${encodeURIComponent(
+          this.$refs.legendsvg.innerHTML,
+        )}`,
         qrcanvas,
       ];
     },
     // POST a generated JPG to the gokart server backend to convert to GeoPDF
-    blobGDAL (blob, name, format, hashKey) {
+    blobGDAL(blob, name, format, hashKey) {
       const vm = this;
       const _func = function (legendData) {
         try {
@@ -1274,14 +1286,14 @@ export default {
 
             const formData = new window.FormData();
             formData.append('extent', vm.printStatus.layout.extent.join(' '));
-            formData.append('chunk', chunk, `${name  }.chunk`);
+            formData.append('chunk', chunk, `${name}.chunk`);
             formData.append('start', start);
             formData.append('end', end);
             formData.append('totalSize', blob.size);
             formData.append('upload_id', uploadId);
 
             if (format === 'pdf' && legendData) {
-              formData.append('legends', legendData, `${name  }.legend.pdf`);
+              formData.append('legends', legendData, `${name}.legend.pdf`);
             }
             formData.append(
               'dpi',
@@ -1294,7 +1306,7 @@ export default {
             }
 
             const req = new window.XMLHttpRequest();
-            req.open('POST', `/gdal/${  format}`);
+            req.open('POST', `/gdal/${format}`);
             req.withCredentials = true;
             req.responseType = 'blob';
 
@@ -1304,7 +1316,7 @@ export default {
                   // Send the next chunk
                   sendChunk(end, uploadId);
                 } else {
-                  saveAs(req.response, `${name  }.${  format}`);
+                  saveAs(req.response, `${name}.${format}`);
                 }
               } else {
                 const reader = new FileReader();
@@ -1312,7 +1324,7 @@ export default {
                   try {
                     const response = JSON.parse(reader.result);
                     if (response.error) {
-                      alert(`Error: ${  response.error}`);
+                      alert(`Error: ${response.error}`);
                     } else {
                       alert('An error occurred. Please try again.');
                     }
@@ -1342,7 +1354,7 @@ export default {
           // Start sending chunks
           sendChunk(0, uploadId);
         } catch (error) {
-          alert(`An error occurred: ${  error.message}`);
+          alert(`An error occurred: ${error.message}`);
         }
       };
       if (format === 'pdf') {
@@ -1355,7 +1367,7 @@ export default {
     },
     // make a printable raster from the map
 
-    print (format) {
+    print(format) {
       // rig the viewport to have printing dimensions
       this.prepareMapForPrinting();
       let timer;
@@ -1372,8 +1384,8 @@ export default {
       });
       let mainmapComposing = null;
       let overviewMapComposing = null;
-      const mapElement = document.getElementById('map');
-      const canvas = mapElement.querySelector('canvas');
+      let mapElement = document.getElementById('map');
+      let canvas = mapElement.querySelector('canvas');
       let overviewMapCanvas = null;
       const postcomposeFunc = function () {
         timer && clearTimeout(timer);
@@ -1387,8 +1399,8 @@ export default {
           const img = new window.Image();
           const hashKey = format !== 'jpg' ? vm.hashKey : null;
           const legend = vm.renderLegend(format === 'pdf' ? hashKey : null);
-          const url = legend[0];
-          const qrcanvas = legend[1];
+          const [url, qrcanvas] = legend;
+
           // wait until legend is rendered
           img.onerror = function (err) {
             window.alert(JSON.stringify(err));
@@ -1428,11 +1440,14 @@ export default {
                 overviewMapCanvas.height,
               );
               //draw overview map rectangle
-              const box = $('.ol-custom-overviewmap').find('.ol-overviewmap-box');
+              const box = $('.ol-custom-overviewmap').find(
+                '.ol-overviewmap-box',
+              );
               if (box.length) {
                 const width = box.width() * vm.displayResolution[0];
                 const height = box.height() * vm.displayResolution[1];
-                const x = box.parent().position().left * vm.displayResolution[0];
+                const x =
+                  box.parent().position().left * vm.displayResolution[0];
                 const y = box.parent().position().top * vm.displayResolution[1];
                 ctx.beginPath();
                 ctx.rect(
@@ -1471,7 +1486,7 @@ export default {
               );
 
               const disclaimerImg = $('#map-disclaimer').get(0);
-              height = disclaimerImg.height;
+              ({ height } = disclaimerImg);
               ctx.drawImage(
                 disclaimerImg,
                 canvas.width - disclaimerImg.width,
@@ -1490,7 +1505,7 @@ export default {
                 (blob) => {
                   vm.restoreMapFromPrinting();
                   if (format === 'jpg') {
-                    saveAs(blob, `${filename  }.jpg`);
+                    saveAs(blob, `${filename}.jpg`);
                   } else {
                     vm.blobGDAL(blob, filename, format, hashKey);
                   }
@@ -1506,8 +1521,8 @@ export default {
         }, 5000);
       };
       mainmapComposing = vm.olMap.on('postcompose', () => {
-        const mapElement = document.getElementById('map');
-        const canvas = mapElement.querySelector('canvas');
+        mapElement = document.getElementById('map');
+        canvas = mapElement.querySelector('canvas');
         if (!overviewMapComposing) {
           overviewMapComposing = vm.map
             .getControl('overviewMap')
@@ -1521,15 +1536,18 @@ export default {
       });
       vm.olMap.renderSync();
     },
-    download (key) {
+    download(key) {
       if (key) {
         // download JSON blob from the state store
         localforage.getItem('sssStateStore').then((store) => {
           if (key in store) {
-            const blob = new window.Blob([JSON.stringify(store[key], null, 2)], {
-              type: 'application/json;charset=utf-8',
-            });
-            saveAs(blob, `${key  }.sss`);
+            const blob = new window.Blob(
+              [JSON.stringify(store[key], null, 2)],
+              {
+                type: 'application/json;charset=utf-8',
+              },
+            );
+            saveAs(blob, `${key}.sss`);
           }
         });
       } else {
@@ -1538,14 +1556,11 @@ export default {
           const blob = new window.Blob([JSON.stringify(store, null, 2)], {
             type: 'application/json;charset=utf-8',
           });
-          saveAs(
-            blob,
-            `sss_view_${  moment().format('YYYY-MM-DD-HHmm')  }.sss`,
-          );
+          saveAs(blob, `sss_view_${moment().format('YYYY-MM-DD-HHmm')}.sss`);
         });
       }
     },
-    open (key) {
+    open(key) {
       // load the JSON blob from the state store into the offline store
       localforage.getItem('sssStateStore').then((store) => {
         if (key in store) {
@@ -1555,7 +1570,7 @@ export default {
         }
       });
     },
-    remove (key) {
+    remove(key) {
       // if there's a key matching in the state store, remove it
       const vm = this;
       localforage.getItem('sssStateStore').then((store) => {
@@ -1566,7 +1581,7 @@ export default {
         }
       });
     },
-    load () {
+    load() {
       // upload JSON into a state slot
       const vm = this;
       const reader = new window.FileReader();
