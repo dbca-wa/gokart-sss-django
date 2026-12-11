@@ -656,7 +656,7 @@ export default {
       }
       const result = {
         title: this.finalTitle,
-        author: 'Produced by the Department of Parks and Wildlife', //this.whoami.email,
+        author: `Produced by the ${env.departmentName}`,
         date: `Map last amended ${moment().toLocaleString()}`,
       };
       if (this.map) {
