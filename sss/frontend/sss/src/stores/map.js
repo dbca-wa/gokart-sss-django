@@ -1,3 +1,4 @@
+import { markRaw } from 'vue';
 import { defineStore } from 'pinia';
 
 export const useMapStore = defineStore('map', {
@@ -11,14 +12,14 @@ export const useMapStore = defineStore('map', {
 
   actions: {
     setComponent(component) {
-      this.component = component;
+      this.component = markRaw(component);
       this.ready = true;
     },
     markFailed(error) {
       this.error = error;
     },
     setMap(olMap) {
-      this.olMap = olMap;
+      this.olMap = markRaw(olMap);
       this.olMapReady = true;
     },
   },
