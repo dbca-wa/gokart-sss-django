@@ -405,11 +405,8 @@ import { useSettingsStore } from '@/stores/settings';
 import { useLoadingStore } from '@/stores/loading';
 
 import { useMapStore } from '@/stores/map';
-import { useAnnotationsStore } from '@/stores/annotations';
 import { useStateStore } from '@/stores/state';
-import { useActiveStore } from '@/stores/active';
 import { useExportStore } from '@/stores/export';
-import { useUserStore } from '@/stores/user';
 import { useLayoutStore } from '@/stores/layout';
 import { useScalesStore } from '@/stores/scales';
 
@@ -478,7 +475,6 @@ export default {
       'leftPanelHeadHeight',
       'hintsHeight',
     ]),
-    ...mapState(useUserStore, ['whoami']),
     ...mapState(useStateStore, ['activeMenu', 'activeSubmenu']),
     scales() {
       return useScalesStore().component;
@@ -489,12 +485,6 @@ export default {
     settings() {
       return useSettingsStore().settings;
     },
-    active() {
-      return useActiveStore().component;
-    },
-    annotations() {
-      return useAnnotationsStore().component;
-    },
     layerlegends() {
       return /** @type {LayerLegendsInstance | null} */ (
         this.$refs.layerlegends
@@ -502,9 +492,6 @@ export default {
     },
     olMapReady() {
       return useMapStore().olMapReady;
-    },
-    mapReady() {
-      return useMapStore().ready;
     },
     map() {
       return useMapStore().component;
@@ -517,18 +504,6 @@ export default {
     },
     touring() {
       return useStateStore().touring;
-    },
-    shortUrl() {
-      if (!this.olMap) {
-        return;
-      }
-
-      const lonlat = this.olMap.getView().getCenter();
-      return $.param({
-        lon: lonlat[0],
-        lat: lonlat[1],
-        scale: Math.round(this.map.getScale() * 1000),
-      });
     },
     finalTitle() {
       return this.title.length === 0 ? 'Quick Print' : this.title.trim();
