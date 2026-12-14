@@ -422,6 +422,10 @@ export default {
       shape: null,
       toolRevision: 1,
       currentToolValue: {},
+      toolStatus: {},
+      pointShapesMap: {},
+      annotationStatus: null,
+      debouncedRotateAll: null,
     };
   },
   computed: {
@@ -600,23 +604,17 @@ export default {
       'annotation',
       'Annotation Component',
     );
-    this.annotationStatus.phaseBegin('initialize', 20, 'Initialize');
-
-    this._toolStatus = {};
-    vm.currentTool = {};
 
     const [firstShape] = vm.pointShapes;
     const [, selectedShape] = firstShape;
     vm.shape = selectedShape;
 
-    this._pointShapesMap = {};
-
     $.each(this.pointShapes, (index, shape) => {
       const [, shapeName] = shape;
-      vm._pointShapesMap[shapeName] = shape;
+      vm.pointShapesMap[shapeName] = shape;
     });
 
-    this._rotateAll = debounce(() => {
+    this.debouncedRotateAll = debounce(() => {
       $.each(vm.features.getArray(), (index, f) => {
         const tool = vm.getTool(f.get('toolName'));
         if (tool.perpendicular) {
@@ -959,20 +957,24 @@ export default {
           };
         }
 
-        const draw = new Draw(
-          $.extend(
-            {
-              //source: source,
-              type: 'Point',
-              features:
-                (options && options.features) ||
-                (tool && tool.features) ||
-                vm.features,
-              style: sketchStyle,
-            },
-            (options && options.drawOptions) || {},
-          ),
+        /** @type {CustomDraw} */
+        const draw = /** @type {CustomDraw} */ (
+          new Draw(
+            $.extend(
+              {
+                //source: source,
+                type: 'Point',
+                features:
+                  (options && options.features) ||
+                  (tool && tool.features) ||
+                  vm.features,
+                style: sketchStyle,
+              },
+              (options && options.drawOptions) || {},
+            ),
+          )
         );
+
         // map.addInteraction(draw);
         draw.on('addtomap', function () {
           this.setActive(true);
@@ -1009,8 +1011,8 @@ export default {
           const _func = translateInter.handleEvent;
           return function (ev) {
             if (
-              (!vm._toolStatus['selectTool'] ||
-                vm._toolStatus['selectTool'] === this) &&
+              (!vm.toolStatus['selectTool'] ||
+                vm.toolStatus['selectTool'] === this) &&
               noModifierKeys(ev)
             ) {
               return _func.call(this, ev);
@@ -1025,10 +1027,10 @@ export default {
         });
 
         translateInter.on('translating', function () {
-          vm._toolStatus['selectTool'] = this;
+          vm.toolStatus['selectTool'] = this;
         });
         translateInter.on('translateend', (ev) => {
-          vm._toolStatus['selectTool'] = null;
+          vm.toolStatus['selectTool'] = null;
           ev.features.forEach((f) => {
             if (f.get('toolName')) {
               const featureTool = vm.getTool(f.get('toolName'));
@@ -1050,7 +1052,7 @@ export default {
             }
           });
           if (rotateAll) {
-            vm._rotateAll();
+            vm.debouncedRotateAll();
           } else {
             $.each(ev.features.getArray(), (index, f) => {
               const featureTool = vm.getTool(f.get('toolName'));
@@ -1152,8 +1154,8 @@ export default {
             const { originalEvent } = mapBrowserEvent;
             const isMac = navigator.platform.toUpperCase().includes('MAC');
             return (
-              (!vm._toolStatus['selectTool'] ||
-                vm._toolStatus['selectTool'] === this) &&
+              (!vm.toolStatus['selectTool'] ||
+                vm.toolStatus['selectTool'] === this) &&
               !originalEvent.altKey &&
               (isMac ? originalEvent.metaKey : originalEvent.ctrlKey) &&
               originalEvent.shiftKey
@@ -1165,7 +1167,7 @@ export default {
         drawInter.startDrawing_ = (function () {
           const _func = drawInter.startDrawing_;
           return function (event) {
-            vm._toolStatus['selectTool'] = this;
+            vm.toolStatus['selectTool'] = this;
             _func.call(this, event);
           };
         })();
@@ -1174,7 +1176,7 @@ export default {
           const _func = drawInter.abortDrawing_;
           return function () {
             const result = _func.call(this);
-            vm._toolStatus['selectTool'] = null;
+            vm.toolStatus['selectTool'] = null;
             return result;
           };
         })();
@@ -1296,14 +1298,14 @@ export default {
         const dragSelectInter = new DragBox({
           condition(ev) {
             return (
-              (!vm._toolStatus['selectTool'] ||
-                vm._toolStatus['selectTool'] === this) &&
+              (!vm.toolStatus['selectTool'] ||
+                vm.toolStatus['selectTool'] === this) &&
               noModifierKeys(ev)
             );
           },
           boxEndCondition(mapBrowserEvent) {
-            if (vm._toolStatus['selectTool'] === this) {
-              vm._toolStatus['selectTool'] = null;
+            if (vm.toolStatus['selectTool'] === this) {
+              vm.toolStatus['selectTool'] = null;
             }
             // Use default box end condition from DragBox class
             return (
@@ -1370,7 +1372,7 @@ export default {
         });
         // clear selectedFeatures before dragging a box
         dragSelectInter.on('boxdrag', function () {
-          vm._toolStatus['selectTool'] = this;
+          vm.toolStatus['selectTool'] = this;
         });
         dragSelectInter.setMulti = function (multi) {
           this.multi_ = multi;
@@ -1555,7 +1557,7 @@ export default {
             function (ev) {
               const { originalEvent } = ev;
               return (
-                !vm._toolStatus['selectTool'] &&
+                !vm.toolStatus['selectTool'] &&
                 singleClick(ev) &&
                 !originalEvent.altKey &&
                 !(originalEvent.metaKey || originalEvent.ctrlKey)
@@ -1752,7 +1754,7 @@ export default {
             }
           });
           if (rotateAll) {
-            vm._rotateAll();
+            vm.debouncedRotateAll();
           } else {
             $.each(modifiedFeatures.getArray(), (index, f) => {
               const featureTool = vm.getTool(f.get('toolName'));
@@ -1805,7 +1807,7 @@ export default {
     },
     getCustomPointTint(shape, colours) {
       const tint = [];
-      $.each(this._pointShapesMap[shape][2], (index, srcColour) => {
+      $.each(this.pointShapesMap[shape][2], (index, srcColour) => {
         const targetColour = Array.isArray(colours) ? colours[index] : colours;
         if (srcColour && targetColour && srcColour !== targetColour) {
           tint.push([srcColour, targetColour]);
@@ -2688,10 +2690,10 @@ export default {
         if (tool.onAdd) {
           tool.onAdd(ev.element);
         }
-        vm._rotateAll();
+        vm.debouncedRotateAll();
       });
       this.features.on('remove', () => {
-        vm._rotateAll();
+        vm.debouncedRotateAll();
       });
 
       this.featureOverlay = new VectorLayer({
@@ -2896,7 +2898,7 @@ export default {
         icon(feature) {
           if (feature) {
             //  console.log(vm.features);
-            return vm._pointShapesMap[feature.get('shape')][0];
+            return vm.pointShapesMap[feature.get('shape')][0];
           } else {
             return ('../../assets/symbols/fire/custom_point.svg', '');
           }
