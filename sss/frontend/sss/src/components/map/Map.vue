@@ -3855,4 +3855,18 @@ export default {
 .ol-custom-overviewmap.ol-collapsed > button {
   position: static;
 }
+
+.ol-full-screen {
+  position: absolute;
+  top: 0.5em;
+  right: 0.5em;
+}
+
+.ol-full-screen button {
+  color: white;
+  background-color: rgba(0, 60, 136, 0.5);
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: bold;
+}
 </style>
