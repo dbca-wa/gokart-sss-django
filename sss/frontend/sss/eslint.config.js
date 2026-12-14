@@ -99,6 +99,13 @@ export default [
 
       // Keep useful checks
       'vue/no-unused-components': 'warn',
+
+      'vue/no-unused-properties': [
+        'warn',
+        {
+          groups: ['props', 'data', 'computed'], // TODO: Add methods later and throughly review usage
+        },
+      ],
     },
     plugins: {
       unicorn,
