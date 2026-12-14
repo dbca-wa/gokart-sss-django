@@ -395,7 +395,7 @@ export default {
         return;
       }
       if (show) {
-        map.getControl?.('showOverviewMap')?.setCollapsed(false);
+        map.getControl?.('overviewMap')?.setCollapsed(false);
       }
       map.enableControl?.('showOverviewMap', show);
     },
