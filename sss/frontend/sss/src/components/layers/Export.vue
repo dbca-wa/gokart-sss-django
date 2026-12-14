@@ -427,7 +427,7 @@ import { useScalesStore } from '@/stores/scales';
  * @property {number} jobs
  * @property {Object} oldLayout
  * @property {Object} layout
- * @property {Object} overviewMap
+ * @property {Object} showOverviewMap
  * @property {Date | null} startTime
  * @property {Date | null} endTime
  */
