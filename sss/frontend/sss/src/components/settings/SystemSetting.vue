@@ -397,7 +397,7 @@ export default {
       if (show) {
         map.getControl?.('overviewMap')?.setCollapsed(false);
       }
-      map.enableControl?.('showOverviewMap', show);
+      map.enableControl?.('overviewMap', show);
     },
     enableUndo(enable) {
       this.configuredUndoLimit = enable
