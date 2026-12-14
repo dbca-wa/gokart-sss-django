@@ -2169,14 +2169,15 @@ export default {
 
       const s = getWidth(projectionExtent) / 1024;
       const matrixSet = 'mercator';
-      const resolutions = new Array(21);
+      const wmtsResolutions = new Array(21);
       const matrixIds = new Array(21);
       for (let c = 0; c < 21; ++c) {
-        ((resolutions[c] = s / 2 ** c), (matrixIds[c] = `${matrixSet}:${c}`));
+        ((wmtsResolutions[c] = s / 2 ** c),
+          (matrixIds[c] = `${matrixSet}:${c}`));
       }
       const m = new WMTSTileGrid({
         origin: getTopLeft(projectionExtent),
-        resolutions,
+        resolutions: wmtsResolutions,
         matrixIds,
         tileSize: [1024, 1024],
       });
@@ -2244,7 +2245,7 @@ export default {
                 layer: getLayerId(
                   options.timeline[event.target.get(event.key)][1],
                 ),
-                matrixSet: matrixSet.name,
+                matrixSet,
                 format: layer.format,
                 style: layer.style,
                 projection: layer.projection,
@@ -2435,6 +2436,15 @@ export default {
 
       // create a tile grid using the stock KMI resolutions
       const matrixSet = matrixSets[layer.projection][layer.tileSize];
+
+      console.log('WMTS configuration:', {
+        matrixSet: matrixSet.name,
+        tileSize: layer.tileSize,
+        resolutionCount: resolutions.length,
+        matrixIdCount: matrixSet.matrixIds.length,
+        firstResolution: resolutions[0],
+        firstMatrixId: matrixSet.matrixIds[0],
+      });
 
       console.log(layer.projection);
       console.log(layer.tileSize);
@@ -3282,14 +3292,16 @@ export default {
       const s = getWidth(projectionExtent) / 256;
 
       const matrixSet = 'mercator';
-      const resolutions = new Array(21);
+      const wmtsResolutions = new Array(21);
       const matrixIds = new Array(21);
       for (let c = 0; c < 21; ++c) {
-        ((resolutions[c] = s / 2 ** c), (matrixIds[c] = `${matrixSet}:${c}`));
+        ((wmtsResolutions[c] = s / 2 ** c),
+          (matrixIds[c] = `${matrixSet}:${c}`));
       }
-      new WMTS({
+      // new WMTS({ TODO double check this change
+      new WMTSTileGrid({
         origin: getTopLeft(projectionExtent),
-        resolutions,
+        resolutions: wmtsResolutions,
         matrixIds,
       });
       // Added from V3 END
@@ -3440,6 +3452,27 @@ export default {
         if (control.autoenable === undefined || control.autoenable) {
           vm.enableControl(key, true);
         }
+      });
+
+      console.log('Same map instance?', useMapStore().component === vm);
+
+      // Show the overview (mini) map is the user setting is checked
+      const show = useSettingsStore().settings.showOverviewMap;
+      vm.enableControl('overviewMap', show);
+
+      const overview = vm.mapControls.overviewMap.controls;
+
+      console.log(
+        'Overview layers:',
+        overview.getOverviewMap().getLayers().getArray(),
+      );
+
+      const layer = overview.getOverviewMap().getLayers().item(0);
+      const source = layer.getSource();
+
+      console.log({
+        sourceState: source.getState(),
+        tileUrl: source.getUrls?.(),
       });
     },
 
@@ -3774,10 +3807,13 @@ export default {
 <style>
 .ol-custom-overviewmap,
 .ol-custom-overviewmap.ol-uncollapsible {
+  position: absolute;
+  width: fit-content;
   bottom: 0;
-  left: auto;
   right: 0;
   top: auto;
+  left: auto;
+  margin: 0;
 }
 
 .ol-custom-overviewmap:not(.ol-collapsed) {
@@ -3794,10 +3830,29 @@ export default {
   border: 2px solid red;
 }
 
-.ol-custom-overviewmap:not(.ol-collapsed) button {
+.ol-custom-overviewmap > button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
   bottom: auto;
   left: auto;
-  right: 1px;
-  top: 1px;
+  padding: 4px 8px 4px 8px;
+  margin: 1px;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.ol-custom-overviewmap.ol-collapsed .ol-overviewmap-map {
+  display: none;
+}
+
+.ol-custom-overviewmap.ol-collapsed {
+  width: fit-content;
+}
+
+.ol-custom-overviewmap.ol-collapsed > button {
+  position: static;
 }
 </style>
