@@ -2,9 +2,7 @@
   <img :src="legendSvg" alt="Map legend" />
 </template>
 <script>
-import { assetUrl } from '@/utils/assets';
-
-const legendSvg = assetUrl('../../assets/images/legend.svg', import.meta.url);
+import legendSvg from '../../assets/images/legend.svg';
 
 import { useExportStore } from '@/stores/export';
 

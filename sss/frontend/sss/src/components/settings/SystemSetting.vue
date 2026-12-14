@@ -250,7 +250,6 @@ import { mapState, mapWritableState } from 'pinia';
 import env from '@/config/env';
 
 import appInfo from '@/config/appInfo';
-import { assetUrl } from '@/utils/assets';
 import { useLayout } from '@/composables/useLayout';
 import { useTour } from '@/composables/useTour';
 
@@ -264,7 +263,7 @@ import { useExportStore } from '@/stores/export';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useSystemSettingStore } from '@/stores/systemSetting';
 
-const aboutSvg = assetUrl('../../assets/images/about.svg', import.meta.url);
+import aboutSvg from '../../assets/images/about.svg';
 
 export default {
   name: 'SystemSetting',

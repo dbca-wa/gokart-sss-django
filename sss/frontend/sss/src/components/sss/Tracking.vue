@@ -501,6 +501,16 @@ import externalDSvg from '@/assets/symbols/device/external_d.svg';
 import dfesGenericSvg from '@/assets/symbols/device/dfes_generic.svg';
 import externalESvg from '@/assets/symbols/device/external_e.svg';
 
+const deviceSymbols = import.meta.glob('../../assets/symbols/device/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+function deviceSymbolUrl(symbolId) {
+  return deviceSymbols[`../../assets/symbols/device/${symbolId}.svg`];
+}
+
 import DateTimeInput from '@/components/forms/DateTimeInput.vue';
 
 import { useActiveStore } from '@/stores/active';
@@ -515,8 +525,6 @@ import { useCatalogueStore } from '@/stores/catalogue';
 import { useExportStore } from '@/stores/export';
 import { useUserStore } from '@/stores/user';
 import { useLayoutStore } from '@/stores/layout';
-
-import { assetUrl } from '@/utils/assets';
 
 export default {
   components: {
@@ -889,24 +897,11 @@ export default {
         } else if (f.get('source_device_type') === 'tracplus') {
           f.set(
             'icon',
-            [
-              externalESvg,
-              assetUrl(
-                `../../assets/symbols/device/${f.get('symbolid')}.svg`,
-                import.meta.url,
-              ),
-            ],
+            [externalESvg, deviceSymbolUrl(f.get('symbolid'))],
             true,
           );
         } else {
-          f.set(
-            'icon',
-            assetUrl(
-              `../../assets/symbols/device/${f.get('symbolid')}.svg`,
-              import.meta.url,
-            ),
-            true,
-          );
+          f.set('icon', deviceSymbolUrl(f.get('symbolid')), true);
         }
         f.set('tint', tint, true);
         f.set('originalTint', tint, true);

@@ -710,22 +710,11 @@ import hash from 'object-hash';
 
 import env from '@/config/env';
 
-import { assetUrl } from '@/utils/assets';
-
-const zoomToSelectedSvg = assetUrl(
-  '../../assets/images/zoom-to-selected.svg',
-  import.meta.url,
-);
-const iDSpriteSvg = assetUrl(
-  '../../assets/images/iD-sprite.svg',
-  import.meta.url,
-);
-const mergeSvg = assetUrl('../../assets/images/merge.svg', import.meta.url);
-const dashedOriginSvg = assetUrl(
-  '../../assets/images/dashed-origin.svg',
-  import.meta.url,
-);
-const originSvg = assetUrl('../../symbols/fire/origin.svg', import.meta.url);
+import zoomToSelectedSvg from '../../assets/images/zoom-to-selected.svg';
+import iDSpriteSvg from '../../assets/images/iD-sprite.svg';
+import mergeSvg from '../../assets/images/merge.svg';
+import dashedOriginSvg from '../../assets/symbols/fire/dashed-origin.svg';
+import originSvg from '../../assets/symbols/fire/origin.svg';
 
 import DateTimeInput from '@/components/forms/DateTimeInput.vue';
 
@@ -763,7 +752,7 @@ export default {
       origin,
     };
   },
-  data () {
+  data() {
     return {
       env,
       importSpatialFileTypes,
@@ -856,10 +845,10 @@ export default {
     userStoreReady() {
       return useUserStore().ready;
     },
-    map () {
+    map() {
       return useMapStore()?.component;
     },
-    annotations () {
+    annotations() {
       return useAnnotationsStore()?.component;
     },
     systemsetting() {
@@ -874,25 +863,25 @@ export default {
     viewportOnly() {
       return this.setting?.settings.bfrs.viewportOnly;
     },
-    dialog () {
+    dialog() {
       return useDialogueStore().component;
     },
     activeReady() {
       return useActiveStore().ready;
     },
-    active () {
+    active() {
       return useActiveStore()?.component;
     },
-    measure () {
+    measure() {
       return useMeasureStore().component;
     },
-    info () {
+    info() {
       return useInfoStore().component;
     },
     catalogueReady() {
       return useCatalogueStore().ready;
     },
-    catalogue () {
+    catalogue() {
       return useCatalogueStore().component;
     },
     bushfireLayer() {
@@ -909,38 +898,38 @@ export default {
         this.bushfireLayer
       );
     },
-    export () {
+    export() {
       return useExportStore().component;
     },
-    loading () {
+    loading() {
       return useLoadingStore();
     },
     whoami() {
       return useUserStore()?.whoami;
     },
-    moduleStatus () {
+    moduleStatus() {
       return this._bfrsStatus || {};
     },
-    isReportMapLayerHidden () {
+    isReportMapLayerHidden() {
       return this.active?.isHidden(this.bushfireMapLayer);
     },
-    selectedFeatures () {
+    selectedFeatures() {
       return this.annotations?.getSelectedFeatures('bfrs');
     },
-    selectedFeaturesSize () {
+    selectedFeaturesSize() {
       return this.selectRevision && this.selectedFeatures?.getLength();
     },
-    finalFireboundaryMapLayer () {
+    finalFireboundaryMapLayer() {
       return this.bushfireMapLayer
         ? this.bushfireLayer.dependentLayers[0].mapLayer
         : null;
     },
-    selectedFinalFireboundaryMapLayer () {
+    selectedFinalFireboundaryMapLayer() {
       return this.bushfireMapLayer
         ? this.bushfireLayer.dependentLayers[1].mapLayer
         : null;
     },
-    regions () {
+    regions() {
       try {
         const regions =
           this.profileRevision && this.whoami['bushfire']['regions'];
@@ -949,7 +938,7 @@ export default {
         return [];
       }
     },
-    districts () {
+    districts() {
       const vm = this;
       let r = null;
       if (this.region) {
@@ -1053,24 +1042,24 @@ export default {
         return styles;
       };
     },
-    featurelist () {
+    featurelist() {
       try {
         return this.revision && this.featureCollection.getArray();
       } catch {
         return [];
       }
     },
-    featureSize () {
+    featureSize() {
       try {
         return this.revision && this.featureCollection.getLength();
       } catch {
         return 0;
       }
     },
-    hasFeatureFilter () {
+    hasFeatureFilter() {
       return this.search && this.search.trim() ? true : false;
     },
-    hasSpatialData () {
+    hasSpatialData() {
       return Boolean(this.target_feature && this.target_feature.spatial_data);
     },
   },
@@ -1085,7 +1074,7 @@ export default {
         }
       },
     },
-    hasSpatialData (hasSpatialData) {
+    hasSpatialData(hasSpatialData) {
       if (
         !hasSpatialData &&
         this.calculation_status === 'calculation_completed' &&
@@ -1098,31 +1087,29 @@ export default {
         this.updateBfrsUploadProgress();
       }
     },
-    isReportMapLayerHidden (newValue, oldValue) {
+    isReportMapLayerHidden(newValue, oldValue) {
       if (newValue === undefined || oldValue === undefined) {
         //layer is turned on or turned off
-        
       } else if (this.map.resolution >= 0.003) {
         //label is turned on, but resolution is not less than 0.003
-        
       } else {
         //label is enabled, hiding/showing bfrs layer requires resetting the style text.
         this.bushfireMapLayer.changed();
       }
     },
-    bushfireLabels () {
+    bushfireLabels() {
       this.showBushfireLabels();
     },
-    tools () {
+    tools() {
       this.adjustHeight();
     },
-    showFilters () {
+    showFilters() {
       this.adjustHeight();
     },
-    showToggles () {
+    showToggles() {
       this.adjustHeight();
     },
-    showFireboundary (newValue) {
+    showFireboundary(newValue) {
       const vm = this;
       this.map.enableDependentLayer(
         this.bushfireMapLayer,
@@ -1135,23 +1122,25 @@ export default {
         }
       });
     },
-    clippedFeatures (newValue) {
-      if (!this.clippedOnly) {return;}
+    clippedFeatures(newValue) {
+      if (!this.clippedOnly) {
+        return;
+      }
       if (newValue.length === 0) {
         this.clippedOnly = false;
         this.updateFeatureFilter(3, 0);
       }
     },
-    dateRange () {
+    dateRange() {
       this.changeDateRange();
     },
-    startDate () {
+    startDate() {
       this.changeStartDate();
     },
-    endDate () {
+    endDate() {
       this.changeEndDate();
     },
-    region () {
+    region() {
       this.district = '';
     },
   },
@@ -1383,7 +1372,9 @@ export default {
         permissionConfig.length
       ) {
         //All permission checks are done
-        if (callback) {callback();}
+        if (callback) {
+          callback();
+        }
         return;
       }
 
@@ -1396,7 +1387,9 @@ export default {
             delete vm.whoami['bushfire']['permission']['changed'];
             vm.revision += 1;
           }
-          if (callback) {callback();}
+          if (callback) {
+            callback();
+          }
         };
 
       taskCounter += 1;
@@ -1450,13 +1443,17 @@ export default {
               if (permission[4]) {
                 permission[4](hasPermission);
               }
-              if (--taskCounter <= 0) {vm._checkPermissionCallback(callback);}
+              if (--taskCounter <= 0) {
+                vm._checkPermissionCallback(callback);
+              }
             },
             p,
           );
         }
       }
-      if (--taskCounter <= 0) {vm._checkPermissionCallback(callback);}
+      if (--taskCounter <= 0) {
+        vm._checkPermissionCallback(callback);
+      }
     };
 
     vm.loadRegions();
@@ -1561,7 +1558,7 @@ export default {
       const toolConfig = {
         features: vm.features,
         selectedFeatures: vm.selectedFeatures,
-        mapLayers (layer) {
+        mapLayers(layer) {
           return layer.get('id') === env.bushfireListLayer;
         },
       };
@@ -1574,27 +1571,27 @@ export default {
       */
       vm.ui.dragSelectInter = vm.annotations.dragSelectInterFactory({
         listeners: {
-          selected () {
+          selected() {
             vm.scrollToSelected();
           },
         },
       })(toolConfig);
       vm.ui.polygonSelectInter = vm.annotations.polygonSelectInterFactory({
         listeners: {
-          selected () {
+          selected() {
             vm.scrollToSelected();
           },
         },
       })(toolConfig);
       vm.ui.selectInter = vm.annotations.selectInterFactory({
         listeners: {
-          selected () {
+          selected() {
             vm.scrollToSelected();
           },
         },
       })(toolConfig);
       vm.ui.geometrySelectInter = vm.annotations.selectInterFactory({
-        condition (event) {
+        condition(event) {
           let result = singleClick(event);
           if (result) {
             if (vm.bushfireMapLayer && vm.selectedFeatures.getLength() === 1) {
@@ -1615,7 +1612,7 @@ export default {
 
       vm.ui.modifyInter = vm.annotations.modifyInterFactory()({
         features: vm.selectedFeatures,
-        mapLayers (layer) {
+        mapLayers(layer) {
           return layer.get('id') === env.bushfireListLayer;
         },
       });
@@ -1674,14 +1671,14 @@ export default {
           addfeaturegeometry: true,
         },
         listeners: {
-          drawstart () {
+          drawstart() {
             $.each(vm.ui.modifyTointeractions, (index, interaction) => {
               if (interaction !== vm.ui.fireboundaryDraw) {
                 interaction.setActive(false);
               }
             });
           },
-          drawend () {
+          drawend() {
             $.each(vm.ui.modifyTointeractions, (index, interaction) => {
               if (interaction !== vm.ui.fireboundaryDraw) {
                 interaction.setActive(true);
@@ -1690,14 +1687,14 @@ export default {
           },
         },
         drawOptions: {
-          freehandCondition (ev) {
+          freehandCondition(ev) {
             const result = shiftKeyOnly(ev);
             if (result) {
               return canDrawFireboundary(ev);
             }
             return result;
           },
-          condition (ev) {
+          condition(ev) {
             const result = noModifierKeys(ev);
             if (result) {
               return canDrawFireboundary(ev);
@@ -1825,7 +1822,7 @@ export default {
               events: {
                 deleteallgeometries: true,
               },
-              deleteSelected (features, selectedFeatures) {
+              deleteSelected(features, selectedFeatures) {
                 let feature;
                 for (let i = selectedFeatures.getLength() - 1; i >= 0; i--) {
                   feature = selectedFeatures.item(i);
@@ -1838,7 +1835,7 @@ export default {
               },
             }),
           ],
-          onSet () {
+          onSet() {
             vm.ui.dragSelectInter.setMulti(true);
             vm.ui.selectInter.setMulti(true);
           },
@@ -1865,7 +1862,7 @@ export default {
               events: {
                 deletefeaturegeometry: true,
               },
-              deleteSelected (features, selectedFeatures) {
+              deleteSelected(features, selectedFeatures) {
                 selectedFeatures.forEach(function (feature) {
                   if (
                     vm.isModifiable(feature) &&
@@ -1893,12 +1890,12 @@ export default {
           ],
           selectMode: 'geometry',
           keepSelection: true,
-          onUnset () {
+          onUnset() {
             vm.selectedFeatures.forEach((f) => {
               f.getGeometry().changed();
             });
           },
-          onSet () {
+          onSet() {
             vm.ui.geometrySelectInter.setMulti(false);
             if (vm.selectedFeatures.getLength() > 1) {
               vm.selectedFeatures.clear();
@@ -1943,14 +1940,14 @@ export default {
           measureArea: false,
           keepSelection: true,
           showName: true,
-          getMeasureGeometry () {
+          getMeasureGeometry() {
             if (vm.isFireboundaryDrawable(this)) {
               return this.getGeometry();
             } else {
               return null;
             }
           },
-          onSet () {
+          onSet() {
             /*
                   if (vm.selectedFeatures.getLength() > 1) {
                       vm.selectedFeatures.clear()
@@ -1991,16 +1988,14 @@ export default {
         type: 'WFSLayer',
         name: 'Bushfire Report',
         id: env.bushfireListLayer,
-        getFeatureInfo (f) {
+        getFeatureInfo(f) {
           return {
             name: f.get('fire_number'),
             img: vm.map.getBlob(f, ['icon', 'tint']),
-            comments:
-              `${f.get('name') 
-              }(${ 
+            comments: `${f.get('name')}(${
               vm._reportStatusName[f.get('report_status')] ||
-                vm._reportStatusName[99999] 
-              })`,
+              vm._reportStatusName[99999]
+            })`,
           };
         },
         initialLoad: false,
@@ -2022,7 +2017,7 @@ export default {
             name: 'Fire Boundary of Selected Bushfire Final Report',
             id: env.bushfireFinalFireBoundaryLatestLayer,
             // style: getLayerId(env.bushfireFinalFireBoundaryLatestLayer) + ".selected",
-            mapLayerId: `${env.bushfireFinalFireBoundaryLatestLayer  }_selected`,
+            mapLayerId: `${env.bushfireFinalFireBoundaryLatestLayer}_selected`,
             autoAdd: false,
             inheritRefresh: true,
           },
@@ -2043,14 +2038,14 @@ export default {
             return updatedTime
         },
         */
-        onerror (status, message) {
+        onerror(status, message) {
           vm.isFeatureListLoading = false;
           vm._bfrsStatus.phaseFailed(
             'load_bushfires',
-            `${status  } : ${  message}`,
+            `${status} : ${message}`,
           );
         },
-        onload (loadType, vectorSource, features) {
+        onload(loadType, vectorSource, features) {
           //combine the two spatial columns into one
           $.each(features, (index, feature) => {
             //console.log("BUSHFIRE FEATURES");
@@ -2084,12 +2079,12 @@ export default {
                       loadedFeature.set('tint', 'modified', true);
                       loadedFeature.set(
                         'fillColour',
-                        vm.tints[`${loadedFeature.get('tint')  }.fillColour`],
+                        vm.tints[`${loadedFeature.get('tint')}.fillColour`],
                         true,
                       );
                       loadedFeature.set(
                         'colour',
-                        vm.tints[`${loadedFeature.get('tint')  }.colour`],
+                        vm.tints[`${loadedFeature.get('tint')}.colour`],
                         true,
                       );
                       loadedFeature.set(
@@ -2103,11 +2098,9 @@ export default {
                     if (f.tasks && f.tasks.length > 0) {
                       loadedFeature.tasks = f.tasks;
                     }
-                    const i = vm.selectedFeatures
-                      .getArray()
-                      .findIndex((o) => {
-                        return o.get('fire_number') === f.get('fire_number');
-                      });
+                    const i = vm.selectedFeatures.getArray().findIndex((o) => {
+                      return o.get('fire_number') === f.get('fire_number');
+                    });
                     if (i >= 0) {
                       vm.selectedFeatures.removeAt(i);
                       vm.selectedFeatures.push(loadedFeature);
@@ -2129,12 +2122,12 @@ export default {
                     loadedFeature.set('tint', 'modified', true);
                     loadedFeature.set(
                       'fillColour',
-                      vm.tints[`${loadedFeature.get('tint')  }.fillColour`],
+                      vm.tints[`${loadedFeature.get('tint')}.fillColour`],
                       true,
                     );
                     loadedFeature.set(
                       'colour',
-                      vm.tints[`${loadedFeature.get('tint')  }.colour`],
+                      vm.tints[`${loadedFeature.get('tint')}.colour`],
                       true,
                     );
                     loadedFeature.set('modifyType', f.get('modifyType'), true);
@@ -2206,18 +2199,18 @@ export default {
         },
       });
     },
-    regionFilter (downloadFilter) {
+    regionFilter(downloadFilter) {
       if (downloadFilter) {
         const vm = this;
         const r = this.regions.find((o) => {
           return o.region_id === parseInt(vm.region);
         });
-        return this.region ? `region='${  r ? r.region : ''  }'` : null;
+        return this.region ? `region='${r ? r.region : ''}'` : null;
       } else {
-        return this.region ? `region_id=${  this.region}` : null;
+        return this.region ? `region_id=${this.region}` : null;
       }
     },
-    changeDateRange () {
+    changeDateRange() {
       if (this.dateRange === '-1') {
         //customized
         this.changeStartDate();
@@ -2231,37 +2224,42 @@ export default {
         this.endDate = range[1] || '';
       }
     },
-    changeStartDate () {
+    changeStartDate() {
       if (this.dateRange !== '-1') {
         //not in editing mode
         return;
       }
-      if (!this._endDatePicker) {return;}
+      if (!this._endDatePicker) {
+        return;
+      }
       try {
         if (this.startDate === '') {
           this._endDatePicker.setStartDate(
-            `${moment().format('YYYY-MM-DD')  } 00:00`,
+            `${moment().format('YYYY-MM-DD')} 00:00`,
           );
         } else {
           this._endDatePicker.setStartDate(
-            `${moment(this.startDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD') 
-              } 00:00`,
+            `${moment(this.startDate, 'YYYY-MM-DD HH:mm').format(
+              'YYYY-MM-DD',
+            )} 00:00`,
           );
         }
       } catch {
         //TODO: Resolve mepty catch
       }
     },
-    changeEndDate () {
+    changeEndDate() {
       if (this.dateRange !== '-1') {
         //not in editing mode
         return;
       }
-      if (!this._startDatePicker) {return;}
+      if (!this._startDatePicker) {
+        return;
+      }
       try {
         if (this.endDate === '') {
           this._startDatePicker.setEndDate(
-            `${moment().format('YYYY-MM-DD')  } 23:59`,
+            `${moment().format('YYYY-MM-DD')} 23:59`,
           );
         } else {
           this._startDatePicker.setEndDate(this.endDate);
@@ -2270,18 +2268,16 @@ export default {
         // TODO: Resolve empty catch
       }
     },
-    dateFilter () {
+    dateFilter() {
       if (this.dateRange === '70001') {
         var now = moment.utc();
 
         var fyYear = now.month() >= 6 ? now.year() : now.year() - 1;
         var fyStart = moment.utc(`${fyYear}-07-01T00:00:00Z`);
 
-        return (
-          `fire_detected_or_created >= '${ 
-          fyStart.format('YYYY-MM-DDTHH:mm:ssZ') 
-          }'`
-        );
+        return `fire_detected_or_created >= '${fyStart.format(
+          'YYYY-MM-DDTHH:mm:ssZ',
+        )}'`;
       }
 
       if (this.dateRange !== '-1') {
@@ -2310,69 +2306,61 @@ export default {
           if (startDate >= endDate) {
             throw 'Start date must be less than end date.';
           }
-          return (
-            `fire_detected_or_created BETWEEN '${ 
-            startDate.utc().format('YYYY-MM-DDTHH:mm:ssZ') 
-            }' AND '${ 
-            nextDate(endDate, 'YYYY-MM-DD HH:mm')
-              .utc()
-              .format('YYYY-MM-DDTHH:mm:ssZ') 
-            }'`
-          );
+          return `fire_detected_or_created BETWEEN '${startDate
+            .utc()
+            .format('YYYY-MM-DDTHH:mm:ssZ')}' AND '${nextDate(
+            endDate,
+            'YYYY-MM-DD HH:mm',
+          )
+            .utc()
+            .format('YYYY-MM-DDTHH:mm:ssZ')}'`;
         } else {
-          return (
-            `fire_detected_or_created >= '${ 
-            startDate.utc().format('YYYY-MM-DDTHH:mm:ssZ') 
-            }'`
-          );
+          return `fire_detected_or_created >= '${startDate
+            .utc()
+            .format('YYYY-MM-DDTHH:mm:ssZ')}'`;
         }
       } else if (endDate) {
-        return (
-          `fire_detected_or_created < '${ 
-          nextDate(endDate, 'YYYY-MM-DD HH:mm')
-            .utc()
-            .format('YYYY-MM-DDTHH:mm:ssZ') 
-          }'`
-        );
+        return `fire_detected_or_created < '${nextDate(
+          endDate,
+          'YYYY-MM-DD HH:mm',
+        )
+          .utc()
+          .format('YYYY-MM-DDTHH:mm:ssZ')}'`;
       }
 
       now = moment.utc();
       fyYear = now.month() >= 6 ? now.year() : now.year() - 1;
       fyStart = moment.utc(`${fyYear}-07-01T00:00:00Z`);
 
-      return (
-        `fire_detected_or_created >= '${ 
-        fyStart.format('YYYY-MM-DDTHH:mm:ssZ') 
-        }'`
-      );
+      return `fire_detected_or_created >= '${fyStart.format(
+        'YYYY-MM-DDTHH:mm:ssZ',
+      )}'`;
     },
-    districtFilter (downloadFilter) {
+    districtFilter(downloadFilter) {
       if (downloadFilter) {
         const vm = this;
         const d = this.districts.find((o) => {
           return o.id === parseInt(vm.district);
         });
-        return this.district
-          ? `district='${  d ? d.district : ''  }'`
-          : null;
+        return this.district ? `district='${d ? d.district : ''}'` : null;
       } else {
-        return this.district ? `district_id=${  this.district}` : null;
+        return this.district ? `district_id=${this.district}` : null;
       }
     },
-    originpointCoordinate (feat) {
+    originpointCoordinate(feat) {
       try {
         return feat.getGeometry().getGeometriesArray()[0].getCoordinates();
       } catch {
         return null;
       }
     },
-    featureTasks (feat) {
+    featureTasks(feat) {
       return (
         this.revision &&
         (this._taskManager ? this._taskManager.getTasks(feat) : null)
       );
     },
-    refreshFinalFireboundaryLayer (wait) {
+    refreshFinalFireboundaryLayer(wait) {
       const vm = this;
       wait = wait || 1000;
       this._refreshFinalFireboundaryLayer =
@@ -2388,13 +2376,15 @@ export default {
 
       this._refreshFinalFireboundaryLayer.call({ wait });
     },
-    refreshSelectedFinalFireboundaryLayer (wait) {
+    refreshSelectedFinalFireboundaryLayer(wait) {
       const vm = this;
       wait = wait || 1000;
       this._refreshSelectedFinalFireboundaryLayer =
         this._refreshSelectedFinalFireboundaryLayer ||
         debounce(() => {
-          if (!vm.selectedFinalFireboundaryMapLayer) {return;}
+          if (!vm.selectedFinalFireboundaryMapLayer) {
+            return;
+          }
 
           const selectedFinalBushfires = vm.selectedFeatures
             .getArray()
@@ -2405,25 +2395,22 @@ export default {
             if (vm.selectedFinalFireboundaryMapLayer.show) {
               vm.map.enableDependentLayer(
                 vm.bushfireMapLayer,
-                `${env.bushfireFinalFireBoundaryLatestLayer  }_selected`,
+                `${env.bushfireFinalFireBoundaryLatestLayer}_selected`,
                 false,
               );
             }
           } else {
             vm.selectedFinalFireboundaryMapLayer.setParams({
-              cql_filter:
-                `fire_number in ('${ 
-                selectedFinalBushfires
-                  .map((f) => {
-                    return f.get('fire_number');
-                  })
-                  .join("','") 
-                }')`,
+              cql_filter: `fire_number in ('${selectedFinalBushfires
+                .map((f) => {
+                  return f.get('fire_number');
+                })
+                .join("','")}')`,
             });
             if (!vm.selectedFinalFireboundaryMapLayer.show) {
               vm.map.enableDependentLayer(
                 vm.bushfireMapLayer,
-                `${env.bushfireFinalFireBoundaryLatestLayer  }_selected`,
+                `${env.bushfireFinalFireBoundaryLatestLayer}_selected`,
                 true,
               );
             }
@@ -2432,7 +2419,7 @@ export default {
 
       this._refreshSelectedFinalFireboundaryLayer.call({ wait });
     },
-    featureExtent (feat) {
+    featureExtent(feat) {
       if (feat.get('fire_boundary')) {
         if (feat.getGeometry()) {
           return extend(
@@ -2446,7 +2433,7 @@ export default {
         return feat.getGeometry().getExtent();
       }
     },
-    zoomToSelected (wait) {
+    zoomToSelected(wait) {
       const vm = this;
       wait = wait || 0;
       vm._zoomToSelected =
@@ -2460,7 +2447,7 @@ export default {
         vm._zoomToSelected.call({ wait });
       }
     },
-    open (options) {
+    open(options) {
       // PWM: can't find anywhere this is used
       //active bfrs module
       if (this.activeMenu !== 'bfrs') {
@@ -2496,7 +2483,9 @@ export default {
           this.selectedFeatures.clear();
         }
         if (this.search && this.search.trim().length > 0) {
-          if (this.clippedOnly) {this.clippedOnly = false;}
+          if (this.clippedOnly) {
+            this.clippedOnly = false;
+          }
           this.search = '';
           this.updateFeatureFilter(3, 0);
         } else if (this.clippedOnly) {
@@ -2565,16 +2554,16 @@ export default {
         });
       }
     },
-    isModifiable (bushfire) {
+    isModifiable(bushfire) {
       try {
         return this.whoami['bushfire']['permission'][
-          `${bushfire.get('status')  }.modify`
+          `${bushfire.get('status')}.modify`
         ];
       } catch {
         return false;
       }
     },
-    isFireboundaryDrawable (bushfire) {
+    isFireboundaryDrawable(bushfire) {
       return (
         bushfire.get('status') === 'new' ||
         bushfire.get('report_status') === 1 ||
@@ -2582,26 +2571,26 @@ export default {
         bushfire.get('report_status') === 3
       );
     },
-    isEditable (bushfire) {
+    isEditable(bushfire) {
       try {
         return this.whoami['bushfire']['permission'][
-          `${bushfire.get('status')  }.edit`
+          `${bushfire.get('status')}.edit`
         ];
       } catch {
         return false;
       }
     },
-    isDeletable (bushfire) {
+    isDeletable(bushfire) {
       return bushfire.get('status') === 'new';
     },
-    isCreatable () {
+    isCreatable() {
       try {
         return this.revision && this.whoami['bushfire']['permission']['create'];
       } catch {
         return false;
       }
     },
-    canBatchUpload () {
+    canBatchUpload() {
       try {
         return (
           this.revision &&
@@ -2611,7 +2600,7 @@ export default {
         return false;
       }
     },
-    canDownloadAll () {
+    canDownloadAll() {
       return true;
       /*
         try{
@@ -2621,7 +2610,7 @@ export default {
         }
         */
     },
-    canEdit (bushfire) {
+    canEdit(bushfire) {
       return (
         this.revision &&
         bushfire.get('status') !== 'new' &&
@@ -2629,14 +2618,14 @@ export default {
         bushfire.get('tint') !== 'modified'
       );
     },
-    canUpload (bushfire) {
+    canUpload(bushfire) {
       return (
         this.revision &&
         bushfire.get('status') !== 'new' &&
         this.isModifiable(bushfire)
       );
     },
-    canModify (bushfire) {
+    canModify(bushfire) {
       return (
         this.revision &&
         bushfire.get('status') !== 'new' &&
@@ -2644,10 +2633,10 @@ export default {
         this.isModifiable(bushfire)
       );
     },
-    canReset (bushfire) {
+    canReset(bushfire) {
       return this.revision && bushfire.get('status') !== 'new'; // && this.isEditable(bushfire) && bushfire.get('tint') === "modified"
     },
-    canSave (bushfire) {
+    canSave(bushfire) {
       return (
         this.revision &&
         bushfire.get('status') !== 'new' &&
@@ -2655,7 +2644,7 @@ export default {
         bushfire.get('tint') === 'modified'
       );
     },
-    canCreate (bushfire) {
+    canCreate(bushfire) {
       return (
         this.revision &&
         bushfire.get('status') === 'new' &&
@@ -2667,45 +2656,43 @@ export default {
           })
       );
     },
-    canDelete (bushfire) {
+    canDelete(bushfire) {
       return this.revision && this.isDeletable(bushfire);
     },
-    createUrl () {
-      return `${env.bfrsService  }/bfrs/create/`;
+    createUrl() {
+      return `${env.bfrsService}/bfrs/create/`;
     },
-    editUrl (feat) {
+    editUrl(feat) {
       const status = feat.get('report_status');
       if (status > 1 && status < 5) {
-        return `${env.bfrsService  }/bfrs/final/${  feat.get('id')  }/`;
+        return `${env.bfrsService}/bfrs/final/${feat.get('id')}/`;
       } else {
-        return `${env.bfrsService  }/bfrs/initial/${  feat.get('id')  }/`;
+        return `${env.bfrsService}/bfrs/initial/${feat.get('id')}/`;
       }
     },
-    saveUrl (feat) {
-      return (
-        `${env.bfrsService 
-        }/api/v1/bushfirespatial/${ 
-        feat.get('id') 
-        }/?format=json`
-      );
+    saveUrl(feat) {
+      return `${env.bfrsService}/api/v1/bushfirespatial/${feat.get(
+        'id',
+      )}/?format=json`;
     },
-    deleteUrl (feat) {
-      return `${env.bfrsService  }/delete/${  feat.get('id')}`;
+    deleteUrl(feat) {
+      return `${env.bfrsService}/delete/${feat.get('id')}`;
     },
-    startEditFeature (feat) {
+    startEditFeature(feat) {
       if (
         this.selectedFeatures.getLength() !== 1 ||
         this.selectedFeatures.item(0) !== feat
       ) {
-        if (this.selectedFeatures.getLength() > 0)
-          {this.selectedFeatures.clear();}
+        if (this.selectedFeatures.getLength() > 0) {
+          this.selectedFeatures.clear();
+        }
         this.selectedFeatures.push(feat);
       }
       if (this.annotations.tool !== this.ui.modifyTool) {
         this.annotations.setTool(this.ui.modifyTool);
       }
     },
-    validateBushfire (feat, validateType, callback) {
+    validateBushfire(feat, validateType, callback) {
       if (feat.intersectionPoints) {
         delete feat.intersectionPoints;
         feat.changed();
@@ -2744,19 +2731,17 @@ export default {
                 );
                 const url = getLayerUrl(layerId, env);
                 $.ajax({
-                  url:
-                    `${url 
-                    }/wfs?service=wfs&version=2.0&request=GetPropertyValue&valueReference=fire_number&typeNames=${ 
-                    getLayerId(env.bushfireFinalFireBoundaryLatestLayer) 
-                    }&cql_filter=(fire_number='${ 
-                    feat.get('fire_number') 
-                    }')and (CONTAINS(fire_boundary,POINT(${ 
-                    originPoint[1] 
-                    } ${ 
-                    originPoint[0] 
-                    })))`,
+                  url: `${
+                    url
+                  }/wfs?service=wfs&version=2.0&request=GetPropertyValue&valueReference=fire_number&typeNames=${getLayerId(
+                    env.bushfireFinalFireBoundaryLatestLayer,
+                  )}&cql_filter=(fire_number='${feat.get(
+                    'fire_number',
+                  )}')and (CONTAINS(fire_boundary,POINT(${originPoint[1]} ${
+                    originPoint[0]
+                  })))`,
                   dataType: 'xml',
-                  success (response) {
+                  success(response) {
                     if (
                       response.firstChild &&
                       response.firstChild.children &&
@@ -2770,7 +2755,7 @@ export default {
                       );
                     }
                   },
-                  error (xhr, status, message) {
+                  error(xhr, status, message) {
                     vm._validateBushfireCallback(
                       xhr.responseText || message,
                       callback,
@@ -2830,7 +2815,9 @@ export default {
                 return p.geometry.coordinates;
               }),
             );
-            if (indexes) {indexes.push(0);}
+            if (indexes) {
+              indexes.push(0);
+            }
             throw 'The polygon is self intersecting, please remove intersection';
           }
         } else if (fireboundary && fireboundary.getPolygons().length > 1) {
@@ -2865,7 +2852,9 @@ export default {
                       return p.geometry.coordinates;
                     }),
                   );
-                  if (indexes) {indexes.push(index);}
+                  if (indexes) {
+                    indexes.push(index);
+                  }
                   throw 'One or more fire boundaries are self intersecting, please remove self intersection';
                 } else if (
                   index === 0 &&
@@ -2876,15 +2865,21 @@ export default {
                       return p.geometry.coordinates;
                     }),
                   );
-                  if (indexes) {indexes.push(index2);}
+                  if (indexes) {
+                    indexes.push(index2);
+                  }
                   throw 'One or more fire boundaries are self intersecting, please remove self intersection';
                 } else {
-                  if (indexes) {indexes.push(index);}
+                  if (indexes) {
+                    indexes.push(index);
+                  }
                   throw 'One or more fire boundaries are invalid, please fix it';
                 }
               }
               if (checkResult) {
-                if (indexes) {indexes.push(index);}
+                if (indexes) {
+                  indexes.push(index);
+                }
                 throw 'One or more fire boundaries are intersecting, please remove intersection';
               }
             }
@@ -2947,7 +2942,7 @@ export default {
         vm._validateBushfireCallback(ex.message || ex, callback);
       }
     },
-    getSpatialData (feat, caller, callback, failedCallback) {
+    getSpatialData(feat, caller, callback, failedCallback) {
       caller = caller || 'get';
       const vm = this;
       this._defaultFailedCallback =
@@ -3001,7 +2996,7 @@ export default {
                 if (region) {
                   spatialData['region_id'] = region.region_id;
                 } else {
-                  failedCallback(`Region '${  name  }' is not found`);
+                  failedCallback(`Region '${name}' is not found`);
                   return;
                 }
               }
@@ -3017,11 +3012,9 @@ export default {
                   spatialData['district_id'] = district.id;
                 } else {
                   failedCallback(
-                    `District '${ 
-                      name 
-                      }' is not found in region '${ 
-                      region.region 
-                      }'.`,
+                    `District '${name}' is not found in region '${
+                      region.region
+                    }'.`,
                   );
                   return;
                 }
@@ -3092,7 +3085,7 @@ export default {
                     messages:
                       vm.whoami['bushfire']['capturemethod_dialogmessage'],
                     initData,
-                    initFunc () {
+                    initFunc() {
                       if ('capturemethod' in initData) {
                         $('#userdialog-button-true').prop('disabled', false);
                       }
@@ -3117,7 +3110,7 @@ export default {
                             disabled: true,
                             title: 'Select',
                             click: 'close',
-                            is_valid (button, data) {
+                            is_valid(button, data) {
                               if (!data['capturemethod']) {
                                 alert('Please choose a capture method.');
                                 return false;
@@ -3147,7 +3140,7 @@ export default {
                       ],
                     ],
                     defaultOption: false,
-                    callback (isOk, data) {
+                    callback(isOk, data) {
                       if (isOk) {
                         if (!data['capturemethod']) {
                           failedCallback("'Capture Method' is missing.");
@@ -3186,7 +3179,9 @@ export default {
               const msg = vm._taskManager
                 .errorMessages(feat, 'getSpatialData')
                 .join('\r\n');
-              if (msg) {alert(msg);}
+              if (msg) {
+                alert(msg);
+              }
             } else {
               failedCallback('');
             }
@@ -3324,10 +3319,10 @@ export default {
                     function (message) {
                       return (
                         `Geometry check of the fire shape has found the following error: ` +
-                        `\r\n\t${ 
-                        Array.isArray(message)
-                          ? message.join('\r\n\t')
-                          : message 
+                        `\r\n\t${
+                          Array.isArray(message)
+                            ? message.join('\r\n\t')
+                            : message
                         }\r\n\r\nPlease run a geometry check within ArcGIS before uploading` +
                         `\r\nFor help contact the Fire Support Systems Team fire_systems_support@dbca.wa.gov.au`
                       );
@@ -3364,7 +3359,7 @@ export default {
                           ['', 3],
                         ],
                       ],
-                      callback (option) {
+                      callback(option) {
                         if (option) {
                           setTimeout(() => {
                             vm.dialog.show({
@@ -3396,7 +3391,7 @@ export default {
                                   ['', 3],
                                 ],
                               ],
-                              callback (option) {
+                              callback(option) {
                                 setTimeout(() => {
                                   if (option) {
                                     result['data']['fb_validation_req'] = true;
@@ -3435,7 +3430,6 @@ export default {
                         }
                       },
                     });
-                    
                   };
                   if (!vm.dialog.isActive && !spatialData['area']) {
                     vm.taskDialog.close();
@@ -3451,11 +3445,13 @@ export default {
                       messages: [
                         'The calculated burnt area contains duplicate areas. Please contact fire_systems_support@dbca.wa.gov.au for assistance.',
                         ' ',
-                        `The sum of the burning areas in individual layers is ${ 
-                          Math.abs(featureArea['other_area']).toFixed(2) 
-                          } greater than the total burning area ${ 
-                          featureArea['total_area'].toFixed(2) 
-                          }.`,
+                        `The sum of the burning areas in individual layers is ${Math.abs(
+                          featureArea['other_area'],
+                        ).toFixed(
+                          2,
+                        )} greater than the total burning area ${featureArea[
+                          'total_area'
+                        ].toFixed(2)}.`,
                         'The features from the following layers are overlaped.',
                         [
                           ['', 1],
@@ -3481,7 +3477,7 @@ export default {
                             {
                               type: 'button',
                               title: 'Return to Edit Mode',
-                              click () {
+                              click() {
                                 const removed = vm.clearQueue(true);
                                 if (removed) {
                                   vm.dialog.close();
@@ -3631,10 +3627,8 @@ export default {
                 function (message) {
                   return (
                     `Geometry check of the fire shape has found the following error: ` +
-                    `\r\n\t${ 
-                    Array.isArray(message)
-                      ? message.join('\r\n\t')
-                      : message 
+                    `\r\n\t${
+                      Array.isArray(message) ? message.join('\r\n\t') : message
                     }\r\n\r\nPlease run a geometry check within ArcGIS before uploading` +
                     `\r\nFor help contact the Fire Support Systems Team fire_systems_support@dbca.wa.gov.au`
                   );
@@ -3645,11 +3639,13 @@ export default {
                 if (caller === 'import') {
                   vm.dialog.show({
                     messages: [
-                      `The sum of the burning areas in individual layers is ${ 
-                        Math.abs(featureArea['other_area']).toFixed(2) 
-                        } greater than the total burning area ${ 
-                        featureArea['total_area'].toFixed(2) 
-                        }.`,
+                      `The sum of the burning areas in individual layers is ${Math.abs(
+                        featureArea['other_area'],
+                      ).toFixed(
+                        2,
+                      )} greater than the total burning area ${featureArea[
+                        'total_area'
+                      ].toFixed(2)}.`,
                       'The features from the following layers are overlaped.',
                       [
                         ['', 1],
@@ -3691,7 +3687,7 @@ export default {
                         ['', 3],
                       ],
                     ],
-                    callback (option) {
+                    callback(option) {
                       setTimeout(() => {
                         if (option) {
                           if (!('fb_validation_req' in featureArea)) {
@@ -3715,7 +3711,6 @@ export default {
                       }, 1);
                     },
                   });
-                  
                 } else {
                   if (!('fb_validation_req' in featureArea)) {
                     featureArea['fb_validation_req'] = null;
@@ -3734,7 +3729,9 @@ export default {
 
               processInvalidFunction = function (result) {
                 //invalid geometry
-                const msg = vm._getValidationMessage(result['status']['invalid']);
+                const msg = vm._getValidationMessage(
+                  result['status']['invalid'],
+                );
                 if (caller === 'import') {
                   vm.dialog.show({
                     messages: msg,
@@ -3764,7 +3761,7 @@ export default {
                         ['', 3],
                       ],
                     ],
-                    callback (option) {
+                    callback(option) {
                       if (option) {
                         setTimeout(() => {
                           vm.dialog.show({
@@ -3796,7 +3793,7 @@ export default {
                                 ['', 3],
                               ],
                             ],
-                            callback (option) {
+                            callback(option) {
                               setTimeout(() => {
                                 if (option) {
                                   result['data']['fb_validation_req'] = true;
@@ -3847,7 +3844,6 @@ export default {
                       }
                     },
                   });
-                  
                 } else if (caller === 'batchimport') {
                   result['data']['fb_validation_req'] = true;
                   spatialData['area'] = result['data'];
@@ -3954,7 +3950,7 @@ export default {
                   }),
                 },
                 method: 'POST',
-                success () {
+                success() {
                   const feature = vm.featurelist.find(
                     (f) => f.get('fire_number') === feat.get('fire_number'),
                   );
@@ -3972,10 +3968,10 @@ export default {
                     console.error('Feature not found');
                   }
                 },
-                error (xhr, status, message) {
+                error(xhr, status, message) {
                   alert(
                     (FeatureTask.FAILED,
-                    `${xhr.status  } : ${  xhr.responseText || message}`),
+                    `${xhr.status} : ${xhr.responseText || message}`),
                   );
                   if (xhr.status === 490) {
                     tenureAreaTask.setStatus(
@@ -3985,7 +3981,7 @@ export default {
                   } else {
                     tenureAreaTask.setStatus(
                       FeatureTask.FAILED,
-                      `${xhr.status  } : ${  xhr.responseText || message}`,
+                      `${xhr.status} : ${xhr.responseText || message}`,
                     );
                   }
                   vm._getSpatialDataCallback(
@@ -4178,19 +4174,15 @@ export default {
                 urlPrefix === env.kbService ? 'SHAPE' : 'wkb_geometry';
               regionTask.setStatus(FeatureTask.RUNNING);
               $.ajax({
-                url:
-                  `${urlPrefix 
-                  }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-                  getLayerId(env.regionLayer) 
-                  }&outputFormat=json&cql_filter=CONTAINS(${ 
-                  geomName 
-                  },POINT(${ 
-                  originPoint[1] 
-                  } ${ 
-                  originPoint[0] 
-                  }))`,
+                url: `${
+                  urlPrefix
+                }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${getLayerId(
+                  env.regionLayer,
+                )}&outputFormat=json&cql_filter=CONTAINS(${geomName},POINT(${
+                  originPoint[1]
+                } ${originPoint[0]}))`,
                 dataType: 'json',
-                success (response) {
+                success(response) {
                   if (response.totalFeatures === 0) {
                     spatialData['region'] = null;
                   } else {
@@ -4208,10 +4200,10 @@ export default {
                     spatialData,
                   );
                 },
-                error (xhr, status, message) {
+                error(xhr, status, message) {
                   regionTask.setStatus(
                     FeatureTask.FAILED,
-                    `${xhr.status  } : ${  xhr.responseText || message}`,
+                    `${xhr.status} : ${xhr.responseText || message}`,
                   );
                   //alert(regionTask.message)
                   vm._getSpatialDataCallback(
@@ -4233,19 +4225,15 @@ export default {
               geomName = urlPrefix === env.kbService ? 'SHAPE' : 'wkb_geometry';
               districtTask.setStatus(FeatureTask.RUNNING);
               $.ajax({
-                url:
-                  `${urlPrefix 
-                  }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-                  getLayerId(env.districtLayer) 
-                  }&outputFormat=json&cql_filter=CONTAINS(${ 
-                  geomName 
-                  },POINT(${ 
-                  originPoint[1] 
-                  } ${ 
-                  originPoint[0] 
-                  }))`,
+                url: `${
+                  urlPrefix
+                }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${getLayerId(
+                  env.districtLayer,
+                )}&outputFormat=json&cql_filter=CONTAINS(${geomName},POINT(${
+                  originPoint[1]
+                } ${originPoint[0]}))`,
                 dataType: 'json',
-                success (response) {
+                success(response) {
                   if (response.totalFeatures === 0) {
                     spatialData['district'] = null;
                   } else {
@@ -4263,10 +4251,10 @@ export default {
                     spatialData,
                   );
                 },
-                error (xhr, status, message) {
+                error(xhr, status, message) {
                   districtTask.setStatus(
                     FeatureTask.FAILED,
-                    `${xhr.status  } : ${  xhr.responseText || message}`,
+                    `${xhr.status} : ${xhr.responseText || message}`,
                   );
                   //alert(districtTask.message)
                   vm._getSpatialDataCallback(
@@ -4309,45 +4297,42 @@ export default {
             const plantationLayerId = env.plantationAnnualReportLayer;
             const isKbPlantation =
               getLayerUrl(plantationLayerId, env) === env.kbService;
-            const url =
-              `${getLayerUrl(plantationLayerId, env) 
-              }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-              plantationLayerId 
-              }&outputFormat=json&cql_filter=INTERSECTS(${ 
-              isKbPlantation ? 'SHAPE' : 'wkb_geometry' 
-              },POLYGON((${ 
-              pointBuffer
-                .map((p) => {
-                  return `${p[1]  } ${  p[0]}`;
-                })
-                .join('%2C') 
-              })))`;
+            const url = `${getLayerUrl(
+              plantationLayerId,
+              env,
+            )}/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${
+              plantationLayerId
+            }&outputFormat=json&cql_filter=INTERSECTS(${
+              isKbPlantation ? 'SHAPE' : 'wkb_geometry'
+            },POLYGON((${pointBuffer
+              .map((p) => {
+                return `${p[1]} ${p[0]}`;
+              })
+              .join('%2C')})))`;
             $.ajax({
               url,
               dataType: 'json',
-              success (response) {
+              success(response) {
                 if (response.totalFeatures > 0) {
                   //only send the properties to bfrs
-                  spatialData['plantations'] = response.features.map(
-                    (o) => {
-                      if (isKbPlantation) {
-                        return {
-                          ogc_fid: null,
-                          species: o.properties['Species'],
-                          sp_type: o.properties['Map_Symbol'],
-                          area_ha: o.properties['AreaHa'],
-                          classifica: o.properties['Classifica'],
-                        };
-                      }
+                  spatialData['plantations'] = response.features.map((o) => {
+                    if (isKbPlantation) {
                       return {
-                        ogc_fid: o.properties['ogc_fid'],
-                        species: o.properties['species'],
-                        sp_type: o.properties['sp_type'],
-                        area_ha: o.properties['area_ha'],
-                        classifica: o.properties['classifica'],
+                        ogc_fid: null,
+                        species: o.properties['Species'],
+                        sp_type: o.properties['Map_Symbol'],
+                        area_ha: o.properties['AreaHa'],
+                        classifica: o.properties['Classifica'],
                       };
-                    },
-                  );
+                    }
+                    return {
+                      ogc_fid: o.properties['ogc_fid'],
+                      species: o.properties['species'],
+                      sp_type: o.properties['sp_type'],
+                      area_ha: o.properties['area_ha'],
+                      classifica: o.properties['classifica'],
+                    };
+                  });
                 }
                 plantationTask.setStatus(FeatureTask.SUCCEED);
                 vm._getSpatialDataCallback(
@@ -4358,10 +4343,10 @@ export default {
                   spatialData,
                 );
               },
-              error (xhr, status, message) {
+              error(xhr, status, message) {
                 plantationTask.setStatus(
                   FeatureTask.FAILED,
-                  `${xhr.status  } : ${  xhr.responseText || message}`,
+                  `${xhr.status} : ${xhr.responseText || message}`,
                 );
                 vm._getSpatialDataCallback(
                   feat,
@@ -4419,7 +4404,7 @@ export default {
         vm._getSpatialDataCallback(feat, caller, callback, failedCallback, {});
       }
     },
-    saveFeature (feat, caller, callback) {
+    saveFeature(feat, caller, callback) {
       if (feat.imported_feature) {
         feat = feat.imported_feature;
       }
@@ -4496,7 +4481,9 @@ export default {
               status === FeatureTask.FAILED
             ) {
               msg = vm._taskManager.errorMessages(feat).join('\r\n');
-              if (msg) {alert(msg);}
+              if (msg) {
+                alert(msg);
+              }
               if (status === FeatureTask.WARNING) {
                 vm.resetFeature(feat, false);
               }
@@ -4512,7 +4499,7 @@ export default {
             method: 'PATCH',
             data: JSON.stringify(spatialData),
             contentType: 'application/json',
-            success (response, stat, xhr) {
+            success(response, stat, xhr) {
               if (xhr.status === 280) {
                 //bushfire is invalidated, the new fire_number and id are returned
                 if (response.fire_number && response.id) {
@@ -4555,19 +4542,17 @@ export default {
                     const url = getLayerUrl(layerId, env);
 
                     $.ajax({
-                      url:
-                        `${url 
-                        }/wfs?service=wfs&version=2.0&request=GetPropertyValue&valueReference=fire_number&typeNames=${ 
-                        getLayerId(env.bushfireFinalFireBoundaryLatestLayer) 
-                        }&cql_filter=(fire_number='${ 
-                        feat.get('fire_number') 
-                        }')and (CONTAINS(fire_boundary,POINT(${ 
-                        originPoint[1] 
-                        } ${ 
-                        originPoint[0] 
-                        })))`,
+                      url: `${
+                        url
+                      }/wfs?service=wfs&version=2.0&request=GetPropertyValue&valueReference=fire_number&typeNames=${getLayerId(
+                        env.bushfireFinalFireBoundaryLatestLayer,
+                      )}&cql_filter=(fire_number='${feat.get(
+                        'fire_number',
+                      )}')and (CONTAINS(fire_boundary,POINT(${originPoint[1]} ${
+                        originPoint[0]
+                      })))`,
                       dataType: 'xml',
-                      success (response) {
+                      success(response) {
                         if (
                           !response.firstChild ||
                           !response.firstChild.children ||
@@ -4590,10 +4575,10 @@ export default {
                           callback(feat, FeatureTask.SUCCEED);
                         }
                       },
-                      error (xhr, status, message) {
+                      error(xhr, status, message) {
                         checkTask.setStatus(
                           FeatureTask.FAILED,
-                          `${xhr.status  } : ${  xhr.responseText || message}`,
+                          `${xhr.status} : ${xhr.responseText || message}`,
                         );
                         task.setStatus(FeatureTask.WARNING);
                         callback(feat, FeatureTask.WARNING, checkTask.message);
@@ -4611,10 +4596,10 @@ export default {
               vm.clearQueue(false);
               callback(feat, FeatureTask.SUCCEED);
             },
-            error (xhr, status, message) {
+            error(xhr, status, message) {
               task.setStatus(
                 FeatureTask.FAILED,
-                `${xhr.status  } : ${  xhr.responseText || message}`,
+                `${xhr.status} : ${xhr.responseText || message}`,
               );
               callback(feat, FeatureTask.FAILED, task.message);
             },
@@ -4625,16 +4610,13 @@ export default {
         });
       }
     },
-    newFireNumber (bushfireid, prefix) {
+    newFireNumber(bushfireid, prefix) {
       bushfireid = Math.abs(bushfireid);
-      return (
-        `${prefix || 'New bushfire' 
-        } ${ 
-        bushfireid < 10 ? '00' : bushfireid < 100 ? '0' : '' 
-        }${bushfireid}`
-      );
+      return `${prefix || 'New bushfire'} ${
+        bushfireid < 10 ? '00' : bushfireid < 100 ? '0' : ''
+      }${bushfireid}`;
     },
-    newFeature (feat) {
+    newFeature(feat) {
       const vm = this;
 
       this._bushfireSequence = this._bushfireSequence || 0;
@@ -4725,7 +4707,7 @@ export default {
       }
       return feat;
     },
-    createFeature (feat, caller) {
+    createFeature(feat, caller) {
       caller = caller || 'create';
       const vm = this;
       vm.target_feature = feat;
@@ -4736,15 +4718,11 @@ export default {
           feat.set(
             'sss_id',
             hash(
-              `${vm.whoami['email'] 
-                }-${ 
-                Date.now() 
-                }-${ 
-                feat
-                  .getGeometry()
-                  .getGeometriesArray()[0]
-                  .getCoordinates()
-                  .join(',')}`,
+              `${vm.whoami['email']}-${Date.now()}-${feat
+                .getGeometry()
+                .getGeometriesArray()[0]
+                .getCoordinates()
+                .join(',')}`,
             ),
             true,
           );
@@ -4763,7 +4741,9 @@ export default {
       function handleError(task) {
         task.setStatus(FeatureTask.FAILED, '');
         const msg = vm._taskManager.errorMessages(feat).join('\r\n');
-        if (msg) {alert(msg);}
+        if (msg) {
+          alert(msg);
+        }
       }
 
       if (caller === 'showprogress') {
@@ -4805,7 +4785,7 @@ export default {
         }
       }
     },
-    deleteFeature (feat) {
+    deleteFeature(feat) {
       const vm = this;
       if (this.canDelete(feat)) {
         vm._deleteFeature =
@@ -4817,7 +4797,9 @@ export default {
             const index = vm.clippedFeatures.findIndex((f) => {
               return f === feat;
             });
-            if (index >= 0) {vm.clippedFeatures.splice(index, 1);}
+            if (index >= 0) {
+              vm.clippedFeatures.splice(index, 1);
+            }
             vm.featureCollection.remove(feat);
             vm.features.remove(feat);
             vm.revision += 1;
@@ -4826,18 +4808,16 @@ export default {
           vm._deleteFeature(feat);
         } else if (
           window.confirm(
-            `The bushfire (${ 
-              feat.get('label') 
-              } will be deleted. Are you sure?`,
+            `The bushfire (${feat.get('label')} will be deleted. Are you sure?`,
           )
         ) {
           $.ajax({
             url: vm.deleteUrl(feat),
-            success () {
+            success() {
               vm._deleteFeature(feat);
             },
-            error (xhr, status, message) {
-              alert(`${xhr.status  } : ${  xhr.responseText || message}`);
+            error(xhr, status, message) {
+              alert(`${xhr.status} : ${xhr.responseText || message}`);
             },
             xhrFields: {
               withCredentials: true,
@@ -4846,118 +4826,118 @@ export default {
         }
       }
     },
-    resetFeature (feat, manually, callback) {
+    resetFeature(feat, manually, callback) {
       const vm = this;
       manually = manually === undefined ? true : manually;
-      let filter = `fire_number='${  feat.get('fire_number')  }'`;
+      let filter = `fire_number='${feat.get('fire_number')}'`;
       if (this.bushfireLayer.cql_filter) {
-        filter = `${filter  } and ${  this.bushfireLayer.cql_filter}`;
+        filter = `${filter} and ${this.bushfireLayer.cql_filter}`;
       }
-      this.bushfireMapLayer
-        .getSource()
-        .retrieveFeatures(filter, (features) => {
-          console.log('BFRS retrieveFeatures');
-          console.log(features);
-          if (
-            feat.get('status') === 'in_queue' &&
-            feat.get('original_status') === 'new'
-          ) {
+      this.bushfireMapLayer.getSource().retrieveFeatures(filter, (features) => {
+        console.log('BFRS retrieveFeatures');
+        console.log(features);
+        if (
+          feat.get('status') === 'in_queue' &&
+          feat.get('original_status') === 'new'
+        ) {
+          vm.target_feature = feat;
+          var clearQueue = vm.clearQueue(true);
+          if (!clearQueue) {
+            return;
+          }
+        }
+        if (features && features.length) {
+          vm.initBushfire(features[0]);
+          features[0].inViewport = containsCoordinate(
+            vm.map.extent,
+            vm.originpointCoordinate(features[0]),
+          );
+          if (feat.get('status') === 'in_queue') {
             vm.target_feature = feat;
-            var clearQueue = vm.clearQueue(true);
+            clearQueue = vm.clearQueue(true);
             if (!clearQueue) {
               return;
             }
           }
-          if (features && features.length) {
-            vm.initBushfire(features[0]);
-            features[0].inViewport = containsCoordinate(
-              vm.map.extent,
-              vm.originpointCoordinate(features[0]),
-            );
-            if (feat.get('status') === 'in_queue') {
-              vm.target_feature = feat;
-              clearQueue = vm.clearQueue(true);
-              if (!clearQueue) {
-                return;
-              }
-            }
-            if (vm.taskDialog) {
-              vm.taskDialog.close();
-            }
-            if (feat.selectedIndex !== undefined) {
-              if (
-                vm.annotations.getSelectedGeometry(
-                  features[0],
-                  feat.selectedIndex,
-                )
-              ) {
-                features[0].selectedIndex = feat.selectedIndex;
-              } else {
-                vm.selectDefaultGeometry(features[0]);
-              }
-            }
-
-            var index = vm.features.getArray().findIndex((f) => {
-              return f.get('fire_number') === feat.get('fire_number');
-            });
-            if (index >= 0) {
-              if (
-                !manually &&
-                vm.features.item(index).tasks &&
-                vm.features.item(index).tasks.length > 0
-              ) {
-                features[0].tasks = vm.features.item(index).tasks;
-              }
-              vm.features.setAt(index, features[0]);
-            }
-
-            //features in layer's source is synchronized with featureCollection
-            index = vm.featureCollection.getArray().findIndex((f) => {
-              return f.get('fire_number') === feat.get('fire_number');
-            });
-            if (index >= 0) {
-              vm.featureCollection.setAt(index, features[0]);
-              vm.revision += 1;
-            }
-
-            index = vm.clippedFeatures.findIndex((f) => {
-              return f.get('fire_number') === feat.get('fire_number');
-            });
-            if (index >= 0) {
-              vm.clippedFeatures[index] = features[0];
-              vm.revision += 1;
-            }
-
-            index = vm.selectedFeatures.getArray().findIndex((f) => {
-              return f.get('fire_number') === feat.get('fire_number');
-            });
-            if (index >= 0) {
-              vm.selectedFeatures.setAt(index, features[0]);
-            }
-
-            if (callback) {
-              callback(features[0]);
-            }
-            vm._checkPermission(features);
-          } else {
-            //feature does not exist or is invalid, remove it from bushfire list
-            vm.selectedFeatures.remove(feat);
-            vm.featureCollection.remove(feat);
-            index = vm.clippedFeatures.findIndex((f) => {
-              return f === feat;
-            });
-            if (index >= 0) {vm.clippedFeatures.splice(index, 1);}
-            vm.features.remove(feat);
-
-            vm.revision += 1;
-            if (callback) {
-              callback(null);
+          if (vm.taskDialog) {
+            vm.taskDialog.close();
+          }
+          if (feat.selectedIndex !== undefined) {
+            if (
+              vm.annotations.getSelectedGeometry(
+                features[0],
+                feat.selectedIndex,
+              )
+            ) {
+              features[0].selectedIndex = feat.selectedIndex;
+            } else {
+              vm.selectDefaultGeometry(features[0]);
             }
           }
-          vm.refreshFinalFireboundaryLayer();
-        });
+
+          var index = vm.features.getArray().findIndex((f) => {
+            return f.get('fire_number') === feat.get('fire_number');
+          });
+          if (index >= 0) {
+            if (
+              !manually &&
+              vm.features.item(index).tasks &&
+              vm.features.item(index).tasks.length > 0
+            ) {
+              features[0].tasks = vm.features.item(index).tasks;
+            }
+            vm.features.setAt(index, features[0]);
+          }
+
+          //features in layer's source is synchronized with featureCollection
+          index = vm.featureCollection.getArray().findIndex((f) => {
+            return f.get('fire_number') === feat.get('fire_number');
+          });
+          if (index >= 0) {
+            vm.featureCollection.setAt(index, features[0]);
+            vm.revision += 1;
+          }
+
+          index = vm.clippedFeatures.findIndex((f) => {
+            return f.get('fire_number') === feat.get('fire_number');
+          });
+          if (index >= 0) {
+            vm.clippedFeatures[index] = features[0];
+            vm.revision += 1;
+          }
+
+          index = vm.selectedFeatures.getArray().findIndex((f) => {
+            return f.get('fire_number') === feat.get('fire_number');
+          });
+          if (index >= 0) {
+            vm.selectedFeatures.setAt(index, features[0]);
+          }
+
+          if (callback) {
+            callback(features[0]);
+          }
+          vm._checkPermission(features);
+        } else {
+          //feature does not exist or is invalid, remove it from bushfire list
+          vm.selectedFeatures.remove(feat);
+          vm.featureCollection.remove(feat);
+          index = vm.clippedFeatures.findIndex((f) => {
+            return f === feat;
+          });
+          if (index >= 0) {
+            vm.clippedFeatures.splice(index, 1);
+          }
+          vm.features.remove(feat);
+
+          vm.revision += 1;
+          if (callback) {
+            callback(null);
+          }
+        }
+        vm.refreshFinalFireboundaryLayer();
+      });
     },
-    adjustHeight () {
+    adjustHeight() {
       if (this.activeMenu === 'bfrs') {
         //$("#bfrs-list").height(this.screenHeight - this.leftPanelHeadHeight - 16 - 16 - 4 - 5 - $("#bfrs-list-controller-container").height() - this.hintsHeight)
         $('#bfrs-list').height(
@@ -4973,7 +4953,7 @@ export default {
     //    first bit:  origin point modified;
     //    second bit: fire boundary modified.
     //    -1: feature is drawed ,can't figure out which part of spatial data was modified
-    postModified (bushfires, modifyType) {
+    postModified(bushfires, modifyType) {
       const vm = this;
       this._bushfirePostModified =
         this._bushfirePostModified ||
@@ -4985,9 +4965,9 @@ export default {
             bushfire.set('tint', 'modified', true);
             bushfire.set(
               'fillColour',
-              vm.tints[`${bushfire.get('tint')  }.fillColour`],
+              vm.tints[`${bushfire.get('tint')}.fillColour`],
             );
-            bushfire.set('colour', vm.tints[`${bushfire.get('tint')  }.colour`]);
+            bushfire.set('colour', vm.tints[`${bushfire.get('tint')}.colour`]);
           }
           if (modifyType === -1) {
             if (vm.isFireboundaryDrawable(bushfire)) {
@@ -5013,10 +4993,10 @@ export default {
       }
       vm.revision += 1;
     },
-    isModified (feat) {
+    isModified(feat) {
       return feat.get('tint') === 'modified';
     },
-    toggleSelect (f) {
+    toggleSelect(f) {
       if (this.isFeatureSelected(f)) {
         this.selectedFeatures.remove(f);
       } else {
@@ -5034,15 +5014,15 @@ export default {
       }
       //this.zoomToSelected(200)
     },
-    toggleViewportOnly () {
+    toggleViewportOnly() {
       this.viewportOnly = !this.viewportOnly;
       this.export.saveState();
     },
-    toggleBushfireLabels () {
+    toggleBushfireLabels() {
       this.bushfireLabels = !this.bushfireLabels;
       this.export.saveState();
     },
-    initBushfire (feature) {
+    initBushfire(feature) {
       feature.set(
         'status',
         this._reportStatus[feature.get('report_status') || 99999],
@@ -5102,9 +5082,9 @@ export default {
       feature.set('originalTint', feature.get('tint'), true);
       feature.set(
         'fillColour',
-        this.tints[`${feature.get('tint')  }.fillColour`],
+        this.tints[`${feature.get('tint')}.fillColour`],
       );
-      feature.set('colour', this.tints[`${feature.get('tint')  }.colour`]);
+      feature.set('colour', this.tints[`${feature.get('tint')}.colour`]);
       feature.setStyle(this.bushfireStyleFunc);
       if (
         feature.get('status') === 'initial' ||
@@ -5115,7 +5095,7 @@ export default {
       }
     },
 
-    showBushfireLabels () {
+    showBushfireLabels() {
       if (
         this.bushfireMapLayer &&
         !this.active.isHidden(this.bushfireMapLayer)
@@ -5124,20 +5104,15 @@ export default {
       }
     },
 
-    featureIconSrc (f) {
+    featureIconSrc(f) {
       const vm = this;
       //trigger dynamic binding
-      return this.map.getBlob(
-        f,
-        ['icon', 'originalTint'],
-        this.tints,
-        () => {
-          $(`#bushfire-icon-${  f.get('id')}`).attr('src', vm.featureIconSrc(f));
-        },
-      );
+      return this.map.getBlob(f, ['icon', 'originalTint'], this.tints, () => {
+        $(`#bushfire-icon-${f.get('id')}`).attr('src', vm.featureIconSrc(f));
+      });
     },
 
-    isFeatureSelected (f) {
+    isFeatureSelected(f) {
       return (
         this.selectedFeatures.getArray().findIndex((o) => {
           return o === f;
@@ -5145,7 +5120,7 @@ export default {
       );
     },
 
-    downloadList (fmt, downloadType) {
+    downloadList(fmt, downloadType) {
       const vm = this;
       let cqlFilter;
       this.dialog.show({
@@ -5175,33 +5150,26 @@ export default {
             }
             return true;
           });
-          cqlFilter =
-            `fire_number in ('${ 
-            features
-              .map((f) => {
-                return f.get('fire_number');
-              })
-              .join("','") 
-            }')`;
-          originpointFilter = `&cql_filter=${  cqlFilter}`;
+          cqlFilter = `fire_number in ('${features
+            .map((f) => {
+              return f.get('fire_number');
+            })
+            .join("','")}')`;
+          originpointFilter = `&cql_filter=${cqlFilter}`;
           fireboundaryFilter = originpointFilter;
         } else {
           cqlFilter = vm._download_cql_filter || '';
           if (this.search && this.search.trim().length > 0) {
-            cqlFilter =
-              `${(cqlFilter ? `${cqlFilter  } and ((` : '((') +
+            cqlFilter = `${
+              (cqlFilter ? `${cqlFilter} and ((` : '((') +
               this.fields
                 .map((field) => {
-                  return (
-                    `strToLowerCase(${ 
-                    field 
-                    }) like '%25${ 
-                    vm.search.trim().toLowerCase() 
-                    }%25'`
-                  );
+                  return `strToLowerCase(${field}) like '%25${vm.search
+                    .trim()
+                    .toLowerCase()}%25'`;
                 })
-                .join(') or (') 
-              }))`;
+                .join(') or (')
+            }))`;
           }
           if (cqlFilter.length > 0) {
             if (
@@ -5209,33 +5177,19 @@ export default {
               this.extentFeaturesSize !== this.featureSize
             ) {
               bbox = this.map.extent;
-              originpointFilter =
-                `&cql_filter=${ 
-                cqlFilter 
-                  } and BBOX(origin_point,${ 
-                  bbox[1] 
-                  },${ 
-                  bbox[0] 
-                  },${ 
-                  bbox[3] 
-                  },${ 
-                  bbox[2] 
-                  })`;
-              fireboundaryFilter =
-                `&cql_filter=${ 
-                cqlFilter 
-                  } and BBOX(fire_boundary,${ 
-                  bbox[1] 
-                  },${ 
-                  bbox[0] 
-                  },${ 
-                  bbox[3] 
-                  },${ 
-                  bbox[2] 
-                  })`;
+              originpointFilter = `&cql_filter=${
+                cqlFilter
+              } and BBOX(origin_point,${bbox[1]},${bbox[0]},${bbox[3]},${
+                bbox[2]
+              })`;
+              fireboundaryFilter = `&cql_filter=${
+                cqlFilter
+              } and BBOX(fire_boundary,${bbox[1]},${bbox[0]},${bbox[3]},${
+                bbox[2]
+              })`;
               bbox = '';
             } else {
-              originpointFilter = `&cql_filter=${  cqlFilter}`;
+              originpointFilter = `&cql_filter=${cqlFilter}`;
               fireboundaryFilter = originpointFilter;
             }
           }
@@ -5246,8 +5200,7 @@ export default {
           this.extentFeaturesSize !== this.featureSize
         ) {
           bbox = this.map.extent;
-          bbox =
-            `&bbox=${  bbox[1]  },${  bbox[0]  },${  bbox[3]  },${  bbox[2]}`;
+          bbox = `&bbox=${bbox[1]},${bbox[0]},${bbox[3]},${bbox[2]}`;
         }
       }
       //console.log("originpoint filter = " + originpointFilter)
@@ -5265,23 +5218,20 @@ export default {
       let options;
       if (downloadType === 'history') {
         options = {
-          filename:
-            `bushfires_${ 
-            downloadType 
-            }_${ 
-            moment().format('YYYY-MM-DD-HHmm')}`,
+          filename: `bushfires_${downloadType}_${moment().format(
+            'YYYY-MM-DD-HHmm',
+          )}`,
           srs: 'EPSG:4326',
           layers: [
             {
               layer: 'bushfire_fireboundary',
               ignore_if_empty: true,
               sourcelayers: {
-                url:
-                  `${env.kmiApiService 
-                  }/geoserver/wfs?servicea=wfs&version=2.0&request=GetFeature&typeNames=${ 
-                  fireboundaryLayer 
-                  }${fireboundaryFilter 
-                  }${bbox}`,
+                url: `${
+                  env.kmiApiService
+                }/geoserver/wfs?servicea=wfs&version=2.0&request=GetFeature&typeNames=${
+                  fireboundaryLayer
+                }${fireboundaryFilter}${bbox}`,
                 fields: [
                   'fire_number',
                   'name',
@@ -5302,23 +5252,20 @@ export default {
         };
       } else {
         options = {
-          filename:
-            `bushfires_${ 
-            downloadType 
-            }_${ 
-            moment().format('YYYY-MM-DD-HHmm')}`,
+          filename: `bushfires_${downloadType}_${moment().format(
+            'YYYY-MM-DD-HHmm',
+          )}`,
           srs: 'EPSG:4326',
           layers: [
             {
               layer: 'initial_bushfire_originpoint',
               ignore_if_empty: true,
               sourcelayers: {
-                url:
-                  `${env.kmiApiService 
-                  }/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-                  bushfirLayerId 
-                  }${originpointFilter 
-                  }${bbox}`,
+                url: `${
+                  env.kmiApiService
+                }/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${
+                  bushfirLayerId
+                }${originpointFilter}${bbox}`,
                 where: "report_status='Initial Fire Report'",
               },
               geometry_column: { name: 'origin_point', type: 'POINT' },
@@ -5327,12 +5274,11 @@ export default {
               layer: 'final_bushfire_originpoint',
               ignore_if_empty: true,
               sourcelayers: {
-                url:
-                  `${env.kmiApiService 
-                  }/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-                  bushfirLayerId 
-                  }${originpointFilter 
-                  }${bbox}`,
+                url: `${
+                  env.kmiApiService
+                }/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${
+                  bushfirLayerId
+                }${originpointFilter}${bbox}`,
                 where: "report_status<>'Initial Fire Report'",
               },
               geometry_column: { name: 'origin_point', type: 'POINT' },
@@ -5341,12 +5287,11 @@ export default {
               layer: 'initial_bushfire_fireboundary',
               ignore_if_empty: true,
               sourcelayers: {
-                url:
-                  `${env.kmiApiService 
-                  }/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-                  fireboundaryLayer 
-                  }${fireboundaryFilter 
-                  }${bbox}`,
+                url: `${
+                  env.kmiApiService
+                }/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${
+                  fireboundaryLayer
+                }${fireboundaryFilter}${bbox}`,
                 where: "report_status='Initial Fire Report'",
               },
               geometry_column: { name: 'fire_boundary', type: 'MULTIPOLYGON' },
@@ -5355,12 +5300,11 @@ export default {
               layer: 'final_bushfire_fireboundary',
               ignore_if_empty: true,
               sourcelayers: {
-                url:
-                  `${env.kmiApiService 
-                  }/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-                  fireboundaryLayer 
-                  }${fireboundaryFilter 
-                  }${bbox}`,
+                url: `${
+                  env.kmiApiService
+                }/geoserver/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${
+                  fireboundaryLayer
+                }${fireboundaryFilter}${bbox}`,
                 where: "report_status<>'Initial Fire Report'",
               },
               geometry_column: { name: 'fire_boundary', type: 'MULTIPOLYGON' },
@@ -5445,7 +5389,7 @@ export default {
       });
     },
 
-    uploadBushfire (targetFeature) {
+    uploadBushfire(targetFeature) {
       this._uploadBushfireNumber = targetFeature.get('fire_number');
       this._uploadType = 'fireboundary';
       this._uploadTargetOnly = true;
@@ -5464,8 +5408,8 @@ export default {
             tasks: JSON.stringify(tasks),
           },
           success: () => {},
-          error (xhr, status, message) {
-            alert(`${xhr.status  } : ${  xhr.responseText || message}`);
+          error(xhr, status, message) {
+            alert(`${xhr.status} : ${xhr.responseText || message}`);
           },
         });
       }
@@ -5487,7 +5431,7 @@ export default {
       this.taskDialog = null;
     },
 
-    showProgress (targetFeature, caller) {
+    showProgress(targetFeature, caller) {
       caller = caller || 'showprogress';
       const vm = this;
       let spatialData = null;
@@ -5501,7 +5445,9 @@ export default {
       }
 
       const tasks = vm.featureTasks(targetFeature);
-      const tenureAreaTask = tasks.find((task) => task.taskId === 'tenure_area');
+      const tenureAreaTask = tasks.find(
+        (task) => task.taskId === 'tenure_area',
+      );
       if (
         targetFeature.get('status') === 'new' ||
         targetFeature.get('original_status') === 'new'
@@ -5520,7 +5466,9 @@ export default {
           vm.taskDialog.open();
         }
       } else if (targetFeature.get('status') === 'in_queue') {
-        if (vm.progressRequestPending) {return;}
+        if (vm.progressRequestPending) {
+          return;
+        }
         vm.progressRequestPending = true;
         vm.clearButtonDisabled = false;
         $.ajax({
@@ -5666,9 +5614,9 @@ export default {
             setTimeout(() => vm.updateTasks(vm.target_feature), 5000);
             vm.progressRequestCount++;
           },
-          error (xhr, status, message) {
+          error(xhr, status, message) {
             vm.progressRequestPending = false;
-            alert(`${xhr.status  } : ${  xhr.responseText || message}`);
+            alert(`${xhr.status} : ${xhr.responseText || message}`);
             vm.progressRequestCount++;
             setTimeout(vm.updateBfrsUploadProgress, 5000);
           },
@@ -5739,7 +5687,9 @@ export default {
         }
         if (importTask) {
           msg = vm._taskManager.errorMessages(feat).join('\r\n');
-          if (msg) {alert(msg);}
+          if (msg) {
+            alert(msg);
+          }
         }
         featureImported(status);
       });
@@ -5765,7 +5715,7 @@ export default {
             removed,
           },
           method: 'POST',
-          success () {
+          success() {
             if (feat) {
               if (vm.taskDialog) {
                 vm.taskDialog.close();
@@ -5791,8 +5741,8 @@ export default {
               console.error('Feature not found');
             }
           },
-          error (xhr, status, message) {
-            alert(`${xhr.status  } : ${  xhr.responseText || message}`);
+          error(xhr, status, message) {
+            alert(`${xhr.status} : ${xhr.responseText || message}`);
           },
         });
         if (vm.taskDialog || vm.taskDialog.isActive) {
@@ -5803,7 +5753,7 @@ export default {
       return false;
     },
 
-    importList () {
+    importList() {
       if (this.$refs.bushfiresfile.files.length === 0) {
         return;
       }
@@ -5818,9 +5768,9 @@ export default {
         delete this._uploadBushfireNumber;
         if (!targetFeature) {
           alert(
-            `Bushfire (${ 
-              this._uploadBushfireNumber 
-              }) does not exist in the bushfire list.`,
+            `Bushfire (${
+              this._uploadBushfireNumber
+            }) does not exist in the bushfire list.`,
           );
           return;
         }
@@ -5863,9 +5813,9 @@ export default {
               });
               if (!targetFeature) {
                 alert(
-                  `Bushfire (${ 
-                    targetFeature.get('fire_number') 
-                    }) does not exist in the bushfire list.`,
+                  `Bushfire (${targetFeature.get(
+                    'fire_number',
+                  )}) does not exist in the bushfire list.`,
                 );
                 return;
               }
@@ -5956,10 +5906,8 @@ export default {
                   $.each(geom.getLineStrings(), (index, linestring) => {
                     coordinates = linestring.getCoordinates();
                     if (
-                      coordinates.at(-1)[0] !==
-                        coordinates[0][0] ||
-                      coordinates.at(-1)[1] !==
-                        coordinates[0][1]
+                      coordinates.at(-1)[0] !== coordinates[0][0] ||
+                      coordinates.at(-1)[1] !== coordinates[0][1]
                     ) {
                       coordinates.push(coordinates[0]);
                     }
@@ -6084,16 +6032,14 @@ export default {
                 if (targetFeatureFound) {
                   importTask.setStatus(
                     FeatureTask.WARNING,
-                    `No suitable spataial data for Bushfire(${ 
-                      targetFeature.get('fire_number') 
-                      }) in uploaded file.`,
+                    `No suitable spataial data for Bushfire(${targetFeature.get(
+                      'fire_number',
+                    )}) in uploaded file.`,
                   );
                 } else {
                   importTask.setStatus(
                     FeatureTask.WARNING,
-                    `Bushfire(${ 
-                      targetFeature.get('fire_number') 
-                      }) not found`,
+                    `Bushfire(${targetFeature.get('fire_number')}) not found`,
                   );
                 }
                 vm._taskManager.clearTasks(targetFeature);
@@ -6266,11 +6212,9 @@ export default {
                 }
                 if (points > 5000) {
                   if (feature) {
-                    throw (
-                      `The initial bushfire(${ 
-                      uploadedFeature.get('fire_number') 
-                      }) has more than 5000 vertex points.`
-                    );
+                    throw `The initial bushfire(${uploadedFeature.get(
+                      'fire_number',
+                    )}) has more than 5000 vertex points.`;
                   } else {
                     throw 'A uploaded new bushfire has more than 5000 vertex points.';
                   }
@@ -6448,7 +6392,9 @@ export default {
                               msg = vm._taskManager
                                 .errorMessages(feat)
                                 .join('\r\n');
-                              if (msg) {alert(msg);}
+                              if (msg) {
+                                alert(msg);
+                              }
                             }
                             featureImported(status);
                           },
@@ -6583,7 +6529,7 @@ export default {
       );
     },
 
-    resetFilters () {
+    resetFilters() {
       this.region = '';
       this.district = '';
       this.dateRange = '70001';
@@ -6591,7 +6537,7 @@ export default {
       this.statusFilter = 'all_reports';
       this.updateCQLFilter(0);
     },
-    refreshBushfires () {
+    refreshBushfires() {
       this.isFeatureListLoading = true;
       this.bushfireMapLayer.getSource().loadSource('query');
       this.refreshFinalFireboundaryLayer();
@@ -6599,7 +6545,7 @@ export default {
         this.refreshSelectedFinalFireboundaryLayer();
       }
     },
-    updateCQLFilter (wait, force, callback) {
+    updateCQLFilter(wait, force, callback) {
       const vm = this;
       if (!vm._updateCQLFilterFunc) {
         vm._updateCQLFilterFunc = function (force, callback) {
@@ -6623,7 +6569,7 @@ export default {
             } else if (filters.length === 1) {
               cqlFilter = filters[0];
             } else {
-              cqlFilter = `(${  filters.join(') and (')  })`;
+              cqlFilter = `(${filters.join(') and (')})`;
             }
             if (!force && vm.bushfireLayer.cql_filter === cqlFilter) {
               //not changed
@@ -6644,7 +6590,7 @@ export default {
               } else if (filters.length === 1) {
                 cqlFilter = filters[0];
               } else {
-                cqlFilter = `(${  filters.join(') and (')  })`;
+                cqlFilter = `(${filters.join(') and (')})`;
               }
               vm._download_cql_filter = cqlFilter;
             }
@@ -6673,7 +6619,7 @@ export default {
       }
     },
 
-    featureOrder (a, b) {
+    featureOrder(a, b) {
       if (a.get('status') === 'new') {
         if (b.get('status') !== 'new') {
           return -1;
@@ -6702,14 +6648,16 @@ export default {
       return 1;
     },
 
-    featureFilter (feat) {
-      if (feat.get('status') === 'new') {return true;}
+    featureFilter(feat) {
+      if (feat.get('status') === 'new') {
+        return true;
+      }
 
       const search = this.search ? this.search.trim().toLowerCase() : '';
       if (
         search &&
         !this.fields.some((key) => {
-          return (`${  feat.get(key)}`).toLowerCase().includes(search);
+          return `${feat.get(key)}`.toLowerCase().includes(search);
         })
       ) {
         return false;
@@ -6717,11 +6665,11 @@ export default {
       return true;
     },
 
-    showFeature (feat) {
+    showFeature(feat) {
       return this.revision && (!this.viewportOnly || feat.inViewport);
     },
 
-    setExtentFeatureSize () {
+    setExtentFeatureSize() {
       let size = 0;
       this.featureCollection.forEach((feat) => {
         if (feat.inViewport) {
@@ -6731,7 +6679,7 @@ export default {
       this.extentFeaturesSize = size;
     },
 
-    clipToSelection () {
+    clipToSelection() {
       if (this.selectedFeatures.getLength() === 0) {
         return;
       }
@@ -6764,7 +6712,7 @@ export default {
     //filterType:
     // 1: clipped bushfire fires
     // 2: search
-    updateFeatureFilter (filterType, wait) {
+    updateFeatureFilter(filterType, wait) {
       const vm = this;
       this._filterType =
         (this._filterType === undefined || this._filterType === null
@@ -6772,7 +6720,9 @@ export default {
           : this._filterType) | filterType;
       if (!vm._updateFeatureFilter) {
         vm._updateFeatureFilter = debounce(() => {
-          if (vm._filterType === 0) {return;}
+          if (vm._filterType === 0) {
+            return;
+          }
           //console.log("Filter: " + (((vm._filterType & 2) === 2)?"filterBySearch = true  ":"") + (((vm._filterType & 1) === 1)?"filterBySelected = true":""))
           let list = vm.clippedOnly
             ? vm.clippedFeatures
@@ -6816,7 +6766,7 @@ export default {
       }
     },
 
-    updateViewport (wait) {
+    updateViewport(wait) {
       const vm = this;
       if (!vm._updateViewport) {
         vm._updateViewport = debounce(() => {
@@ -6842,8 +6792,10 @@ export default {
       }
     },
 
-    scrollToSelected () {
-      if (this.selectedFeatures.getLength() === 0) {return;}
+    scrollToSelected() {
+      if (this.selectedFeatures.getLength() === 0) {
+        return;
+      }
       let index = -1;
 
       for (let i = 0; i < this.featureCollection.getLength(); i++) {
@@ -6866,7 +6818,7 @@ export default {
       }
     },
 
-    selectDefaultGeometry (feature) {
+    selectDefaultGeometry(feature) {
       const geometries = feature.getGeometry().getGeometriesArray();
       if (geometries.length > 1) {
         if (geometries[1].getPolygons().length === 0) {
@@ -6885,7 +6837,7 @@ export default {
       }
     },
 
-    loadUserProfile () {
+    loadUserProfile() {
       const vm = this;
       vm._bfrsStatus.phaseBegin('load_profile', 20, 'Load profile');
       $.ajax({
@@ -6893,7 +6845,7 @@ export default {
         url: '/api/profile.json',
         method: 'GET',
         dataType: 'json',
-        success (response) {
+        success(response) {
           vm.whoami['bushfire']['profile'] = response;
           vm.profileRevision += 1;
           if (vm.whoami['bushfire']['regions']) {
@@ -6911,7 +6863,7 @@ export default {
           }
           vm._bfrsStatus.phaseEnd('load_profile');
         },
-        error (xhr, status, message) {
+        error(xhr, status, message) {
           vm.isFeatureListLoading = false;
 
           console.warn(
@@ -6922,10 +6874,9 @@ export default {
 
           vm._bfrsStatus.phaseFailed(
             'load_profile',
-            `Failed to loading user profile data. status = ${ 
-              xhr.status 
-              } , message = ${ 
-              xhr.responseText || message}`,
+            `Failed to loading user profile data. status = ${
+              xhr.status
+            } , message = ${xhr.responseText || message}`,
           );
         },
         xhrFields: {
@@ -6934,7 +6885,7 @@ export default {
       });
     },
 
-    loadCapturemethods (callback, failedCallback) {
+    loadCapturemethods(callback, failedCallback) {
       const vm = this;
       if (vm.whoami['bushfire']['capturemethods']) {
         //already loaded
@@ -6950,10 +6901,10 @@ export default {
         );
       };
       $.ajax({
-        url: `${env.bfrsService  }/api/v1/capturemethod/?format=json`,
+        url: `${env.bfrsService}/api/v1/capturemethod/?format=json`,
         method: 'GET',
         dataType: 'json',
-        success (response) {
+        success(response) {
           vm.whoami['bushfire']['capturemethods'] = response;
           const dialogmessages = [];
           let othermessage = null;
@@ -6963,36 +6914,33 @@ export default {
             ['Desc', 8, { class: 'header' }],
           ];
           dialogmessages.push(headermessage);
-          $.each(
-            vm.whoami['bushfire']['capturemethods'],
-            (index, method) => {
-              const dialogmessage = [];
+          $.each(vm.whoami['bushfire']['capturemethods'], (index, method) => {
+            const dialogmessage = [];
+            dialogmessage.push([
+              method['id'],
+              1,
+              {
+                type: 'radio',
+                name: 'capturemethod',
+                disabled: false,
+                click: selectCaptureMethod,
+              },
+            ]);
+            if (method['code'] === '999') {
+              vm.whoami['bushfire']['other_capturemethod_id'] = method['id'];
+              dialogmessage.push(['Other', 3]);
               dialogmessage.push([
-                method['id'],
-                1,
-                {
-                  type: 'radio',
-                  name: 'capturemethod',
-                  disabled: false,
-                  click: selectCaptureMethod,
-                },
+                '',
+                8,
+                { type: 'text', name: 'other_capturemethod', disabled: true },
               ]);
-              if (method['code'] === '999') {
-                vm.whoami['bushfire']['other_capturemethod_id'] = method['id'];
-                dialogmessage.push(['Other', 3]);
-                dialogmessage.push([
-                  '',
-                  8,
-                  { type: 'text', name: 'other_capturemethod', disabled: true },
-                ]);
-                othermessage = dialogmessage;
-              } else {
-                dialogmessage.push([method['code'], 3]);
-                dialogmessage.push([method['desc'], 8]);
-                dialogmessages.push(dialogmessage);
-              }
-            },
-          );
+              othermessage = dialogmessage;
+            } else {
+              dialogmessage.push([method['code'], 3]);
+              dialogmessage.push([method['desc'], 8]);
+              dialogmessages.push(dialogmessage);
+            }
+          });
           if (othermessage) {
             dialogmessages.push(othermessage);
             vm.whoami['bushfire']['othermethod_id'] = othermessage[0][0];
@@ -7000,8 +6948,8 @@ export default {
           vm.whoami['bushfire']['capturemethod_dialogmessage'] = dialogmessages;
           callback();
         },
-        error (xhr, status, message) {
-          failedCallback(`${xhr.status  } : ${  xhr.responseText || message}`);
+        error(xhr, status, message) {
+          failedCallback(`${xhr.status} : ${xhr.responseText || message}`);
         },
         xhrFields: {
           withCredentials: true,
@@ -7009,7 +6957,7 @@ export default {
       });
     },
 
-    loadRegions () {
+    loadRegions() {
       const vm = this;
       vm._bfrsStatus.phaseBegin('load_regions', 20, 'Load regions');
       $.ajax({
@@ -7017,7 +6965,7 @@ export default {
         url: '/api/brfs-region.json',
         method: 'GET',
         dataType: 'json',
-        success (response) {
+        success(response) {
           vm.whoami['bushfire']['regions'] = response;
           vm.profileRevision += 1;
           if (vm.whoami['bushfire']['profile']) {
@@ -7035,15 +6983,14 @@ export default {
           }
           vm._bfrsStatus.phaseEnd('load_regions');
         },
-        error (xhr, status, message) {
+        error(xhr, status, message) {
           vm.isFeatureListLoading = false;
-          alert(`${xhr.status  } : ${  xhr.responseText || message}`);
+          alert(`${xhr.status} : ${xhr.responseText || message}`);
           vm._bfrsStatus.phaseFailed(
             'load_regions',
-            `Failed to loading regions data. status = ${ 
-              xhr.status 
-              } , message = ${ 
-              xhr.responseText || message}`,
+            `Failed to loading regions data. status = ${
+              xhr.status
+            } , message = ${xhr.responseText || message}`,
           );
         },
         xhrFields: {
@@ -7051,7 +6998,7 @@ export default {
         },
       });
     },
-    loadBfrsStatus (features) {
+    loadBfrsStatus(features) {
       const vm = this;
       if (features.getLength() > 0) {
         $.ajax({
@@ -7078,8 +7025,9 @@ export default {
 
                   if (!importedFeature) {
                     console.log(
-                      `No feature found in the imported data for fire number: ${ 
-                        fireNumber}`,
+                      `No feature found in the imported data for fire number: ${
+                        fireNumber
+                      }`,
                     );
                     return;
                   }
@@ -7144,8 +7092,9 @@ export default {
                   importedFeature = geojson.readFeatures(bfrsItem.feature)[0];
                   if (!importedFeature) {
                     console.log(
-                      `No feature found in the imported data for fire number: ${ 
-                        fireNumber}`,
+                      `No feature found in the imported data for fire number: ${
+                        fireNumber
+                      }`,
                     );
                     return;
                   }
@@ -7216,14 +7165,14 @@ export default {
               });
             }
           },
-          error () {
+          error() {
             console.log('Error in loading Bfrs status');
           },
         });
       }
     },
 
-    setup () {
+    setup() {
       const vm = this;
       //restore the selected features
       this.annotations.restoreSelectedFeatures();
@@ -7258,7 +7207,7 @@ export default {
             return false;
           }
           if (!vm.isModifiable(feat)) {
-            alert(`Can't modify ${  feat.get('status')  } report`);
+            alert(`Can't modify ${feat.get('status')} report`);
             return true;
           }
 
@@ -7305,7 +7254,7 @@ export default {
 
       this.$nextTick(this.adjustHeight);
     },
-    teardown () {
+    teardown() {
       this.annotations.selectable.splice(0, this.annotations.selectable.length);
     },
   },

@@ -80,9 +80,7 @@ import { bbox, buffer, point } from '@turf/turf';
 
 import env from '@/config/env';
 
-import { assetUrl } from '@/utils/assets';
-
-const bgPng = assetUrl('../../assets/images/bg.png', import.meta.url);
+import bgPng from '../../assets/images/bg.png';
 
 import { isKbLayer, getLayerId, getLayerUrl } from '@/utils';
 
@@ -125,7 +123,7 @@ export default {
       bgImage: bgPng,
     };
   },
-  data () {
+  data() {
     return {
       olMap: null,
       fixedScales,
@@ -142,19 +140,19 @@ export default {
         showLabels: true,
         lonLabelPosition: 0.02,
         latLabelPosition: 0.98,
-        latLabelFormatter (lat) {
+        latLabelFormatter(lat) {
           let formattedLat = Math.abs(Math.round(lat * 1000) / 1000);
           formattedLat += lat < 0 ? 'S' : lat > 0 ? 'N' : '';
           return formattedLat;
         },
-        lonLabelFormatter (lon) {
+        lonLabelFormatter(lon) {
           let formattedLon = Math.abs(Math.round(lon * 1000) / 1000);
           formattedLon += lon < 0 ? 'W' : lon > 0 ? 'E' : '';
           return formattedLon;
         },
       }),
       dragPanInter: new DragPan({
-        condition (mapBrowserEvent) {
+        condition(mapBrowserEvent) {
           if (
             mapBrowserEvent.pointerEvent &&
             mapBrowserEvent.pointerEvent.button === 1
@@ -168,7 +166,7 @@ export default {
       keyboardPanInter: new KeyboardPan(),
       keyboardZoomInter: new KeyboardZoom(),
       middleDragPanInter: new DragPan({
-        condition (mapBrowserEvent) {
+        condition(mapBrowserEvent) {
           if (
             mapBrowserEvent.pointerEvent &&
             mapBrowserEvent.pointerEvent.button === 1
@@ -183,19 +181,19 @@ export default {
   },
   // parts of the template to be computed live
   computed: {
-    loading () {
+    loading() {
       return useLoadingStore();
     },
-    catalogue () {
+    catalogue() {
       return useCatalogueStore().component;
     },
-    annotations () {
+    annotations() {
       return useAnnotationsStore().component;
     },
-    active () {
+    active() {
       return useActiveStore().component;
     },
-    measure () {
+    measure() {
       return useMeasureStore().component;
     },
     displayGraticule() {
@@ -214,15 +212,15 @@ export default {
         return $('#map').height();
       },
     },
-    extent () {
+    extent() {
       return this.olMap.getView().calculateExtent(this.olMap.getSize());
     },
-    resolution () {
+    resolution() {
       return this.olMap.getView().getResolution();
     },
   },
   watch: {
-    displayGraticule (newValue) {
+    displayGraticule(newValue) {
       this.showGraticule(newValue);
     },
   },
@@ -303,7 +301,7 @@ export default {
             matrixSet.maxLevel - matrixSet.minLevel + 1,
           );
           for (let z = matrixSet.minLevel; z <= matrixSet.maxLevel; ++z) {
-            matrixIds[z] = `${matrixSet.name  }:${  z}`;
+            matrixIds[z] = `${matrixSet.name}:${z}`;
           }
           matrixSet.matrixIds = matrixIds;
         });
@@ -359,14 +357,14 @@ export default {
 
       return event;
     },
-    clearFeatureProperties (feature) {
+    clearFeatureProperties(feature) {
       $.each(feature.getKeys(), (index, key) => {
         if (key !== feature.getGeometryName()) {
           feature.unset(key);
         }
       });
     },
-    cloneFeature (feat, cloneGeometry, excludedProperties) {
+    cloneFeature(feat, cloneGeometry, excludedProperties) {
       if (cloneGeometry === false) {
         const feature = new Feature();
         $.each(feat.getProperties(), (key, value) => {
@@ -389,7 +387,7 @@ export default {
         return feature;
       }
     },
-    isGeometryEqual (geom1, geom2, epsilon) {
+    isGeometryEqual(geom1, geom2, epsilon) {
       epsilon = epsilon === null || epsilon === undefined ? false : epsilon;
       const initGeom = function (geom) {
         let geometries;
@@ -441,14 +439,18 @@ export default {
         const coords2 = geom2.getCoordinates();
         let len1 = coords1.length;
         let len2 = coords2.length;
-        if (len1 !== len2) {return false;}
+        if (len1 !== len2) {
+          return false;
+        }
         if (this.isGeometryEqual(coords1[0], coords1[len1 - 1])) {
           len1 = len1 - 1;
         }
         if (this.isGeometryEqual(coords2[0], coords2[len1 - 1])) {
           len2 = len2 - 1;
         }
-        if (len1 !== len2) {return false;}
+        if (len1 !== len2) {
+          return false;
+        }
 
         const baseIndex1 = 0;
         const baseIndex2 = coords2.findIndex((c) => {
@@ -491,7 +493,9 @@ export default {
         const coords2 = geom2.getCoordinates();
         const len1 = coords1.length - 1;
         const len2 = coords2.length - 1;
-        if (len1 !== len2) {return false;}
+        if (len1 !== len2) {
+          return false;
+        }
 
         const baseIndex1 = 0;
         const baseIndex2 = coords2.findIndex((c) => {
@@ -639,19 +643,19 @@ export default {
       }
       return false;
     },
-    showGraticule (show) {
+    showGraticule(show) {
       this.graticule.setMap(show ? this.olMap : null);
     },
     //enable or disable a control
-    getControl (controlName) {
+    getControl(controlName) {
       const control = this.mapControls[controlName];
       return control ? control.controls : undefined;
     },
-    isControlEnabled (controlName) {
+    isControlEnabled(controlName) {
       const control = this.mapControls[controlName];
       return control ? control.enabled : undefined;
     },
-    enableControl (controlName, enable) {
+    enableControl(controlName, enable) {
       const vm = this;
       const control = this.mapControls[controlName];
       if (!control || control.enabled === enable) {
@@ -726,7 +730,7 @@ export default {
       }
       control.enabled = enable;
     },
-    tintSVG (svgstring, tints) {
+    tintSVG(svgstring, tints) {
       tints.forEach((colour) => {
         svgstring = svgstring.split(colour[0]).join(colour[1]);
       });
@@ -734,7 +738,7 @@ export default {
     },
     //keys:[url,tint?,dims?]
     //if url is array, the blob is generated by drawing icon on the canvas one by one
-    getBlob (feature, keys, tintSettings, callback) {
+    getBlob(feature, keys, tintSettings, callback) {
       const vm = this;
       // console.log("getBlob");
       // console.log(feature)
@@ -826,7 +830,7 @@ export default {
       }
     },
     // url can be array of url
-    addSVG (key, url, tint, dims, pResolve) {
+    addSVG(key, url, tint, dims, pResolve) {
       if (!this._addSVG) {
         this._addSVG = function (vm, key, url, tint, dims, pResolve) {
           this.key = key;
@@ -839,7 +843,9 @@ export default {
         };
 
         this._addSVG.prototype.draw = function () {
-          if (this.svgToAdd === 0) {return;}
+          if (this.svgToAdd === 0) {
+            return;
+          }
           if (Array.isArray(this.url)) {
             for (let i = 0; i < this.url.length; i++) {
               this._load(this.url[i]);
@@ -850,7 +856,9 @@ export default {
         };
         this._addSVG.prototype._draw = function () {
           this.svgToAdd -= 1;
-          if (this.svgToAdd > 0) {return;}
+          if (this.svgToAdd > 0) {
+            return;
+          }
           if (typeof this.vm.svgBlobs[this.key] !== 'undefined') {
             this.pResolve();
           }
@@ -925,7 +933,7 @@ export default {
       }
       new this._addSVG(this, key, url, tint, dims, pResolve).draw();
     },
-    drawSVG (key, svgstring, tints, dims, resolve, reject) {
+    drawSVG(key, svgstring, tints, dims, resolve, reject) {
       //console.log('drawSVG: Cache miss for '+key)
       if (!this._drawSVG) {
         this._drawSVG = function (
@@ -969,9 +977,9 @@ export default {
         this._drawSVG.prototype._drawImage = function (canvas, svgstr) {
           const self = this;
 
-          const dataUrl =
-            `data:image/svg+xml;utf8,${ 
-            encodeURIComponent(self.vm.tintSVG(svgstr, self.tints))}`;
+          const dataUrl = `data:image/svg+xml;utf8,${encodeURIComponent(
+            self.vm.tintSVG(svgstr, self.tints),
+          )}`;
 
           const img = new Image();
 
@@ -1011,7 +1019,7 @@ export default {
       ).draw();
     },
     //always using style array to simplify the logic
-    cacheStyle (styleFunc, feature, keys, suffix) {
+    cacheStyle(styleFunc, feature, keys, suffix) {
       const vm = this;
       // console.log("cacheStyle (MAP)");
       // console.log(feature);
@@ -1032,7 +1040,7 @@ export default {
           .join(';');
         // console.log("%ccache style key"+ key,"background: #32a852; color: #fff");
         // console.log(key);
-        key = suffix ? `${key  };${  suffix}` : key;
+        key = suffix ? `${key};${suffix}` : key;
         let style = vm.cachedStyles[key];
         if (style) {
           return style;
@@ -1050,7 +1058,7 @@ export default {
       return new VectorLayer().getStyleFunction()();
     },
 
-    animate (location) {
+    animate(location) {
       const duration = 2000;
       const mapView = this.olMap.getView();
       const zoom = mapView.getZoom();
@@ -1072,7 +1080,7 @@ export default {
     },
 
     // force OL to approximate a fixed scale (1:1K increments)
-    setScale (scale) {
+    setScale(scale) {
       // while (Math.abs(this.getScale() - scale) > 0.001) {
       const currentScale = this.getScale();
       if (currentScale === null) {
@@ -1088,7 +1096,7 @@ export default {
     },
     // return the scale (1:1K increments)
     // Returns null if the map size is not yet available (e.g. during viewport changes on mobile)
-    getScale () {
+    getScale() {
       const size = this.olMap.getSize();
       if (!size || size[0] === 0 || size[1] === 0) {
         return null;
@@ -1104,7 +1112,7 @@ export default {
       return isFinite(scale) ? scale : null;
     },
     // get the fixed scale (1:1K increments) closest to specified or the current scale
-    getFixedScale (scale) {
+    getFixedScale(scale) {
       scale = scale || this.getScale();
       let closest = null;
       $.each(this.fixedScales, function () {
@@ -1118,46 +1126,40 @@ export default {
       return closest;
     },
     // generate a human-readable scale string
-    getScaleString (scale) {
+    getScaleString(scale) {
       if (scale === null || scale === undefined || !isFinite(scale)) {
         return '';
       }
       if (Math.round(scale * 100) / 100 < 10.0) {
-        return `1:${  Math.round(scale * 1000).toLocaleString()}`;
+        return `1:${Math.round(scale * 1000).toLocaleString()}`;
       } else if (Math.round(scale * 100) / 100 >= 1000.0) {
-        return `1:${  Math.round(scale / 1000).toLocaleString()  } M`;
+        return `1:${Math.round(scale / 1000).toLocaleString()} M`;
       }
-      return `1:${  Math.round(scale).toLocaleString()  } K`;
+      return `1:${Math.round(scale).toLocaleString()} K`;
     },
     // get the decimal degrees representation of some EPSG:4326 coordinates
-    getDeg (coords) {
-      return `${coords[0].toFixed(5)  }, ${  coords[1].toFixed(5)}`;
+    getDeg(coords) {
+      return `${coords[0].toFixed(5)}, ${coords[1].toFixed(5)}`;
     },
     // get the DMS representation of some EPSG:4326 coordinates
-    getDMS (coords) {
-      return (
-        `${degreesToStringHDMS('EW', coords[0], 1) 
-        }, ${ 
-        degreesToStringHDMS('NS', coords[1], 1)}`
-      );
+    getDMS(coords) {
+      return `${degreesToStringHDMS('EW', coords[0], 1)}, ${degreesToStringHDMS(
+        'NS',
+        coords[1],
+        1,
+      )}`;
     },
     // get the MGA representation of some EPSG:4326 coordinates
-    getMGA (coords) {
+    getMGA(coords) {
       const mga = this.getMGARaw(coords);
       if (mga) {
-        return (
-          `MGA ${ 
-          mga.mgaZone 
-          } ${ 
-          Math.round(mga.mgaEast) 
-          }E ${ 
-          Math.round(mga.mgaNorth) 
-          }N`
-        );
+        return `MGA ${mga.mgaZone} ${Math.round(mga.mgaEast)}E ${Math.round(
+          mga.mgaNorth,
+        )}N`;
       }
       return '';
     },
-    getMGARaw (coords) {
+    getMGARaw(coords) {
       const results = {};
       if (coords[0] >= 108 && coords[0] < 114) {
         results.mgaZone = 49;
@@ -1179,15 +1181,16 @@ export default {
         // fail if not in the bounding box for MGA
         return null;
       }
-      const newCoords = proj4('EPSG:4326', `EPSG:283${  results.mgaZone}`).forward(
-        coords,
-      );
+      const newCoords = proj4(
+        'EPSG:4326',
+        `EPSG:283${results.mgaZone}`,
+      ).forward(coords);
       results.mgaEast = newCoords[0];
       results.mgaNorth = newCoords[1];
       return results;
     },
     // parse a string containing coordinates in decimal or DMS format
-    parseDMSString (dmsStr) {
+    parseDMSString(dmsStr) {
       // https://regex101.com/r/kS2zR1/22
       const dmsRegex =
         /^\s*(-)?(\d+(?:\.\d+)?)[°º:d\s]?\s*(?:(\d+(?:\.\d+)?)['’‘′:m]\s*(?:(\d{1,2}(?:\.\d+)?)(?:"|″|’’|''|s)?)?)?\s*([NSEW])?[,:\s]+(-)?(\d+(?:\.\d+)?)[°º:d\s]?\s?(?:(\d+(?:\.\d+)?)['’‘′:m]\s*(?:(\d{1,2}(?:\.\d+)?)(?:"|″|’’|''|s)?)?)?\s*([NSEW])?$/gim;
@@ -1204,9 +1207,15 @@ export default {
         const d = Number(deg);
         const m = min ? Number(min) : 0;
         const s = sec ? Number(sec) : 0;
-        if (!(d >= 0 && d <= 180)) {return null;}
-        if (!(m >= 0 && m <= 60)) {return null;}
-        if (!(s >= 0 && s <= 60)) {return null;}
+        if (!(d >= 0 && d <= 180)) {
+          return null;
+        }
+        if (!(m >= 0 && m <= 60)) {
+          return null;
+        }
+        if (!(s >= 0 && s <= 60)) {
+          return null;
+        }
         return sg * (d + m / 60 + s / 3600);
       };
 
@@ -1254,10 +1263,7 @@ export default {
         // bomb out if someone describes two of the same
         if ('nNsS'.includes(groups[5]) && 'nNsS'.includes(groups[10])) {
           return null;
-        } else if (
-          'wWeE'.includes(groups[5]) &&
-          'wWeE'.includes(groups[10])
-        ) {
+        } else if ('wWeE'.includes(groups[5]) && 'wWeE'.includes(groups[10])) {
           return null;
         }
         // swap if defined around the other way
@@ -1269,7 +1275,7 @@ export default {
     },
     // parse a string containing coordinates in MGA grid reference format
     // e.g. MGA 51 340000 6340000, MGA 51 340000mE 6340000mN, MGA 51 3406340
-    parseMGAString (mgaStr) {
+    parseMGAString(mgaStr) {
       // https://regex101.com/r/zY8dW4/2
       const mgaRegex =
         /(?:MGA|mga)\s*(49|50|51|52|53|54|55|56)\s*(\d{3,7})\s*[mM]{0,1}\s*([nNeE]{0,1})\s*,*\s*(\d{4,7})\s*[mM]{0,1}\s*([nNeE]{0,1})/gi;
@@ -1289,8 +1295,8 @@ export default {
         results.mgaNorth = groups[2];
       }
       if (results.mgaEast.length === 3 && results.mgaNorth.length === 4) {
-        results.mgaEast = `${results.mgaEast  }000`;
-        results.mgaNorth = `${results.mgaNorth  }000`;
+        results.mgaEast = `${results.mgaEast}000`;
+        results.mgaNorth = `${results.mgaNorth}000`;
       } else if (
         results.mgaEast.length === 6 &&
         results.mgaNorth.length === 7
@@ -1302,7 +1308,7 @@ export default {
       results.mgaEast = parseInt(results.mgaEast);
       results.mgaNorth = parseInt(results.mgaNorth);
 
-      const coords = proj4(`EPSG:283${  groups[1]}`, 'EPSG:4326').forward([
+      const coords = proj4(`EPSG:283${groups[1]}`, 'EPSG:4326').forward([
         results.mgaEast,
         results.mgaNorth,
       ]);
@@ -1311,7 +1317,7 @@ export default {
       return results;
     },
     // parse a string containing a FD Grid reference
-    parseGridString (fdStr) {
+    parseGridString(fdStr) {
       const fdRegex = /(FD|fd|PIL|pil)\s*([a-zA-Z]{1,2})\s*([0-9]{1,5})/gi;
       const groups = fdRegex.exec(fdStr);
       if (!groups) {
@@ -1325,12 +1331,12 @@ export default {
       return results;
     },
 
-    getCenter () {
+    getCenter() {
       return this.olMap.getView().getCenter();
     },
 
     // reusable tile loader hook to update a loading indicator
-    tileLoaderHook (tileSource, tileLayer) {
+    tileLoaderHook(tileSource, tileLayer) {
       // number of tiles currently in flight
       let numLoadingTiles = 0;
       // number of misses for the current set
@@ -1364,20 +1370,18 @@ export default {
       };
     },
 
-    setUrlTimestamp (tileSource, time) {
+    setUrlTimestamp(tileSource, time) {
       if (!tileSource.setUrlTimestamp) {
         tileSource.setUrlTimestamp = (function () {
           const originFunc = tileSource.getTileUrlFunction();
           return function (time) {
             tileSource.setTileUrlFunction(
               (tileCoord, pixelRatio, projection) => {
-                return (
-                  `${originFunc(tileCoord, pixelRatio, projection) 
-                  }&time=${ 
-                  time}`
-                );
+                return `${originFunc(tileCoord, pixelRatio, projection)}&time=${
+                  time
+                }`;
               },
-              `${tileSource.getUrls()[0]  }?time=${  time}`,
+              `${tileSource.getUrls()[0]}?time=${time}`,
             );
           };
         })();
@@ -1385,7 +1389,7 @@ export default {
       tileSource.setUrlTimestamp(time);
     },
 
-    refreshLayerTile (tileLayer) {
+    refreshLayerTile(tileLayer) {
       const vm = this;
       //for timeline layer, layer's source will be changed when change timeline index
       if (!tileLayer.getSource().load) {
@@ -1402,7 +1406,7 @@ export default {
       tileLayer.getSource().load();
     },
 
-    refreshTimelineFunc (layerOptions, postFetchTimelineFunc) {
+    refreshTimelineFunc(layerOptions, postFetchTimelineFunc) {
       const vm = this;
       let _func = null;
       const layer = layerOptions;
@@ -1494,7 +1498,7 @@ export default {
         tileLayer.progress = 'error';
         tileLayer.set(
           'updated',
-          `${layer.lastUpdatetime  }\r\n${  status  } : ${  statusText}`,
+          `${layer.lastUpdatetime}\r\n${status} : ${statusText}`,
         );
         vm.active.refreshRevision += 1;
         //console.warn(moment().toLocaleString() + " : Update the timeline of " + layer.name + " failed. code = " + status + ", reason = " + statusText )
@@ -1564,7 +1568,9 @@ export default {
       _func = function (auto) {
         const tileLayer = layer.mapLayer;
         //console.log(moment().toLocaleString() + " : " + tileLayer.autoTimelineRefresh + " - Begin to refresh the timeline of " + layer.name)
-        if (!tileLayer) {throw 'Maplayer is null.';}
+        if (!tileLayer) {
+          throw 'Maplayer is null.';
+        }
         const currentRefreshTime = _getRefreshTime();
         if (currentRefreshTime === null) {
           if (!tileLayer.get('timeIndex')) {
@@ -1590,7 +1596,7 @@ export default {
               withCredentials: true,
             },
             dataType: 'json',
-            success (data, status, jqXHR) {
+            success(data, status, jqXHR) {
               if (jqXHR.status === 290) {
                 _timelineNotChanged(layer, tileLayer, auto);
                 return;
@@ -1598,7 +1604,7 @@ export default {
               layer.lastUpdatetime = data.updatetime;
               _processTimeline(layer, tileLayer, auto, data);
             },
-            error (jqXHR) {
+            error(jqXHR) {
               _fetchTimelineFailed(
                 layer,
                 tileLayer,
@@ -1613,8 +1619,10 @@ export default {
       return _func;
     },
     // loader for layers with a "time" axis, e.g. live satellite imagery
-    createTimelineLayer (options) {
-      if (options.mapLayer) {return options.mapLayer;}
+    createTimelineLayer(options) {
+      if (options.mapLayer) {
+        return options.mapLayer;
+      }
       const vm = this;
       options.params = $.extend(
         {
@@ -1723,17 +1731,19 @@ export default {
     },
 
     // loader for vector layers with hover querying
-    createWFSLayer (options) {
+    createWFSLayer(options) {
       if (
         !options ||
         !options.id ||
         !options.id.includes('resource_tracking_history') ||
         options.cql_filter !== false
       ) {
-        if (options.mapLayer) {return options.mapLayer;}
+        if (options.mapLayer) {
+          return options.mapLayer;
+        }
         const vm = this;
         const layerId = getLayerId(options.identifier || options.id);
-        let url = `${env.kmiService  }/wfs`;
+        let url = `${env.kmiService}/wfs`;
         if (
           env.bfrsProxyUrl &&
           (env.envType.toLowerCase() === 'uat' ||
@@ -1742,12 +1752,12 @@ export default {
         ) {
           url = '/api/bfrs-proxy/';
         } else if (isKbLayer(layerId)) {
-          url = `${getLayerUrl(layerId, env)  }/wfs`;
+          url = `${getLayerUrl(layerId, env)}/wfs`;
         }
         let withCredentialsSetting = true;
         if (options.id.startsWith('hotspots:')) {
           withCredentialsSetting = false;
-          url = `${env.hotspotsUrl  }/wfs`;
+          url = `${env.hotspotsUrl}/wfs`;
         }
 
         // default overridable params sent to the WFS source
@@ -1787,12 +1797,12 @@ export default {
           }
 
           $.ajax({
-            url: `${url  }?${  $.param(params)}`,
-            success (response) {
+            url: `${url}?${$.param(params)}`,
+            success(response) {
               const features = geojson.readFeatures(response);
               onSuccess(features);
             },
-            error (jqXHR, status, message) {
+            error(jqXHR, status, message) {
               if (onError) {
                 onError(status, message);
               }
@@ -1817,8 +1827,8 @@ export default {
             options.params.cql_filter = options.hotspotFilter;
           }
           $.ajax({
-            url: `${url  }?${  $.param(options.params)}`,
-            success (response) {
+            url: `${url}?${$.param(options.params)}`,
+            success(response) {
               const features = geojson.readFeatures(response);
               const defaultOnload = function (loadType, source, features) {
                 source.clear(true);
@@ -1848,7 +1858,7 @@ export default {
                 onSuccess();
               }
             },
-            error (jqXHR, status, message) {
+            error(jqXHR, status, message) {
               vm.active.refreshRevision += 1;
               vector.progress = 'error';
               if (options.onerror) {
@@ -1907,7 +1917,7 @@ export default {
       }
     },
 
-    createWMSLayer (mosaicPosition, dateInfo) {
+    createWMSLayer(mosaicPosition, dateInfo) {
       // Added Nov 2020 to enable loading of hotspot mosaic magery
       //mosaicPosition is the position within the map layers array in which the mosaic layers should be loaded (immediately below hotspots and footprints)
       //dateInfo is an array of length 0, 1 or 2
@@ -1921,26 +1931,24 @@ export default {
       // Fill layerNames (all geoserver layer names)
 
       $.get(
-        `${env.hotspotsUrl 
-          }/hotspots/ows?service=WMS&version=1.1.1&request=GetCapabilities`,
+        `${
+          env.hotspotsUrl
+        }/hotspots/ows?service=WMS&version=1.1.1&request=GetCapabilities`,
       ).then((response) => {
         const capabilities = parser.read(response);
-        $.each(
-          Object.keys(capabilities.Capability.Layer.Layer),
-          (index) => {
-            //Object.keys(capabilities.Capability.Layer.Layer) gives array of indices of layers e.g. [0,1,2,3]
-            layerNames.push(capabilities.Capability.Layer.Layer[index].Name);
-          },
-        );
+        $.each(Object.keys(capabilities.Capability.Layer.Layer), (index) => {
+          //Object.keys(capabilities.Capability.Layer.Layer) gives array of indices of layers e.g. [0,1,2,3]
+          layerNames.push(capabilities.Capability.Layer.Layer[index].Name);
+        });
         if (dateInfo.length == 0) {
           mosaicLayersString += 'vrt-test';
         } else if (dateInfo.length == 1) {
           $.each(layerNames, (index) => {
-            if (layerNames[index].startsWith(`FireFlight_${  dateInfo[0]}`)) {
+            if (layerNames[index].startsWith(`FireFlight_${dateInfo[0]}`)) {
               if (mosaicLayersString == '') {
                 mosaicLayersString += layerNames[index];
               } else {
-                mosaicLayersString += `,${  layerNames[index]}`;
+                mosaicLayersString += `,${layerNames[index]}`;
               }
             }
           });
@@ -1949,23 +1957,23 @@ export default {
             if (dateInfo[1] == 'now') {
               if (
                 layerNames[index].startsWith('FireFlight_') &&
-                layerNames[index] >= `FireFlight_${  dateInfo[0]}`
+                layerNames[index] >= `FireFlight_${dateInfo[0]}`
               ) {
                 if (mosaicLayersString == '') {
                   mosaicLayersString += layerNames[index];
                 } else {
-                  mosaicLayersString += `,${  layerNames[index]}`;
+                  mosaicLayersString += `,${layerNames[index]}`;
                 }
               }
             } else {
               if (
-                layerNames[index] >= `FireFlight_${  dateInfo[0]}` &&
-                layerNames[index] <= `FireFlight_${  dateInfo[1]}`
+                layerNames[index] >= `FireFlight_${dateInfo[0]}` &&
+                layerNames[index] <= `FireFlight_${dateInfo[1]}`
               ) {
                 if (mosaicLayersString == '') {
                   mosaicLayersString += layerNames[index];
                 } else {
-                  mosaicLayersString += `,${  layerNames[index]}`;
+                  mosaicLayersString += `,${layerNames[index]}`;
                 }
               }
             }
@@ -1978,7 +1986,7 @@ export default {
         const layerId = 'hotspots: flight_mosaics';
         const layerName = 'Flight mosaics';
         const imgSource = new ImageWMS({
-          url: `${env.hotspotsUrl  }/hotspots/wms`,
+          url: `${env.hotspotsUrl}/hotspots/wms`,
           serverType: 'geoserver',
           crossOrigin: 'anonymous',
           params: {
@@ -2007,23 +2015,18 @@ export default {
       });
     },
 
-    createWMSLayerSingleImage (
-      position,
-      flightDatetime,
-      hotSpotNo,
-      imageName,
-    ) {
+    createWMSLayerSingleImage(position, flightDatetime, hotSpotNo, imageName) {
       // Added Nov/Dec 2020 to enable loading of hotspot imagery
       //position is the position within the map layers array in which the mosaic layers should be loaded (immediately below hotspots and footprints)
       const vm = this;
-      const layerId = `hotspots: ${  flightDatetime  }_img_${  imageName}`;
-      const layerName = `Hotspot image ${  flightDatetime  } ${  hotSpotNo}`;
+      const layerId = `hotspots: ${flightDatetime}_img_${imageName}`;
+      const layerName = `Hotspot image ${flightDatetime} ${hotSpotNo}`;
       const imgSource = new ImageWMS({
-        url: `${env.hotspotsUrl  }/wms`,
+        url: `${env.hotspotsUrl}/wms`,
         serverType: 'geoserver',
         crossOrigin: 'anonymous',
         params: {
-          LAYERS: `${flightDatetime  }_img_${  imageName}`,
+          LAYERS: `${flightDatetime}_img_${imageName}`,
         },
         projection: 'EPSG:28350',
       });
@@ -2044,12 +2047,12 @@ export default {
       //vm.olMap.getLayers().insertAt(1, imgLayer)
     },
 
-    createWMSLayerHotspots (filter, insertPosition) {
+    createWMSLayerHotspots(filter, insertPosition) {
       // Added Nov/Dec 2020 to enable loading of hotspot imagery
       //position is the position within the map layers array in which the mosaic layers should be loaded (immediately below hotspots and footprints)
       const vm = this;
       const imgSource = new ImageWMS({
-        url: `${env.hotspotsUrl  }/wms`,
+        url: `${env.hotspotsUrl}/wms`,
         serverType: 'geoserver',
         crossOrigin: 'anonymous',
         params: {
@@ -2069,15 +2072,17 @@ export default {
       // imgSource.setTileLoadFunction(this.$root.map.tileLoaderHook(imgSource, imgLayer))
     },
 
-    createAnnotations (layer) {
+    createAnnotations(layer) {
       if (!this.annotations.featureOverlay['layer']) {
         this.annotations.featureOverlay.layer = layer;
         layer.mapLayer = this.annotations.featureOverlay;
       }
       return this.annotations.featureOverlay;
     },
-    createTileWMSLayer (options) {
-      if (options.mapLayer) {return options.mapLayer;}
+    createTileWMSLayer(options) {
+      if (options.mapLayer) {
+        return options.mapLayer;
+      }
       const vm = this;
       if (options.base) {
         options.format = 'image/jpeg';
@@ -2098,7 +2103,7 @@ export default {
           tileSize: 1024,
           //style: '',
           projection: 'EPSG:4326',
-          wmts_url: `${layerUrl  }/gwc/service/wmts`,
+          wmts_url: `${layerUrl}/gwc/service/wmts`,
         },
         options,
       );
@@ -2166,9 +2171,9 @@ export default {
       const matrixSet = 'mercator';
       const resolutions = new Array(21);
       const matrixIds = new Array(21);
-      for (let c = 0; c < 21; ++c)
-        {((resolutions[c] = s / 2**c),
-          (matrixIds[c] = `${matrixSet  }:${  c}`));}
+      for (let c = 0; c < 21; ++c) {
+        ((resolutions[c] = s / 2 ** c), (matrixIds[c] = `${matrixSet}:${c}`));
+      }
       const m = new WMTSTileGrid({
         origin: getTopLeft(projectionExtent),
         resolutions,
@@ -2190,7 +2195,7 @@ export default {
       const wmsVersion = options.service_type_version || '1.1.1';
 
       const tileSource = new TileWMS({
-        url: `${layerUrl  }/gwc/service/wms`,
+        url: `${layerUrl}/gwc/service/wms`,
         params: {
           FORMAT: 'image/png',
           VERSION: wmsVersion,
@@ -2348,8 +2353,10 @@ export default {
     },
 
     // loader to create a WMTS layer from a kmi datasource
-    createTileLayer (options) {
-      if (options.mapLayer) {return options.mapLayer;}
+    createTileLayer(options) {
+      if (options.mapLayer) {
+        return options.mapLayer;
+      }
       const vm = this;
       if (options.base) {
         options.format = 'image/jpeg';
@@ -2365,12 +2372,12 @@ export default {
           tileSize: 1024,
           style: '',
           projection: 'EPSG:4326',
-          wmts_url: `${url  }/gwc/service/wmts`,
+          wmts_url: `${url}/gwc/service/wmts`,
         },
         options,
       );
       if (isKbLayer(layerId)) {
-        layer.wmts_url = `${url  }/gwc/service/wmts`;
+        layer.wmts_url = `${url}/gwc/service/wmts`;
       }
       // // wmts_url: env.kmiService+ "/gwc/service/wmts"
       // create a tile grid using the stock KMI resolutions
@@ -2620,12 +2627,14 @@ export default {
     },
 
     // loader to create a WMTS layer from a kmi datasource
-    createTileLayerOld (options) {
+    createTileLayerOld(options) {
       // console.log("createTileLayer");
       // console.log(options);
       // console.log(options.map_server_url);
 
-      if (options.mapLayer) {return options.mapLayer;}
+      if (options.mapLayer) {
+        return options.mapLayer;
+      }
       const vm = this;
       if (options.base) {
         options.format = 'image/jpeg';
@@ -2643,12 +2652,12 @@ export default {
           tileSize: 1024,
           style: '',
           projection: 'EPSG:4326',
-          wmts_url: `${layerUrl  }/gwc/service/wmts`,
+          wmts_url: `${layerUrl}/gwc/service/wmts`,
         },
         options,
       );
       if (isKbLayer(layerId)) {
-        layer.wmts_url = `${layerUrl  }/gwc/service/wmts`;
+        layer.wmts_url = `${layerUrl}/gwc/service/wmts`;
       }
       // wmts_url: env.kmiService+ "/gwc/service/wmts"
       // create a tile grid using the stock KMI resolutions
@@ -2819,10 +2828,12 @@ export default {
     },
 
     // loader to create a WMTS layer from a kmi datasource
-    createImageLayer (options) {
+    createImageLayer(options) {
       // console.log("CREATE IMAGE LAYER");
       // console.log(options);
-      if (options.mapLayer) {return options.mapLayer;}
+      if (options.mapLayer) {
+        return options.mapLayer;
+      }
       const vm = this;
       let url;
       if (options.base) {
@@ -2845,12 +2856,12 @@ export default {
           tileSize: 1024,
           style: '',
           projection: 'EPSG:4326',
-          wms_url: `${url  }/wms`,
+          wms_url: `${url}/wms`,
         },
         options,
       );
       if (isKbLayer(options.identifier || options.id)) {
-        layer.wms_url = `${url  }/wms`;
+        layer.wms_url = `${url}/wms`;
       }
       // create a tile source
       const imgSource = new ImageWMS({
@@ -2924,8 +2935,10 @@ export default {
       return imgLayer;
     },
 
-    enableDependentLayer (olLayer, dependentLayerId, enabled) {
-      if (!olLayer.layer || !olLayer.layer.dependentLayers) {return;}
+    enableDependentLayer(olLayer, dependentLayerId, enabled) {
+      if (!olLayer.layer || !olLayer.layer.dependentLayers) {
+        return;
+      }
 
       const dependentLayer = olLayer.layer.dependentLayers.find((l) => {
         return l.mapLayerId === dependentLayerId;
@@ -2969,7 +2982,9 @@ export default {
         .findIndex((l) => {
           return l === olLayer;
         });
-      if (index < 0) {return;}
+      if (index < 0) {
+        return;
+      }
       const vm = this;
       for (let i = olLayer.layer.dependentLayers.length - 1; i >= 0; i--) {
         const l = olLayer.layer.dependentLayers[i];
@@ -2986,7 +3001,7 @@ export default {
       }
     },
 
-    getMapLayer (id) {
+    getMapLayer(id) {
       if (!this.olMap) {
         return undefined;
       }
@@ -3009,7 +3024,7 @@ export default {
     },
 
     // initialise map
-    init () {
+    init() {
       const vm = this;
 
       // add some extra projections
@@ -3098,7 +3113,9 @@ export default {
 
       vm.olMap.getLayers().on('remove', (ev) => {
         // vm.olMap.on("removeLayer",function(ev){
-        if (ev.element.postRemove) {ev.element.postRemove();}
+        if (ev.element.postRemove) {
+          ev.element.postRemove();
+        }
         if (ev.element.layer && ev.element.layer.dependentLayers) {
           $.each(ev.layer.dependentLayers, (index, dependentLayer) => {
             if (!dependentLayer['element']) {
@@ -3117,7 +3134,9 @@ export default {
       vm.olMap.getLayers().on('add', (ev) => {
         // vm.olMap.on("addLayer", function(ev) {
 
-        if (ev.element.postAdd) {ev.element.postAdd();}
+        if (ev.element.postAdd) {
+          ev.element.postAdd();
+        }
         if (ev.element.layer && ev.element.layer.dependentLayers) {
           let position = vm.olMap
             .getLayers()
@@ -3141,11 +3160,13 @@ export default {
                 }
               }
               if (!l.element) {
-                l.element = vm[`create${  l.type}`](l);
+                l.element = vm[`create${l.type}`](l);
                 l.element.setOpacity(l.opacity || 1);
                 l.element.dependentLayer = true;
               }
-              if (l.autoAdd === false) {return;}
+              if (l.autoAdd === false) {
+                return;
+              }
               vm.olMap.getLayers().insertAt(position++, l.element);
               l.element.show = true;
               vm.olMap.dispatchEvent(
@@ -3159,18 +3180,15 @@ export default {
       vm.olMap.on('changeLayerOrder', (ev) => {
         if (ev.mapLayer.layer && ev.mapLayer.layer.dependentLayers) {
           //remove dependentlayer first
-          $.each(
-            ev.mapLayer.layer.dependentLayers,
-            (index, dependentLayer) => {
-              if (
-                !dependentLayer['mapLayer'] ||
-                !dependentLayer['mapLayer'].show
-              ) {
-                return;
-              }
-              vm.olMap.removeLayer(dependentLayer['mapLayer']);
-            },
-          );
+          $.each(ev.mapLayer.layer.dependentLayers, (index, dependentLayer) => {
+            if (
+              !dependentLayer['mapLayer'] ||
+              !dependentLayer['mapLayer'].show
+            ) {
+              return;
+            }
+            vm.olMap.removeLayer(dependentLayer['mapLayer']);
+          });
           //add dependentlayer at the correct position
           let position = vm.olMap
             .getLayers()
@@ -3191,35 +3209,32 @@ export default {
             );
           }
           //send changeLayerOrder for dependent layers
-          $.each(
-            ev.mapLayer.layer.dependentLayers,
-            (index, dependentLayer) => {
-              if (
-                !dependentLayer['mapLayer'] ||
-                !dependentLayer['mapLayer'].show ||
-                !dependentLayer.dependentLayers
-              ) {
-                return;
-              }
-              vm.olMap.dispatchEvent(
-                vm.createEvent(vm, 'changeLayerOrder', {
-                  mapLayer: dependentLayer.mapLayer,
-                }),
-              );
-            },
-          );
+          $.each(ev.mapLayer.layer.dependentLayers, (index, dependentLayer) => {
+            if (
+              !dependentLayer['mapLayer'] ||
+              !dependentLayer['mapLayer'].show ||
+              !dependentLayer.dependentLayers
+            ) {
+              return;
+            }
+            vm.olMap.dispatchEvent(
+              vm.createEvent(vm, 'changeLayerOrder', {
+                mapLayer: dependentLayer.mapLayer,
+              }),
+            );
+          });
         }
       });
       const mapStore = useMapStore();
       mapStore.setMap(this);
     },
 
-    initLayers (resolvedFixedLayers, activeLayers, catalogue) {
+    initLayers(resolvedFixedLayers, activeLayers, catalogue) {
       const vm = this;
 
       $.each(resolvedFixedLayers, (index, entry) => {
-        const {fixedLayer} = entry;
-        const {catLayer} = entry;
+        const { fixedLayer } = entry;
+        const { catLayer } = entry;
 
         if (catLayer) {
           //fixed layer already exist, update the properties
@@ -3269,9 +3284,9 @@ export default {
       const matrixSet = 'mercator';
       const resolutions = new Array(21);
       const matrixIds = new Array(21);
-      for (let c = 0; c < 21; ++c)
-        {((resolutions[c] = s / 2**c),
-          (matrixIds[c] = `${matrixSet  }:${  c}`));}
+      for (let c = 0; c < 21; ++c) {
+        ((resolutions[c] = s / 2 ** c), (matrixIds[c] = `${matrixSet}:${c}`));
+      }
       new WMTS({
         origin: getTopLeft(projectionExtent),
         resolutions,
@@ -3310,13 +3325,13 @@ export default {
               projection: 'EPSG:4326',
             }),
           }),
-          preenable (enable) {
+          preenable(enable) {
             if (enable) {
               if (vm._overviewLayer && vm._overviewLayer.type) {
                 this.controls
                   .getOverviewMap()
                   .addLayer(
-                    vm[`create${  vm._overviewLayer.type}`](vm._overviewLayer),
+                    vm[`create${vm._overviewLayer.type}`](vm._overviewLayer),
                   );
                 // new ol.Map().addLayer(vm['create' + vm._overviewLayer.type](vm._overviewLayer))
                 vm._overviewLayer.mapLayer.postAdd();
@@ -3390,14 +3405,10 @@ export default {
         mousePosition: {
           enabled: false,
           controls: new MousePosition({
-            coordinateFormat (coordinate) {
-              return (
-                `${vm.getDeg(coordinate) 
-                }<br/>${ 
-                vm.getDMS(coordinate) 
-                }<br/>${ 
-                vm.getMGA(coordinate)}`
-              );
+            coordinateFormat(coordinate) {
+              return `${vm.getDeg(coordinate)}<br/>${vm.getDMS(
+                coordinate,
+              )}<br/>${vm.getMGA(coordinate)}`;
             },
           }),
         },
@@ -3432,10 +3443,9 @@ export default {
       });
     },
 
-    zoomToSelected (minScale, getExtent) {
-      const {selectedFeatures} = this.annotations;
+    zoomToSelected(minScale, getExtent) {
+      const { selectedFeatures } = this.annotations;
       if (selectedFeatures.getLength() === 0) {
-        
       } else {
         let extent = null;
         if (selectedFeatures.getLength() === 1) {
@@ -3465,7 +3475,7 @@ export default {
       }
     },
 
-    setRefreshInterval (layer, interval) {
+    setRefreshInterval(layer, interval) {
       const vm = this;
       layer.refresh = interval;
       if (layer.dependentLayers) {
@@ -3481,7 +3491,7 @@ export default {
     },
     //Return the first feature which contains the coordinate.
     //layers: list of layer definition.{id:layerId,geom_field:geometry field,properties:{field:column}}
-    getFeature (layers, coordinate, successCallback, failedCallback) {
+    getFeature(layers, coordinate, successCallback, failedCallback) {
       if (!Array.isArray(layers)) {
         layers = [layers];
       }
@@ -3491,22 +3501,18 @@ export default {
         // KB layers use different geometry/attribute names; use the layer's 'kb' overrides when routed to KB
         const layer =
           url === env.kbService && layers[index]['kb']
-            ? ({ ...layers[index], ...layers[index]['kb']})
+            ? { ...layers[index], ...layers[index]['kb'] }
             : layers[index];
         $.ajax({
-          url:
-            `${url 
-            }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-            layerId 
-            }&outputFormat=json&cql_filter=CONTAINS(${ 
-            layer['geom_field'] || 'wkb_geometry' 
-            },POINT(${ 
-            coordinate[1] 
-            } ${ 
-            coordinate[0] 
-            }))`,
+          url: `${
+            url
+          }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${
+            layerId
+          }&outputFormat=json&cql_filter=CONTAINS(${
+            layer['geom_field'] || 'wkb_geometry'
+          },POINT(${coordinate[1]} ${coordinate[0]}))`,
           dataType: 'json',
-          success (response) {
+          success(response) {
             if (response.totalFeatures === 0) {
               if (index === layers.length - 1) {
                 if (successCallback) {
@@ -3534,13 +3540,11 @@ export default {
               }
             }
           },
-          error (xhr, status, message) {
+          error(xhr, status, message) {
             if (failedCallback) {
-              alert(`${xhr.status  } : ${  xhr.responseText || message}`);
+              alert(`${xhr.status} : ${xhr.responseText || message}`);
             } else {
-              failedCallback(
-                `${xhr.status  } : ${  xhr.responseText || message}`,
-              );
+              failedCallback(`${xhr.status} : ${xhr.responseText || message}`);
             }
           },
           xhrFields: {
@@ -3551,7 +3555,7 @@ export default {
       _getFeature(0);
     },
 
-    getGridData (coordinate, successCallback, failedCallback) {
+    getGridData(coordinate, successCallback, failedCallback) {
       if (!successCallback) {
         successCallback = function (data) {
           alert(data);
@@ -3595,25 +3599,25 @@ export default {
           }),
         },
         method: 'POST',
-        success (response) {
+        success(response) {
           if (response.features[0]['grid']['failed']) {
             failedCallback(response.features[0]['grid']['failed']);
           } else if (response.features[0]['grid']['id'] === 'fd_grid_points') {
             successCallback(
-              `FD:${  response.features[0]['grid']['feature']['grid']}`,
+              `FD:${response.features[0]['grid']['feature']['grid']}`,
             );
           } else if (
             response.features[0]['grid']['id'] === 'pilbara_grid_1km'
           ) {
             successCallback(
-              `PIL:${  response.features[0]['grid']['feature']['grid']}`,
+              `PIL:${response.features[0]['grid']['feature']['grid']}`,
             );
           } else {
             successCallback(null);
           }
         },
-        error (xhr, status, message) {
-          failedCallback(`${xhr.status  } : ${  xhr.responseText || message}`);
+        error(xhr, status, message) {
+          failedCallback(`${xhr.status} : ${xhr.responseText || message}`);
         },
         xhrFields: {
           withCredentials: true,
@@ -3621,7 +3625,7 @@ export default {
       });
     },
 
-    getPosition (coordinate, successCallback, failedCallback) {
+    getPosition(coordinate, successCallback, failedCallback) {
       if (!successCallback) {
         successCallback = function () {};
       }
@@ -3697,18 +3701,16 @@ export default {
         let bearing;
         let position;
         if (nearestDistance === 0) {
-          position = `0m of ${  nearestTown.properties['name']}`;
+          position = `0m of ${nearestTown.properties['name']}`;
         } else {
           bearing = vm.measure.getBearing(
             nearestTown.geometry.coordinates,
             coordinate,
           );
-          position =
-            `${nearestDistance 
-            } ${ 
-            vm.measure.getDirection(bearing, 16) 
-            } of ${ 
-            nearestTown.properties['name']}`;
+          position = `${nearestDistance} ${vm.measure.getDirection(
+            bearing,
+            16,
+          )} of ${nearestTown.properties['name']}`;
         }
         successCallback(position);
       };
@@ -3723,23 +3725,18 @@ export default {
         const townsiteLayerId = env.townsitePointsLayer;
         const url = getLayerUrl(townsiteLayerId, env);
         $.ajax({
-          url:
-            `${url 
-            }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${ 
-            townsiteLayerId 
-            }&outputFormat=json&bbox=${ 
-            buffered[1] 
-            },${ 
-            buffered[0] 
-            },${ 
-            buffered[3] 
-            },${ 
-            buffered[2]}`,
+          url: `${
+            url
+          }/wfs?service=wfs&version=2.0&request=GetFeature&typeNames=${
+            townsiteLayerId
+          }&outputFormat=json&bbox=${buffered[1]},${buffered[0]},${
+            buffered[3]
+          },${buffered[2]}`,
           dataType: 'json',
-          success (response) {
+          success(response) {
             processPositionResponse(response, index);
           },
-          error (xhr, status, message) {
+          error(xhr, status, message) {
             let recoveredResponse = null;
             if (xhr) {
               recoveredResponse =
@@ -3761,7 +3758,7 @@ export default {
             }
             const errorStatus = xhr ? xhr.status : 'error';
             const errorText = xhr ? xhr.responseText || message : message;
-            failedCallback(`${errorStatus  } : ${  errorText}`);
+            failedCallback(`${errorStatus} : ${errorText}`);
           },
           xhrFields: {
             withCredentials: true,

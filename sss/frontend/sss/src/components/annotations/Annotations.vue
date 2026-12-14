@@ -303,12 +303,13 @@ import thick4Svg from '@/assets/images/thick-4.svg';
 
 import boxresizeSvg from '@/assets/images/boxresize.svg';
 
-import { assetUrl } from '@/utils/assets';
+import iDSpriteSvg from '../../assets/images/iD-sprite.svg';
 
-const iDSpriteSvg = assetUrl(
-  '../../assets/images/iD-sprite.svg',
-  import.meta.url,
-);
+const symbols = import.meta.glob('../../assets/symbols/points/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
 import { useLoadingStore } from '@/stores/loading';
 import { useActiveStore } from '@/stores/active';
@@ -383,40 +384,37 @@ export default {
       pointShapes: [
         // point image url, point title, [border colur,filling colour]
         [
-          assetUrl('../../assets/symbols/points/circle.svg', import.meta.url),
+          symbols['../../assets/symbols/points/circle.svg'],
           'Circle',
           [null, '#000000'],
         ],
         [
-          assetUrl('../../assets/symbols/points/square.svg', import.meta.url),
+          symbols['../../assets/symbols/points/square.svg'],
           'Square',
           [null, '#000000'],
         ],
         [
-          assetUrl('../../assets/symbols/points/triangle.svg', import.meta.url),
+          symbols['../../assets/symbols/points/triangle.svg'],
           'Triangle',
           [null, '#000000'],
         ],
         [
-          assetUrl('../../assets/symbols/points/star.svg', import.meta.url),
+          symbols['../../assets/symbols/points/star.svg'],
           'Star',
           [null, '#000000'],
         ],
         [
-          assetUrl('../../assets/symbols/points/plus.svg', import.meta.url),
+          symbols['../../assets/symbols/points/plus.svg'],
           'Plus',
           [null, '#000000'],
         ],
         [
-          assetUrl('../../assets/symbols/points/minus.svg', import.meta.url),
+          symbols['../../assets/symbols/points/minus.svg'],
           'Minus',
           [null, '#000000'],
         ],
         [
-          assetUrl(
-            '../../assets/symbols/points/Fire_Advice.svg',
-            import.meta.url,
-          ),
+          symbols['../../assets/symbols/points/Fire_Advice.svg'],
           'FireAdvice',
           ['#000000', '#000000'],
         ],
@@ -2900,13 +2898,7 @@ export default {
             //  console.log(vm.features);
             return vm._pointShapesMap[feature.get('shape')][0];
           } else {
-            return (
-              assetUrl(
-                '../../assets/symbols/fire/custom_point.svg',
-                import.meta.url,
-              ),
-              ''
-            );
+            return ('../../assets/symbols/fire/custom_point.svg', '');
           }
         },
         interactions: [this.pointDrawFactory()],

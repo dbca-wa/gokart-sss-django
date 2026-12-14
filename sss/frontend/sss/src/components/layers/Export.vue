@@ -399,12 +399,7 @@ import ScaleLine from 'ol/control/ScaleLine';
 import gkLegend from './Legend.vue';
 import gkLayerlegends from './LayerLegends.vue';
 
-import { assetUrl } from '@/utils/assets';
-
-const mapDisclaimerSvg = assetUrl(
-  '../../assets/images/map-disclaimer.svg',
-  import.meta.url,
-);
+import mapDisclaimerSvg from '../../assets/images/map-disclaimer.svg';
 
 import { useSettingsStore } from '@/stores/settings';
 import { useLoadingStore } from '@/stores/loading';
