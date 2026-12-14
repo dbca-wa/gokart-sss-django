@@ -145,7 +145,6 @@ export default {
   data() {
     return {
       draggedLayer: null,
-      sliderOpacity: 0,
       layer: {},
       layerRefreshStopped: false,
       refreshRevision: 1,
@@ -156,7 +155,6 @@ export default {
   // parts of the template to be computed live
   computed: {
     ...mapState(useLayoutStore, ['screenHeight', 'leftPanelHeadHeight']),
-
     ...mapState(useStateStore, ['activeMenu', 'activeSubmenu']),
     olMapReady() {
       return useMapStore().olMapReady;
@@ -166,9 +164,6 @@ export default {
     },
     map() {
       return useMapStore().component;
-    },
-    catalogueReady() {
-      return useCatalogueStore().ready;
     },
     catalogue() {
       return useCatalogueStore().component;
