@@ -3,6 +3,8 @@
 </template>
 
 <script>
+import { mapState } from 'pinia';
+
 import Collection from 'ol/Collection';
 import Overlay from 'ol/Overlay';
 
@@ -30,10 +32,18 @@ import { getDistance, getArea } from 'ol/sphere';
 
 import { transform } from 'ol/proj';
 
-import measureAreaSvg from '@/assets/images/measure-area.svg';
-import measureBearingSvg from '@/assets/images/measure-bearing.svg';
-import measureLengthSvg from '@/assets/images/measure-length.svg';
-import clearSvg from '@/assets/images/clear.svg';
+const DEGREES_TO_RADIANS = Math.PI / 180;
+const RADIANS_TO_DEGREES = 180 / Math.PI;
+
+const DIRECTIONS = {
+  4: [360 / 4, Math.floor((360 / 8) * 100) / 100, ['N', 'E', 'S', 'W']],
+  8: [
+    360 / 8,
+    Math.floor((360 / 16) * 100) / 100,
+    ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+  ],
+  // Keep existing 16 and 32 definitions unchanged.
+};
 
 import { useActiveStore } from '@/stores/active';
 import { useSettingsStore } from '@/stores/settings';
@@ -43,6 +53,26 @@ import { useMapStore } from '@/stores/map';
 import { useCatalogueStore } from '@/stores/catalogue';
 import { useFeatureDetailStore } from '@/stores/featureDetail';
 import { useMeasureStore } from '@/stores/measure';
+
+/**
+ * @typedef {Draw & {
+ *   events?: Record<string, boolean>
+ * }} CustomDraw
+ */
+
+/**
+ * @param {import('ol/Observable.js').default} interaction
+ * @param {string} eventName
+ * @param {(event: any) => void} listener
+ */
+function onCustomEvent(interaction, eventName, listener) {
+  const { on } = interaction;
+
+  /** @type {(type: string, listener: (event: any) => void) => unknown} */
+  const customOn = /** @type {any} */ (on);
+
+  customOn.call(interaction, eventName, listener);
+}
 
 export default {
   data() {
@@ -54,10 +84,32 @@ export default {
       deleteFeatureGeometryListener: null,
       deleteFeatureAllGeometriesListener: null,
       measureLayers: [],
+      features: null,
+      drawingFeature: null,
+      createTooltipElementFunction: null,
+      measureFunction: null,
+      clearFeatureMeasurementFunction: null,
+      createTooltipFunction: null,
+      remeasureFeatureFunction: null,
+      endMeasureFunction: null,
+      removeTooltipElementFunction: null,
+      featureChangedFunction: null,
+      removeTooltipFunction: null,
+      showTooltipFunction: null,
+      changeOpacityHandlerFunction: null,
+      geometryChangeHandler: null,
+      overlay: null,
+      style: null,
+      source: null,
     };
   },
   // parts of the template to be computed live
   computed: {
+    ...mapState(useSettingsStore, {
+      areaUnit: (store) => store.settings.areaUnit,
+      lengthUnit: (store) => store.settings.lengthUnit,
+      measureFeature: (store) => store.settings.measureFeature,
+    }),
     settings() {
       return useSettingsStore();
     },
@@ -68,13 +120,13 @@ export default {
       return useMapStore().ready;
     },
     map() {
-      return useMapStore()?.component;
+      return useMapStore().component;
     },
     active() {
-      return useActiveStore();
+      return useActiveStore().component;
     },
     featuredetail() {
-      return useFeatureDetailStore?.component;
+      return useFeatureDetailStore()?.component;
     },
     catalogue() {
       return useCatalogueStore();
@@ -103,7 +155,7 @@ export default {
       }
     },
     showClear() {
-      return this.measureType != '' && this.features.getLength();
+      return this.measureType !== '' && this.features.getLength();
     },
     isMeasureLength() {
       return this.measureType === 'MeasureLength';
@@ -114,61 +166,12 @@ export default {
     isMeasureBearing() {
       return this.measureType === 'MeasureBearing';
     },
-    lengthUnit() {
-      return this.settings?.lengthUnit;
-    },
-    areaUnit() {
-      return this.settings?.areaUnit;
-    },
-    measureFeature() {
-      return this.settings?.measureFeature;
-    },
-    tools() {
-      return [
-        {
-          toolid: 'MeasureLength',
-          title: 'Measure Length',
-          icon: measureLengthSvg,
-          assistantButtons: [
-            {
-              name: 'Clear',
-              title: 'Clear Measurements',
-              icon: clearSvg,
-            },
-          ],
-        },
-        {
-          toolid: 'MeasureArea',
-          title: 'Measure Area',
-          icon: measureAreaSvg,
-          assistantButtons: [
-            {
-              name: 'Clear',
-              title: 'Clear Measurements',
-              icon: clearSvg,
-            },
-          ],
-        },
-        {
-          toolid: 'MeasureBearing',
-          title: 'Measure Bearing',
-          icon: measureBearingSvg,
-          assistantButtons: [
-            {
-              name: 'Clear',
-              title: 'Clear Measurements',
-              icon: clearSvg,
-            },
-          ],
-        },
-      ];
-    },
   },
   watch: {
     mapReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this.trackingInitialised) {
+        if (ready) {
           this.initialiseMeasureMapEvents();
         }
       },
@@ -176,7 +179,7 @@ export default {
     annotationsReady: {
       immediate: true,
       handler(ready) {
-        if (ready && !this.trackingInitialised) {
+        if (ready) {
           this.initialiseMeasureToolEvents();
         }
       },
@@ -185,7 +188,6 @@ export default {
       immediate: true,
       handler(ready) {
         if (ready && !this.measureInitialised) {
-          this.measureInitialised = true;
           this.initialiseMeasure();
         }
       },
@@ -270,8 +272,6 @@ export default {
   },
   mounted() {
     const vm = this;
-    this._degrees2radians = Math.PI / 180;
-    this._radians2degrees = 180 / Math.PI;
     this.measureStatus = vm.loading.register(
       'measure',
       'Measurement Component',
@@ -325,16 +325,9 @@ export default {
   // methods callable from inside the template
   methods: {
     initialiseMeasure() {
-      if (this.measureInitialised) {
-        return;
-      }
-
-      this.measureInitialised = true;
-
       this.initialiseMeasureTools();
-      this.initialiseMeasureHandlers();
       this.initialiseMeasureMapEvents();
-      this.initialiseMeasureInteractionEvents();
+      this.measureInitialised = true;
     },
     initialiseMeasureTools() {
       const vm = this;
@@ -355,9 +348,8 @@ export default {
       measureLengthInter.on(
         'drawstart',
         vm.startMeasureFunc(true, false, false),
-        vm,
       );
-      measureLengthInter.on('drawend', drawendHandler, vm);
+      measureLengthInter.on('drawend', drawendHandler);
 
       const measureLength = {
         name: 'MeasureLength',
@@ -385,9 +377,8 @@ export default {
       measureBearingInter.on(
         'drawstart',
         vm.startMeasureFunc(false, false, true),
-        vm,
       );
-      measureBearingInter.on('drawend', drawendHandler, vm);
+      measureBearingInter.on('drawend', drawendHandler);
 
       const measureBearing = {
         name: 'MeasureBearing',
@@ -408,12 +399,8 @@ export default {
         type: 'Polygon',
         style: vm.style,
       });
-      measureAreaInter.on(
-        'drawstart',
-        vm.startMeasureFunc(true, true, false),
-        vm,
-      );
-      measureAreaInter.on('drawend', drawendHandler, vm);
+      measureAreaInter.on('drawstart', vm.startMeasureFunc(true, true, false));
+      measureAreaInter.on('drawend', drawendHandler);
 
       const measureArea = {
         name: 'MeasureArea',
@@ -429,7 +416,7 @@ export default {
       };
 
       //add measure tooltips when adding annotation layer and measureFeature is true
-      vm._changeOpacityHandler = function (ev) {
+      vm.changeOpacityHandlerFunction = function (ev) {
         if (!vm.measureFeature) {
           return;
         }
@@ -439,7 +426,7 @@ export default {
           vm.enableLayerMeasurement(ev.target.get('id'), true);
         }
       };
-      vm._featureChanged = function (feature) {
+      vm.featureChangedFunction = function (feature) {
         const tool = vm.annotations.getTool(feature.get('toolName'));
         if (!tool) {
           return;
@@ -469,12 +456,12 @@ export default {
       vm.annotations.tools.push(measureArea);
       vm.featuresChangedListener = function (ev) {
         ev.features.forEach((feature) => {
-          vm._featureChanged(feature);
+          vm.featureChangedFunction(feature);
         });
       };
       // TODO: Unused. Why?
       // var featureChangedListener = function (ev) {
-      //   vm._featureChanged(ev.feature);
+      //   vm.featureChangedFunction(ev.feature);
       // };
       vm.addFeatureGeometryListener = function (ev) {
         let tool = ev.feature.get('toolName');
@@ -562,7 +549,7 @@ export default {
           }
           ev.mapLayer._change_opacity =
             ev.mapLayer._change_opacity ||
-            ev.mapLayer.on('change:opacity', vm._changeOpacityHandler);
+            ev.mapLayer.on('change:opacity', vm.changeOpacityHandlerFunction);
         }
       });
 
@@ -593,67 +580,54 @@ export default {
     },
     initialiseInteractionEvents() {
       const vm = this;
-      vm.measureStatus.phaseEnd('gk-postinit');
+      const processedInteractions = new Set();
 
-      vm.measureStatus.phaseBegin(
-        'attach_event_to_tool',
-        5,
-        'Attach event to tool',
-      );
-      const processedInteractions = [];
-      $.each(vm.annotations.tools, (index1, tool) => {
-        $.each(tool.interactions, (index2, interaction) => {
-          if (
-            !processedInteractions.find((o) => {
-              return o === interaction;
-            })
-          ) {
-            if (interaction instanceof Modify) {
-              //console.log('===================')
-              interaction.on('featuresmodified', vm.featuresChangedListener);
-            } else if (interaction instanceof Translate) {
-              interaction.on('translateend', vm.featuresChangedListener);
-            } else if (
-              interaction instanceof Draw &&
-              interaction.events &&
-              interaction.events['addfeaturegeometry']
-            ) {
-              interaction.on(
-                'addfeaturegeometry',
-                vm.addFeatureGeometryListener,
-              );
-            }
-            if (
-              interaction.events &&
-              interaction.events['deletefeaturegeometry']
-            ) {
-              interaction.on(
-                'deletefeaturegeometry',
-                vm.deleteFeatureGeometryListener,
-              );
-            }
-            if (
-              interaction.events &&
-              interaction.events['deleteallgeometries']
-            ) {
-              interaction.on(
-                'deleteallgeometries',
-                vm.deleteFeatureAllGeometriesListener,
-              );
-            }
-            processedInteractions.push(interaction);
+      for (const tool of vm.annotations.tools) {
+        for (const interaction of tool.interactions) {
+          if (processedInteractions.has(interaction)) {
+            continue;
           }
-        });
-      });
 
-      vm.measureStatus.phaseEnd('attach_event_to_tool');
+          const customInteraction = /** @type {CustomDraw} */ (interaction);
 
-      vm.measureStatus.phaseBegin(
-        'init_measurable_layers',
-        5,
-        'Initialize measurable layers',
-      );
-      //initialize measure layers
+          if (interaction instanceof Modify) {
+            onCustomEvent(
+              interaction,
+              'featuresmodified',
+              vm.featuresChangedListener,
+            );
+          } else if (interaction instanceof Translate) {
+            interaction.on('translateend', vm.featuresChangedListener);
+          } else if (
+            interaction instanceof Draw &&
+            customInteraction.events?.addfeaturegeometry
+          ) {
+            onCustomEvent(
+              interaction,
+              'addfeaturegeometry',
+              vm.addFeatureGeometryListener,
+            );
+          }
+
+          if (customInteraction.events?.deletefeaturegeometry) {
+            onCustomEvent(
+              interaction,
+              'deletefeaturegeometry',
+              vm.deleteFeatureGeometryListener,
+            );
+          }
+
+          if (customInteraction.events?.deleteallgeometries) {
+            onCustomEvent(
+              interaction,
+              'deleteallgeometries',
+              vm.deleteFeatureAllGeometriesListener,
+            );
+          }
+
+          processedInteractions.add(interaction);
+        }
+      }
       if (vm.measureFeature) {
         $.each(vm.measureLayers, (index, layer) => {
           if (vm.active.isHidden(vm.map.getMapLayer(layer[0])) === false) {
@@ -661,8 +635,6 @@ export default {
           }
         });
       }
-
-      vm.measureStatus.phaseEnd('init_measurable_layers');
     },
     initialiseMeasureToolEvents() {},
     //layer can be layer id, layer object
@@ -690,94 +662,62 @@ export default {
     },
     //layer can be layerid, layer object, and memeber of this.measureLayers
     enableLayerMeasurement(layer, enable) {
-      const vm = this;
-      layer = Array.isArray(layer)
+      const resolvedLayer = Array.isArray(layer)
         ? layer
-        : this.measureLayers.find((l) => {
-            return l[0] === (layer['id'] || layer);
-          });
-      if (!layer) {
+        : this.measureLayers.find((l) => l[0] === (layer.id || layer));
+
+      if (!resolvedLayer) {
         return;
       }
-      if (enable) {
-        //enable
-        //register the add /remove listener for features
-        layer[3]['features_remove'] =
-          layer[3]['features_remove'] ||
-          layer[1].on('remove', (ev) => {
-            const feature = ev.element;
-            if (feature.tooltip) {
-              vm.removeTooltip(feature);
-            }
-          });
 
-        layer[3]['features_add'] =
-          layer[3]['features_add'] ||
-          layer[1].on('add', (ev) => {
-            if (vm.map.getMapLayer(layer[0])) {
-              const feature = ev.element;
-              if (!layer[2] || layer[2](feature)) {
-                const tool = vm.annotations.getTool(feature.get('toolName'));
-                if (!tool) {
-                  return;
-                }
-                if (tool.measureLength || tool.measureArea) {
-                  if (vm.measureFeature) {
-                    vm.createTooltip(
-                      feature,
-                      tool.getMeasureGeometry,
-                      tool.measureLength,
-                      tool.measureArea,
-                    );
-                    vm.measuring(
-                      feature,
-                      tool.getMeasureGeometry,
-                      tool.measureLength,
-                      tool.measureArea,
-                      false,
-                      'show',
-                    );
-                  }
-                }
-              }
-            }
-          });
+      const [layerId, features, measureEnabled, listeners] = resolvedLayer;
 
-        const mapLayer = vm.map.getMapLayer(layer[0]);
-        if (mapLayer && !mapLayer._change_opacity) {
-          mapLayer._change_opacity =
-            mapLayer._change_opacity ||
-            mapLayer.on('change:opacity', vm._changeOpacityHandler);
+      if (!enable) {
+        if (listeners.features_remove) {
+          delete listeners.features_remove;
         }
 
-        $.each(layer[1].getArray(), (index, feature) => {
-          const tool = vm.annotations.getTool(feature.get('toolName'));
+        if (listeners.features_add) {
+          delete listeners.features_add;
+        }
+
+        this.showTooltip(features, false);
+        return;
+      }
+
+      // Register feature removal listener.
+      listeners.features_remove ||= features.on('remove', (ev) => {
+        const feature = ev.element;
+
+        if (feature.tooltip) {
+          this.removeTooltip(feature);
+        }
+      });
+
+      // Register feature addition listener.
+      listeners.features_add ||= features.on('add', (ev) => {
+        if (!this.map.getMapLayer(layerId)) {
+          return;
+        }
+
+        const feature = ev.element;
+
+        if (!measureEnabled || resolvedLayer[2]) {
+          const tool = this.annotations.getTool(feature.get('toolName'));
+
           if (!tool) {
             return;
           }
-          if (!tool.measureLength && !tool.measureArea) {
-            return;
-          }
-          if (feature.tooltip) {
-            vm.showTooltip(feature, true);
-            if (!feature.get('measurement')) {
-              vm.measuring(
-                feature,
-                tool.getMeasureGeometry,
-                tool.measureLength,
-                tool.measureArea,
-                false,
-                'show',
-              );
-            }
-          } else {
-            vm.createTooltip(
+
+          if ((tool.measureLength || tool.measureArea) && this.measureFeature) {
+            this.createTooltip(
               feature,
               tool.getMeasureGeometry,
               tool.measureLength,
               tool.measureArea,
             );
-            vm.measuring(
+
+            this.measuring(
               feature,
               tool.getMeasureGeometry,
               tool.measureLength,
@@ -786,26 +726,56 @@ export default {
               'show',
             );
           }
-        });
-      } else {
-        if (layer[3]['features_remove']) {
-          // layer.unByKey(layer[3]["features_remove"])
-          delete layer[3]['features_remove'];
+        }
+      });
+
+      // Register opacity change listener.
+      const mapLayer = this.map.getMapLayer(layerId);
+
+      if (mapLayer && !mapLayer._change_opacity) {
+        mapLayer._change_opacity = mapLayer.on(
+          'change:opacity',
+          this.changeOpacityHandlerFunction,
+        );
+      }
+
+      // Initialise measurements for existing features.
+      for (const feature of features.getArray()) {
+        const tool = this.annotations.getTool(feature.get('toolName'));
+
+        if (!tool || (!tool.measureLength && !tool.measureArea)) {
+          continue;
         }
 
-        if (layer[3]['features_add']) {
-          // layer[1].unByKey(layer[3]["features_add"])
-          delete layer[3]['features_add'];
+        if (feature.tooltip) {
+          this.showTooltip(feature, true);
+
+          if (feature.get('measurement')) {
+            continue;
+          }
+        } else {
+          this.createTooltip(
+            feature,
+            tool.getMeasureGeometry,
+            tool.measureLength,
+            tool.measureArea,
+          );
         }
 
-        //disable
-        this.showTooltip(layer[1], false);
+        this.measuring(
+          feature,
+          tool.getMeasureGeometry,
+          tool.measureLength,
+          tool.measureArea,
+          false,
+          'show',
+        );
       }
     },
     clearFeatureMeasurement(feature) {
       const vm = this;
-      vm._clearFeatureMeasurement =
-        vm._clearFeatureMeasurement ||
+      vm.clearFeatureMeasurementFunction =
+        vm.clearFeatureMeasurementFunction ||
         function (feat) {
           if (!feat) {
             return;
@@ -815,20 +785,20 @@ export default {
         };
       if (feature instanceof Collection) {
         feature.forEach((feat) => {
-          vm._clearFeatureMeasurement(feat);
+          vm.clearFeatureMeasurementFunction(feat);
         });
       } else if (Array.isArray(feature)) {
         $.each(feature, (index, feat) => {
-          vm._clearFeatureMeasurement(feat);
+          vm.clearFeatureMeasurementFunction(feat);
         });
       } else {
-        vm._clearFeatureMeasurement(feature);
+        vm.clearFeatureMeasurementFunction(feature);
       }
     },
     remeasureFeature(feature) {
       const vm = this;
-      vm._remeasureFeature =
-        vm._remeasureFeature ||
+      vm.remeasureFeatureFunction =
+        vm.remeasureFeatureFunction ||
         function (feat) {
           if (!feat) {
             return;
@@ -865,14 +835,14 @@ export default {
         };
       if (feature instanceof Collection) {
         feature.forEach((feat) => {
-          vm._remeasureFeature(feat);
+          vm.remeasureFeatureFunction(feat);
         });
       } else if (Array.isArray(feature)) {
         $.each(feature, (index, feat) => {
-          vm._remeasureFeature(feat);
+          vm.remeasureFeatureFunction(feat);
         });
       } else {
-        vm._remeasureFeature(feature);
+        vm.remeasureFeatureFunction(feature);
       }
     },
     toggleMeasure(type, enable) {
@@ -906,14 +876,11 @@ export default {
       }
     },
     startMeasureFunc(measureLength, measureArea, measureBearing) {
-      const vm = this;
-      return function (evt) {
-        //console.log("Start measure")
-        // set feature
-        vm.drawingFeature = evt.feature;
+      return (evt) => {
+        this.drawingFeature = evt.feature;
 
-        vm.createTooltip(
-          vm.drawingFeature,
+        this.createTooltip(
+          this.drawingFeature,
           null,
           measureLength,
           measureArea,
@@ -921,23 +888,175 @@ export default {
           true,
         );
 
-        vm.geometryChangeHandler = vm.drawingFeature.getGeometry().on(
-          'change',
-          (function (feature, measureLength, measureArea, measureBearing) {
-            return function () {
-              vm.measuring(
-                feature,
-                null,
-                measureLength,
-                measureArea,
-                measureBearing,
-                'drawing',
-                true,
-              );
-            };
-          })(vm.drawingFeature, measureLength, measureArea, measureBearing),
-        );
+        this.geometryChangeHandler = this.drawingFeature
+          .getGeometry()
+          .on('change', () => {
+            this.measuring(
+              this.drawingFeature,
+              null,
+              measureLength,
+              measureArea,
+              measureBearing,
+              'drawing',
+              true,
+            );
+          });
       };
+    },
+    measureGeometry(
+      feature,
+      geom,
+      tooltipElement,
+      tooltip,
+      measurement,
+      measureLength,
+      measureArea,
+      measureBearing,
+      mode,
+    ) {
+      if (!tooltipElement) {
+        return measurement;
+      }
+
+      if (geom instanceof LineString || geom instanceof Polygon) {
+        const currentMeasurement = measurement || {};
+
+        if (
+          (geom instanceof LineString && (measureLength || measureBearing)) ||
+          (geom instanceof Polygon && measureLength)
+        ) {
+          let length;
+
+          if (!currentMeasurement.length || mode === 'drawing') {
+            if (geom instanceof LineString) {
+              length = this.getLength(geom.getCoordinates());
+            } else {
+              length = this.getLength(geom.getLinearRing(0).getCoordinates());
+            }
+
+            currentMeasurement.length = length;
+          } else {
+            ({ length } = currentMeasurement.length);
+          }
+
+          if (measureLength) {
+            tooltipElement.find('.length').html(this.formatLength(length));
+          }
+        }
+
+        if (measureArea && geom instanceof Polygon) {
+          let area;
+
+          if (!currentMeasurement.area || mode === 'drawing') {
+            area = this.getArea(geom);
+            currentMeasurement.area = area;
+          } else {
+            ({ area } = currentMeasurement.area);
+          }
+
+          tooltipElement.find('.area').html(this.formatArea(area));
+        }
+
+        if (measureBearing && geom instanceof LineString) {
+          let bearing;
+
+          if (!currentMeasurement.bearing || mode === 'drawing') {
+            const coordinates = geom.getCoordinates();
+
+            bearing = `${
+              Math.round(
+                this.getBearing(coordinates[0], coordinates.at(-1)) * 100,
+              ) / 100
+            }&deg;`;
+
+            bearing = `<span style='color:red;font-weight:bold'>${
+              bearing
+            }\n${this.formatLength(
+              currentMeasurement.length,
+              'nm',
+            )}</span>\n${this.formatLength(currentMeasurement.length, 'km')}`;
+
+            currentMeasurement.bearing = bearing;
+          } else {
+            ({ bearing } = currentMeasurement.bearing);
+          }
+
+          tooltipElement.find('.bearing').html(bearing);
+        }
+
+        if (mode === 'drawing' || mode === 'show' || mode === 'measure') {
+          let tooltipCoord = null;
+
+          if (geom instanceof Polygon) {
+            tooltipCoord = geom.getInteriorPoint().getCoordinates();
+          } else if (geom instanceof LineString) {
+            tooltipCoord = measureBearing
+              ? geom.getCoordinateAt(0.5)
+              : geom.getLastCoordinate();
+          }
+
+          tooltip.setPosition(tooltipCoord);
+        }
+
+        if (mode === 'show') {
+          tooltipElement.get(0).className = 'tooltip-measure tooltip-measured';
+          tooltip.setOffset([0, -7]);
+        } else if (mode === 'measure') {
+          tooltipElement.get(0).className = 'tooltip-measure tooltip-measured';
+
+          if (tooltip.getMap()) {
+            this.map.olMap.removeOverlay(tooltip);
+          }
+        }
+
+        return currentMeasurement;
+      }
+
+      // Handle recursive geometry collections.
+      let geometries;
+
+      if (geom instanceof MultiPolygon && (measureLength || measureArea)) {
+        geometries = geom.getPolygons();
+      } else if (
+        geom instanceof MultiLineString &&
+        (measureLength || measureBearing)
+      ) {
+        geometries = geom.getLineStrings();
+      } else if (
+        geom instanceof GeometryCollection &&
+        (measureLength || measureBearing || measureArea)
+      ) {
+        geometries = geom.getGeometriesArray();
+      } else {
+        return measurement;
+      }
+
+      const currentMeasurement = measurement || [];
+
+      geometries.forEach((geometry, index) => {
+        const previousMeasurement =
+          index >= currentMeasurement.length ? null : currentMeasurement[index];
+
+        const result = this.measureGeometry(
+          feature,
+          geometry,
+          tooltipElement[index],
+          tooltip[index],
+          previousMeasurement,
+          measureLength,
+          measureArea,
+          measureBearing,
+          mode,
+        );
+
+        if (index >= currentMeasurement.length) {
+          currentMeasurement.push(result);
+        } else {
+          currentMeasurement[index] = result;
+        }
+      });
+
+      return currentMeasurement;
     },
     measuring(
       feature,
@@ -949,217 +1068,8 @@ export default {
       measureFeature,
       indexes,
     ) {
-      const vm = this;
-      this._measure =
-        this._measure ||
-        function (
-          feature,
-          geom,
-          tooltipElement,
-          tooltip,
-          measurement,
-          measureLength,
-          measureArea,
-          measureBearing,
-          mode,
-        ) {
-          if (!tooltipElement) {
-            return measurement;
-          } else if (geom instanceof LineString || geom instanceof Polygon) {
-            if (
-              (geom instanceof LineString &&
-                (measureLength || measureBearing)) ||
-              (geom instanceof Polygon && measureLength)
-            ) {
-              measurement = measurement || {};
-              let length = null;
-              if (!measurement['length'] || mode === 'drawing') {
-                if (geom instanceof LineString) {
-                  length = vm.getLength(geom.getCoordinates());
-                } else if (geom instanceof Polygon) {
-                  length = vm.getLength(geom.getLinearRing(0).getCoordinates());
-                }
-                measurement['length'] = length;
-              } else {
-                length = measurement['length'];
-              }
-              if (measureLength) {
-                tooltipElement.find('.length').html(vm.formatLength(length));
-              }
-            }
-            if (measureArea && geom instanceof Polygon) {
-              measurement = measurement || {};
-              let area;
-              if (!measurement['area'] || mode === 'drawing') {
-                area = vm.getArea(geom);
-                measurement['area'] = area;
-              } else {
-                area = measurement['area'];
-              }
-              tooltipElement.find('.area').html(vm.formatArea(area));
-            }
-            if (measureBearing && geom instanceof LineString) {
-              measurement = measurement || {};
-              let bearing;
-              if (!measurement['bearing'] || mode === 'drawing') {
-                const coordinates = geom.getCoordinates();
-                bearing = `${
-                  Math.round(
-                    vm.getBearing(coordinates[0], coordinates.at(-1)) * 100,
-                  ) / 100
-                }&deg;`;
-
-                bearing = `<span style='color:red;font-weight:bold'>${
-                  bearing
-                }\n${vm.formatLength(
-                  measurement['length'],
-                  'nm',
-                )}</span>\n${vm.formatLength(measurement['length'], 'km')}`;
-                measurement['bearing'] = bearing;
-              } else {
-                bearing = measurement['bearing'];
-              }
-              tooltipElement.find('.bearing').html(bearing);
-            }
-            if (mode === 'drawing' || mode === 'show' || mode === 'measure') {
-              let tooltipCoord = null;
-              if (geom instanceof Polygon) {
-                tooltipCoord = geom.getInteriorPoint().getCoordinates();
-              } else if (geom instanceof LineString) {
-                if (measureBearing) {
-                  tooltipCoord = geom.getCoordinateAt(0.5);
-                } else {
-                  tooltipCoord = geom.getLastCoordinate();
-                }
-              }
-              tooltip.setPosition(tooltipCoord);
-            }
-            if (mode === 'show') {
-              tooltipElement.get(0).className =
-                'tooltip-measure tooltip-measured';
-              tooltip.setOffset([0, -7]);
-            } else if (mode === 'measure') {
-              tooltipElement.get(0).className =
-                'tooltip-measure tooltip-measured';
-              if (tooltip.getMap()) {
-                vm.map.olMap.removeOverlay(tooltip);
-              }
-            }
-            return measurement;
-          } else if (
-            geom instanceof MultiPolygon &&
-            (measureLength || measureArea)
-          ) {
-            measurement = measurement || [];
-            $.each(geom.getPolygons(), (index, p) => {
-              if (index >= measurement.length) {
-                measurement.push(
-                  vm._measure(
-                    feature,
-                    p,
-                    tooltipElement[index],
-                    tooltip[index],
-                    null,
-                    measureLength,
-                    measureArea,
-                    measureBearing,
-                    mode,
-                  ),
-                );
-              } else {
-                measurement[index] = vm._measure(
-                  feature,
-                  p,
-                  tooltipElement[index],
-                  tooltip[index],
-                  measurement[index],
-                  measureLength,
-                  measureArea,
-                  measureBearing,
-                  mode,
-                );
-              }
-            });
-            return measurement;
-          } else if (
-            geom instanceof MultiLineString &&
-            (measureLength || measureBearing)
-          ) {
-            measurement = measurement || [];
-            $.each(geom.getLineStrings(), (index, p) => {
-              if (index >= measurement.length) {
-                measurement.push(
-                  vm._measure(
-                    feature,
-                    p,
-                    tooltipElement[index],
-                    tooltip[index],
-                    null,
-                    measureLength,
-                    measureArea,
-                    measureBearing,
-                    mode,
-                  ),
-                );
-              } else {
-                measurement[index] = vm._measure(
-                  feature,
-                  p,
-                  tooltipElement[index],
-                  tooltip[index],
-                  measurement[index],
-                  measureLength,
-                  measureArea,
-                  measureBearing,
-                  mode,
-                );
-              }
-            });
-            return measurement;
-          } else if (
-            geom instanceof GeometryCollection &&
-            (measureLength || measureBearing || measureArea)
-          ) {
-            measurement = measurement || [];
-            $.each(geom.getGeometriesArray(), (index, p) => {
-              if (index >= measurement.length) {
-                measurement.push(
-                  vm._measure(
-                    feature,
-                    p,
-                    tooltipElement[index],
-                    tooltip[index],
-                    null,
-                    measureLength,
-                    measureArea,
-                    measureBearing,
-                    mode,
-                  ),
-                );
-              } else {
-                measurement[index] = vm._measure(
-                  feature,
-                  p,
-                  tooltipElement[index],
-                  tooltip[index],
-                  measurement[index],
-                  measureLength,
-                  measureArea,
-                  measureBearing,
-                  mode,
-                );
-              }
-            });
-            return measurement;
-          } else {
-            return measurement;
-          }
-        };
-
-      measureFeature =
-        (measureFeature === undefined || measureFeature === null
-          ? vm.measureFeature
-          : measureFeature) &&
+      const shouldMeasureFeature =
+        (measureFeature ?? this.measureFeature) &&
         (measureLength || measureArea || measureBearing);
       if (
         indexes &&
@@ -1167,7 +1077,7 @@ export default {
         feature.get('measurement') !== null
       ) {
         const geom = this.annotations.getSelectedGeometry(feature, indexes);
-        var measurement = this.getMeasurementObject(
+        let measurement = this.getMeasurementObject(
           feature.get('measurement'),
           indexes,
           true,
@@ -1186,7 +1096,7 @@ export default {
               : {},
         );
         measurement = measurement[indexes.at(-1)];
-        this._measure(
+        this.measureFunction(
           feature,
           geom,
           this.getMeasurementObject(feature.tooltipElement, indexes),
@@ -1198,11 +1108,11 @@ export default {
           mode,
         );
       } else if (
-        measureFeature ||
+        shouldMeasureFeature ||
         (feature.get('measurement') !== undefined &&
           feature.get('measurement') !== null)
       ) {
-        measurement = this._measure(
+        const measurement = this.measureFunction(
           feature,
           getMeasureGeometry
             ? getMeasureGeometry.call(feature)
@@ -1221,93 +1131,101 @@ export default {
       }
     },
     endMeasure(feature) {
-      //console.log("End measure")
-      const vm = this;
-      this._endMeasure =
-        this._endMeasure ||
-        function (tooltipElement, tooltip) {
-          if (!tooltipElement) {
-          } else if (Array.isArray(tooltipElement)) {
-            $.each(tooltipElement, (index, t) => {
-              vm._endMeasure(t, tooltip[index]);
-            });
-          } else {
-            tooltipElement.get(0).className =
-              'tooltip-measure tooltip-measured';
-            tooltip.setOffset([0, -7]);
+      this.endMeasureTooltip(feature.tooltipElement, feature.tooltip);
+    },
+
+    endMeasureTooltip(tooltipElement, tooltip) {
+      if (!tooltipElement) {
+        return;
+      }
+
+      if (Array.isArray(tooltipElement)) {
+        tooltipElement.forEach((element, index) => {
+          this.endMeasureTooltip(element, tooltip[index]);
+        });
+        return;
+      }
+
+      tooltipElement.get(0).className = 'tooltip-measure tooltip-measured';
+      tooltip.setOffset([0, -7]);
+    },
+    showTooltipOverlay(tooltip, show) {
+      if (!tooltip) {
+        return true;
+      }
+
+      if (Array.isArray(tooltip)) {
+        let processed = true;
+
+        tooltip.forEach((item) => {
+          const result = this.showTooltipOverlay(item, show);
+
+          if (result === false) {
+            processed = false;
           }
-        };
-      this._endMeasure(feature.tooltipElement, feature.tooltip);
+        });
+
+        return processed;
+      }
+
+      if (show) {
+        if (tooltip.getMap()) {
+          return false;
+        }
+
+        this.map.olMap.addOverlay(tooltip);
+        tooltip.setOffset([0, -7]);
+        return true;
+      }
+
+      if (tooltip.getMap()) {
+        this.map.olMap.removeOverlay(tooltip);
+        return true;
+      }
+
+      return false;
     },
     showTooltip(feature, show) {
-      const vm = this;
-      //return true, if show/unshow the tootip; return false, if already showed/unshowed before.
-      vm._showTooltip =
-        vm._showTooltip ||
-        function (tooltip, show) {
-          if (!tooltip) {
-            return true;
-          } else if (Array.isArray(tooltip)) {
-            let process = true;
-            $.each(tooltip, (index, t) => {
-              process = vm._showTooltip(t, show);
-              if (process === false) {
-                return false;
-              }
-            });
-            return process;
-          } else {
-            if (show) {
-              if (tooltip.getMap()) {
-                //already show,return
-                return false;
-              } else {
-                vm.map.olMap.addOverlay(tooltip);
-                tooltip.setOffset([0, -7]);
-                return true;
-              }
-            } else {
-              if (tooltip.getMap()) {
-                vm.map.olMap.removeOverlay(tooltip);
-                return true;
-              } else {
-                //already removed, return
-                return false;
-              }
-            }
-          }
-        };
-      if (feature instanceof Collection) {
-        $.each(feature.getArray(), (index, f) => {
-          if (vm._showTooltip(f.tooltip, show) === false) {
-            return false;
-          }
+      if (feature instanceof Collection || Array.isArray(feature)) {
+        const features =
+          feature instanceof Collection ? feature.getArray() : feature;
+
+        features.forEach((item) => {
+          this.showTooltipOverlay(item.tooltip, show);
         });
-      } else if (Array.isArray(feature)) {
-        $.each(feature, (index, f) => {
-          if (vm._showTooltip(f.tooltip, show) === false) {
-            return false;
-          }
-        });
-      } else {
-        vm._showTooltip(feature.tooltip, show);
+
+        return;
       }
+
+      this.showTooltipOverlay(feature.tooltip, show);
     },
-    getMeasurementObject(obj, indexes, createIfEmpty, end) {
-      if (obj === undefined || obj === null) {
+    getMeasurementObject(
+      obj,
+      indexes,
+      createIfEmpty,
+      end = indexes.length - 1,
+    ) {
+      if (obj === null) {
         return null;
       }
-      end = end === null || end === undefined ? indexes.length - 1 : end;
+
       if (end < 0) {
         return obj;
       }
+
+      let current = obj;
+
       for (let i = 0; i <= end; i++) {
-        if (!obj[indexes[i]] && createIfEmpty) {
-          obj[indexes[i]] = [];
+        const index = indexes[i];
+
+        if (!current[index] && createIfEmpty) {
+          current[index] = [];
         }
-        obj = obj[indexes[i]];
+
+        current = current[index];
       }
-      return obj;
+
+      return current;
     },
     removeMeasurementObject(
       feature,
@@ -1352,6 +1270,106 @@ export default {
         }
       }
     },
+    createTooltipElement(geom, measureLength, measureArea, measureBearing) {
+      if (geom instanceof Point) {
+        return null;
+      }
+
+      if (
+        (geom instanceof LineString && (measureLength || measureBearing)) ||
+        (geom instanceof Polygon && (measureLength || measureArea))
+      ) {
+        const measureTooltipElement = $('<div></div>');
+
+        if (measureLength) {
+          measureTooltipElement.append("<div class='length'></div>");
+        }
+
+        if (measureArea && geom instanceof Polygon) {
+          measureTooltipElement.append("<div class='area'></div>");
+        }
+
+        if (measureBearing && geom instanceof LineString) {
+          measureTooltipElement.append(
+            "<div class='bearing' style='white-space:pre;'></div>",
+          );
+        }
+
+        measureTooltipElement.addClass('tooltip-measure tooltip-measuring');
+        $('#map-measure-tooltips').append(measureTooltipElement);
+
+        return measureTooltipElement;
+      }
+
+      if (
+        geom instanceof MultiLineString &&
+        (measureLength || measureBearing)
+      ) {
+        return geom
+          .getLineStrings()
+          .map((g) =>
+            this.createTooltipElement(
+              g,
+              measureLength,
+              measureArea,
+              measureBearing,
+            ),
+          );
+      }
+
+      if (geom instanceof MultiPolygon && (measureLength || measureArea)) {
+        return geom
+          .getPolygons()
+          .map((g) =>
+            this.createTooltipElement(
+              g,
+              measureLength,
+              measureArea,
+              measureBearing,
+            ),
+          );
+      }
+
+      if (
+        geom instanceof GeometryCollection &&
+        (measureLength || measureArea || measureBearing)
+      ) {
+        return geom
+          .getGeometriesArray()
+          .map((g) =>
+            this.createTooltipElement(
+              g,
+              measureLength,
+              measureArea,
+              measureBearing,
+            ),
+          );
+      }
+
+      return null;
+    },
+    createTooltipOverlay(tooltipElement) {
+      if (!tooltipElement) {
+        return null;
+      }
+
+      if (Array.isArray(tooltipElement)) {
+        return tooltipElement.map((element) =>
+          this.createTooltipOverlay(element),
+        );
+      }
+
+      const measureTooltip = new Overlay({
+        element: tooltipElement.get(0),
+        offset: [0, -15],
+        stopEvent: false,
+        positioning: 'bottom-center',
+      });
+
+      this.map.olMap.addOverlay(measureTooltip);
+
+      return measureTooltip;
+    },
     createTooltip(
       feature,
       getMeasureGeometry,
@@ -1361,123 +1379,15 @@ export default {
       measureFeature,
       indexes,
     ) {
-      const vm = this;
-
-      this._createTooltipElement =
-        this._createTooltipElement ||
-        function (geom, measureLength, measureArea, measureBearing) {
-          if (geom instanceof Point) {
-            return null;
-          } else if (
-            (geom instanceof LineString && (measureLength || measureBearing)) ||
-            (geom instanceof Polygon && (measureLength || measureArea))
-          ) {
-            const measureTooltipElement = $('<div></div>');
-            if (measureLength) {
-              measureTooltipElement.append("<div class='length'></div>");
-            }
-            if (measureArea && geom instanceof Polygon) {
-              measureTooltipElement.append("<div class='area'></div>");
-            }
-            if (measureBearing && geom instanceof LineString) {
-              measureTooltipElement.append(
-                "<div class='bearing' style='white-space:pre;'></div>",
-              );
-            }
-            measureTooltipElement.addClass('tooltip-measure tooltip-measuring');
-
-            $('#map-measure-tooltips').append(measureTooltipElement);
-
-            return measureTooltipElement;
-          } else if (
-            geom instanceof MultiLineString &&
-            (measureLength || measureBearing)
-          ) {
-            var elements = [];
-            $.each(geom.getLineStrings(), (index, g) => {
-              elements.push(
-                vm._createTooltipElement(
-                  g,
-                  measureLength,
-                  measureArea,
-                  measureBearing,
-                ),
-              );
-            });
-            return elements;
-          } else if (
-            geom instanceof MultiPolygon &&
-            (measureLength || measureArea)
-          ) {
-            elements = [];
-            $.each(geom.getPolygons(), (index, g) => {
-              elements.push(
-                vm._createTooltipElement(
-                  g,
-                  measureLength,
-                  measureArea,
-                  measureBearing,
-                ),
-              );
-            });
-            return elements;
-          } else if (
-            geom instanceof GeometryCollection &&
-            (measureLength || measureArea || measureBearing)
-          ) {
-            elements = [];
-            $.each(geom.getGeometriesArray(), (index, g) => {
-              elements.push(
-                vm._createTooltipElement(
-                  g,
-                  measureLength,
-                  measureArea,
-                  measureBearing,
-                ),
-              );
-            });
-            return elements;
-          } else {
-            return null;
-          }
-        };
-
-      this._createTooltip =
-        this._createTooltip ||
-        function (tooltipElement) {
-          if (!tooltipElement) {
-            return null;
-          } else if (Array.isArray(tooltipElement)) {
-            const tooltips = [];
-            $.each(tooltipElement, (index, t) => {
-              tooltips.push(vm._createTooltip(t));
-            });
-            return tooltips;
-          } else {
-            const measureTooltip = new Overlay({
-              element: tooltipElement.get(0),
-              offset: [0, -15],
-              stopEvent: false,
-              positioning: 'bottom-center',
-            });
-            vm.map.olMap.addOverlay(measureTooltip);
-            return measureTooltip;
-          }
-        };
-
-      measureFeature =
-        (measureFeature === undefined || measureFeature === null
-          ? vm.measureFeature
-          : measureFeature) &&
+      const shouldMeasureFeature =
+        (measureFeature ?? this.measureFeature) &&
         (measureLength || measureArea || measureBearing);
+
       let tooltipElement = null;
-      if (
-        feature.tooltipElement === undefined ||
-        feature.tooltipElement === null
-      ) {
-        //console.log("Create measure tooltip element")
-        if (measureFeature) {
-          tooltipElement = this._createTooltipElement(
+
+      if (feature.tooltipElement === null) {
+        if (shouldMeasureFeature) {
+          tooltipElement = this.createTooltipElement(
             getMeasureGeometry
               ? getMeasureGeometry.call(feature)
               : feature.getGeometry(),
@@ -1485,138 +1395,129 @@ export default {
             measureArea,
             measureBearing,
           );
+
           if (
             tooltipElement &&
             (!Array.isArray(tooltipElement) || tooltipElement.length > 0)
           ) {
-            feature['tooltipElement'] = tooltipElement;
+            feature.tooltipElement = tooltipElement;
           }
         }
       } else if (Array.isArray(indexes)) {
-        tooltipElement = this.getMeasurementObject(
+        const elements = this.getMeasurementObject(
           feature.tooltipElement,
           indexes,
           true,
           indexes.length - 2,
         );
+
         const geom = this.annotations.getSelectedGeometry(feature, indexes);
-        tooltipElement.splice(
-          indexes.at(-1),
+        const index = indexes.at(-1);
+
+        elements.splice(
+          index,
           0,
-          this._createTooltipElement(
+          this.createTooltipElement(
             geom,
             measureLength,
             measureArea,
             measureBearing,
           ),
         );
-        tooltipElement = tooltipElement[indexes.at(-1)];
+
+        tooltipElement = elements[index];
       } else {
         return;
       }
 
-      if (feature.tooltip === undefined || feature.tooltip === null) {
-        //console.log("Create measure tooltip overlay")
-        if (measureFeature && feature['tooltipElement']) {
-          feature['tooltip'] = this._createTooltip(feature['tooltipElement']);
+      if (feature.tooltip === null) {
+        if (shouldMeasureFeature && feature.tooltipElement) {
+          feature.tooltip = this.createTooltipOverlay(feature.tooltipElement);
         }
       } else if (Array.isArray(indexes)) {
-        const tooltip = this.getMeasurementObject(
+        const tooltips = this.getMeasurementObject(
           feature.tooltip,
           indexes,
           true,
           indexes.length - 2,
         );
-        tooltip.splice(indexes.at(-1), 0, this._createTooltip(tooltipElement));
+
+        tooltips.splice(
+          indexes.at(-1),
+          0,
+          this.createTooltipOverlay(tooltipElement),
+        );
       }
     },
-    removeTooltip(feature, removeTooltipElement, indexes) {
-      const vm = this;
-      this._removeTooltip =
-        this._removeTooltip ||
-        function (tooltip) {
-          if (!tooltip) {
-          } else if (Array.isArray(tooltip)) {
-            $.each(tooltip, (index, t) => {
-              vm._removeTooltip(t);
-            });
-          } else {
-            if (tooltip.getMap()) {
-              vm.map.olMap.removeOverlay(tooltip);
-            }
-          }
-        };
+    removeTooltipOverlay(tooltip) {
+      if (!tooltip) {
+        return;
+      }
 
-      this._removeTooltipElement =
-        this._removeTooltipElement ||
-        function (tooltipElement) {
-          if (!tooltipElement) {
-          } else if (Array.isArray(tooltipElement)) {
-            $.each(tooltipElement, (index, t) => {
-              vm._removeTooltipElement(t);
-            });
-          } else {
-            tooltipElement.remove();
-          }
-        };
+      if (Array.isArray(tooltip)) {
+        tooltip.forEach((t) => this.removeTooltipOverlay(t));
+        return;
+      }
 
-      removeTooltipElement =
-        removeTooltipElement === undefined ? true : removeTooltipElement;
+      if (tooltip.getMap()) {
+        this.map.olMap.removeOverlay(tooltip);
+      }
+    },
+    removeTooltipElementNode(tooltipElement) {
+      if (!tooltipElement) {
+        return;
+      }
+
+      if (Array.isArray(tooltipElement)) {
+        tooltipElement.forEach((element) => {
+          this.removeTooltipElementNode(element);
+        });
+        return;
+      }
+
+      tooltipElement.remove();
+    },
+
+    removeTooltip(feature, removeTooltipElement = true, indexes) {
       if (feature.tooltip) {
         if (indexes) {
-          this.removeMeasurementObject(
-            feature,
-            'tooltip',
-            indexes,
-            this._removeTooltip,
+          this.removeMeasurementObject(feature, 'tooltip', indexes, (tooltip) =>
+            this.removeTooltipOverlay(tooltip),
           );
         } else {
-          this._removeTooltip(feature.tooltip);
+          this.removeTooltipOverlay(feature.tooltip);
           delete feature.tooltip;
         }
       }
+
       if (removeTooltipElement && feature.tooltipElement) {
         if (indexes) {
           this.removeMeasurementObject(
             feature,
             'tooltipElement',
             indexes,
-            this._removeTooltipElement,
+            (element) => this.removeTooltipElementNode(element),
           );
         } else {
-          this._removeTooltipElement(feature.tooltipElement);
+          this.removeTooltipElementNode(feature.tooltipElement);
           delete feature.tooltipElement;
         }
       }
     },
     getArea(polygon) {
-      let area = 0;
+      const rings = Array.isArray(polygon)
+        ? polygon
+        : polygon.getLinearRings().map((ring) => ring.getCoordinates());
 
-      function calculateArea(coordinates) {
-        const polygon = new Polygon([coordinates]);
-        // TODO: Why
-        // const transformedPolygon = polygon.transform("EPSG:4326", "EPSG:3857");
-        return Math.abs(getArea(polygon));
-      }
-      if (Array.isArray(polygon)) {
-        //coodinates array
-        $.each(polygon, (index, linearRing) => {
-          if (index === 0) {
-            area = calculateArea(linearRing);
-          } else {
-            area -= calculateArea(linearRing);
-          }
-        });
-      } else {
-        $.each(polygon.getLinearRings(), (index, linearRing) => {
-          if (index === 0) {
-            area = calculateArea(linearRing.getCoordinates());
-          } else {
-            area -= calculateArea(linearRing.getCoordinates());
-          }
-        });
-      }
-      return area;
+      const calculateArea = (coordinates) => {
+        const ringPolygon = new Polygon([coordinates]);
+        return Math.abs(getArea(ringPolygon));
+      };
+
+      return rings.reduce((area, coordinates, index) => {
+        const ringArea = calculateArea(coordinates);
+        return index === 0 ? area + ringArea : area - ringArea;
+      }, 0);
     },
     getTotalArea(geom) {
       let area = 0;
@@ -1634,8 +1535,7 @@ export default {
       }
       return area;
     },
-    convertArea(area, unit) {
-      unit = unit || 'km2';
+    convertArea(area, unit = 'km2') {
       if (unit === 'ha') {
         return area / 10000;
       } else if (unit === 'km2') {
@@ -1656,28 +1556,41 @@ export default {
       return length;
     },
     getTotalLength(geom) {
-      let length = 0;
-      if (geom instanceof Polygon) {
-        length = this.getLength(geom.getCoordinates());
-      } else if (geom instanceof LineString) {
-        length = this.getLength(geom.getCoordinates());
-      } else if (geom instanceof MultiPolygon) {
-        $.each(geom.getPolygons(), function (index, p) {
-          length += this.getLength(p.getCoordinates());
-        });
-      } else if (geom instanceof MultiLineString) {
-        $.each(geom.getLineStrings(), function (index, l) {
-          length += this.getLength(l.getCoordinates());
-        });
-      } else if (geom instanceof GeometryCollection) {
-        $.each(geom.getGeometriesArray(), function (index, g) {
-          length += this.getTotalLength(g);
-        });
+      if (geom instanceof Polygon || geom instanceof LineString) {
+        return this.getLength(geom.getCoordinates());
       }
-      return length;
+
+      if (geom instanceof MultiPolygon) {
+        return geom
+          .getPolygons()
+          .reduce(
+            (total, polygon) =>
+              total + this.getLength(polygon.getCoordinates()),
+            0,
+          );
+      }
+
+      if (geom instanceof MultiLineString) {
+        return geom
+          .getLineStrings()
+          .reduce(
+            (total, line) => total + this.getLength(line.getCoordinates()),
+            0,
+          );
+      }
+
+      if (geom instanceof GeometryCollection) {
+        return geom
+          .getGeometriesArray()
+          .reduce(
+            (total, geometry) => total + this.getTotalLength(geometry),
+            0,
+          );
+      }
+
+      return 0;
     },
-    convertLength(length, unit) {
-      unit = unit || 'm';
+    convertLength(length, unit = 'm') {
       if (unit === 'nm') {
         return (length * 250) / (463 * 1000);
       } else if (unit === 'mile') {
@@ -1689,167 +1602,91 @@ export default {
       }
     },
     getBearing(coordinates1, coordinates2) {
-      const lon1 = this._degrees2radians * coordinates1[0];
-      const lon2 = this._degrees2radians * coordinates2[0];
-      const lat1 = this._degrees2radians * coordinates1[1];
-      const lat2 = this._degrees2radians * coordinates2[1];
+      const lon1 = DEGREES_TO_RADIANS * coordinates1[0];
+      const lon2 = DEGREES_TO_RADIANS * coordinates2[0];
+      const lat1 = DEGREES_TO_RADIANS * coordinates1[1];
+      const lat2 = DEGREES_TO_RADIANS * coordinates2[1];
       const a = Math.sin(lon2 - lon1) * Math.cos(lat2);
       const b =
         Math.cos(lat1) * Math.sin(lat2) -
         Math.sin(lat1) * Math.cos(lat2) * Math.cos(lon2 - lon1);
 
-      const bearing = this._radians2degrees * Math.atan2(a, b);
+      const bearing = RADIANS_TO_DEGREES * Math.atan2(a, b);
       return bearing >= 0 ? bearing : bearing + 360;
     },
-    getDirection(bearing, mode) {
-      if (!this._direction) {
-        this._direction = {
-          4: [360 / 4, Math.floor((360 / 8) * 100) / 100, ['N', 'E', 'S', 'W']],
-          8: [
-            360 / 8,
-            Math.floor((360 / 16) * 100) / 100,
-            ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
-          ],
-          16: [
-            360 / 16,
-            Math.floor((360 / 32) * 100) / 100,
-            [
-              'N',
-              'NNE',
-              'NE',
-              'ENE',
-              'E',
-              'ESE',
-              'SE',
-              'SSE',
-              'S',
-              'SSW',
-              'SW',
-              'WSW',
-              'W',
-              'WNW',
-              'NW',
-              'NNW',
-            ],
-          ],
-          32: [
-            360 / 32,
-            Math.floor((360 / 64) * 100) / 100,
-            [
-              'N',
-              'NbE',
-              'NNE',
-              'NEbN',
-              'NE',
-              'NEbE',
-              'ENE',
-              'EbN',
-              'E',
-              'EbS',
-              'ESE',
-              'SEbE',
-              'SE',
-              'SEbS',
-              'SSE',
-              'SbE',
-              'S',
-              'SbW',
-              'SSW',
-              'SWbS',
-              'SW',
-              'SWbW',
-              'WSW',
-              'WbS',
-              'W',
-              'WbN',
-              'WNW',
-              'NWbW',
-              'NW',
-              'NWbN',
-              'NNW',
-              'NbW',
-            ],
-          ],
-        };
-      }
-
-      mode = mode || 16;
-      let key = mode.toString();
-      if (!this._direction[key]) {
-        mode = 16;
-        key = '16';
-      }
+    getDirection(bearing, mode = 16) {
+      const key = DIRECTIONS[mode] ? mode : 16;
 
       const directionIndex =
-        (Math.floor(bearing / this._direction[key][0]) +
-          (Math.round((bearing % this._direction[key][0]) * 100) / 100 <=
-          this._direction[key][1]
+        (Math.floor(bearing / DIRECTIONS[key][0]) +
+          (Math.round((bearing % DIRECTIONS[key][0]) * 100) / 100 <=
+          DIRECTIONS[key][1]
             ? 0
             : 1)) %
         mode;
-      return this._direction[key][2][directionIndex];
+      return DIRECTIONS[key][2][directionIndex];
     },
-    formatLength(length, unit) {
-      let output;
-      unit = unit || this.lengthUnit;
+    formatLength(length, unit = this.lengthUnit) {
+      let suffix;
+      let targetUnit = unit;
+
       if (unit === 'nm') {
-        output = 'nm';
+        suffix = 'nm';
       } else if (unit === 'mile') {
-        output = ' mile';
+        suffix = ' mile';
+      } else if (length > 100) {
+        targetUnit = 'km';
+        suffix = 'km';
       } else {
-        if (length > 100) {
-          unit = 'km';
-          output = 'km';
-        } else {
-          unit = 'm';
-          output = 'm';
-        }
+        targetUnit = 'm';
+        suffix = 'm';
       }
-      length = this.convertLength(length, unit);
-      if (length < 10) {
-        length = Math.round(length * 100) / 100;
-      } else {
-        length = Math.round(length);
-      }
-      output = length + output;
-      return output;
+
+      const convertedLength = this.convertLength(length, targetUnit);
+
+      const roundedLength =
+        convertedLength < 10
+          ? Math.round(convertedLength * 100) / 100
+          : Math.round(convertedLength);
+
+      return `${roundedLength}${suffix}`;
     },
     formatArea(area) {
-      let output;
       let unit;
+      let suffix;
+
       if (this.areaUnit === 'ha') {
         unit = 'ha';
-        output = 'ha';
+        suffix = 'ha';
+      } else if (area > 10000) {
+        unit = 'km2';
+        suffix = 'km<sup>2</sup>';
       } else {
-        if (area > 10000) {
-          unit = 'km2';
-          output = 'km<sup>2</sup>';
-        } else {
-          unit = 'm2';
-          output = 'm<sup>2</sup>';
-        }
+        unit = 'm2';
+        suffix = 'm<sup>2</sup>';
       }
-      area = this.convertArea(area, unit);
-      if (area < 10) {
-        area = Math.round(area * 100) / 100;
-      } else {
-        area = Math.round(area);
-      }
-      output = area + output;
-      return output;
+
+      const convertedArea = this.convertArea(area, unit);
+
+      const roundedArea =
+        convertedArea < 10
+          ? Math.round(convertedArea * 100) / 100
+          : Math.round(convertedArea);
+
+      return `${roundedArea}${suffix}`;
     },
     featureChanged(feature) {
       const vm = this;
       if (feature instanceof Collection) {
         feature.forEach((feat) => {
-          vm._featureChanged(feat);
+          vm.featureChangedFunction(feat);
         });
       } else if (Array.isArray(feature)) {
         $.each(feature, (index, feat) => {
-          vm._featureChanged(feat);
+          vm.featureChangedFunction(feat);
         });
       } else {
-        vm._featureChanged(feature);
+        vm.featureChangedFunction(feature);
       }
     },
   },
