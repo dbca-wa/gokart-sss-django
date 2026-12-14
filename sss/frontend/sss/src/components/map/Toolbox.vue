@@ -255,6 +255,7 @@ export default {
         });
       });
       this.toolboxInitialised = true;
+      vm.map.enableControl('toolbox', true);
     },
     inToolbox(component) {
       return (
