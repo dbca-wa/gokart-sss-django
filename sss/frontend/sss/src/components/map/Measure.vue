@@ -260,6 +260,8 @@ export default {
         }
       });
     },
+    // TODO: Verify geometryChangeHandler cleanup when switching
+    // measurement tools during functional testing.
     measureType(newVal, oldVal) {
       if (newVal === '') {
         //switchoff
