@@ -208,7 +208,12 @@
             <div class="small-12">
               <p>
                 <b>DISCLAIMER:</b> The {{ env.departmentName }} does not
-                guarantee...
+                guarantee that this map is without flaw of any kind and
+                disclaims all liability for any error, or loss or other
+                consequence which may arise from relying on any information
+                depicted. Apart from any use permitted under the Copyright Act,
+                no part of this map may be reproduced by any process without the
+                written permission of the authors. Crown copyright reserved.
               </p>
             </div>
           </div>
