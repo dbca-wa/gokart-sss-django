@@ -26,7 +26,7 @@
             <div class="switch tiny">
               <input
                 id="toggleOverviewMap"
-                v-model="settings.overviewMap"
+                v-model="settings.showOverviewMap"
                 class="switch-input"
                 type="checkbox"
               />
@@ -322,7 +322,7 @@ export default {
         this.debouncedSaveState();
       },
     },
-    mapReady: {
+    olMapReady: {
       immediate: true,
       handler(ready) {
         if (ready && !this.mapElementsInitialised) {
@@ -333,7 +333,7 @@ export default {
     'settings.showRightHandTools'(show) {
       this.applyRightHandTools(show);
     },
-    'settings.overviewMap'(newValue) {
+    'settings.showOverviewMap'(newValue) {
       this.showOverviewMap(newValue);
     },
     showHints() {
@@ -361,7 +361,6 @@ export default {
       }
     }, 500),
     initialiseMapElements() {
-      this.showOverviewMap(this.settings.overviewMap);
       this.applyRightHandTools(this.settings.showRightHandTools);
       this.mapElementsInitialised = true;
     },
@@ -371,7 +370,7 @@ export default {
       }
 
       const excluded = [
-        'overviewMap',
+        'showOverviewMap',
         'fullScreen',
         'search',
         'mousePosition',
@@ -396,9 +395,9 @@ export default {
         return;
       }
       if (show) {
-        map.getControl?.('overviewMap')?.setCollapsed(false);
+        map.getControl?.('showOverviewMap')?.setCollapsed(false);
       }
-      map.enableControl?.('overviewMap', show);
+      map.enableControl?.('showOverviewMap', show);
     },
     enableUndo(enable) {
       this.configuredUndoLimit = enable

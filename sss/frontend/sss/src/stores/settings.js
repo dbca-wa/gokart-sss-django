@@ -15,7 +15,7 @@ export const useSettingsStore = defineStore('settings', {
         snapToFixedScale: true,
       },
 
-      overviewMap: true,
+      showOverviewMap: true,
       hoverInfo: false,
       resourceLabels: true,
       resourceDirections: true,
