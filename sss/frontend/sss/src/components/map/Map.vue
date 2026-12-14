@@ -3807,13 +3807,10 @@ export default {
 <style>
 .ol-custom-overviewmap,
 .ol-custom-overviewmap.ol-uncollapsible {
-  position: absolute;
-  width: fit-content;
   bottom: 0;
+  left: auto;
   right: 0;
   top: auto;
-  left: auto;
-  margin: 0;
 }
 
 .ol-custom-overviewmap:not(.ol-collapsed) {
@@ -3826,34 +3823,36 @@ export default {
   height: 150px;
 }
 
+.ol-control.ol-custom-overviewmap .ol-overviewmap-map {
+  width: 300px;
+  height: 150px;
+}
+
 .ol-custom-overviewmap .ol-overviewmap-box {
   border: 2px solid red;
 }
 
-.ol-custom-overviewmap > button {
-  position: absolute;
-  top: 1px;
-  right: 1px;
+.ol-custom-overviewmap:not(.ol-collapsed) button {
   bottom: auto;
   left: auto;
-  padding: 4px 8px 4px 8px;
-  margin: 1px;
-  border-radius: 4px;
-  font-size: 18px;
-  font-weight: bold;
-  line-height: 1;
+  right: 1px;
+  top: 1px;
+  color: #fff;
 }
 
-.ol-custom-overviewmap.ol-collapsed .ol-overviewmap-map {
-  display: none;
+.ol-custom-overviewmap button span,
+.ol-custom-overviewmap button:hover span,
+.ol-custom-overviewmap button:focus span {
+  color: #fff;
 }
 
-.ol-custom-overviewmap.ol-collapsed {
+.ol-control.ol-overviewmap.ol-custom-overviewmap {
+  position: absolute;
   width: fit-content;
-}
-
-.ol-custom-overviewmap.ol-collapsed > button {
-  position: static;
+  top: auto;
+  left: auto;
+  bottom: 0;
+  right: 0;
 }
 
 .ol-full-screen {
@@ -3862,11 +3861,8 @@ export default {
   right: 0.5em;
 }
 
-.ol-full-screen button {
-  color: white;
-  background-color: rgba(0, 60, 136, 0.5);
-  border-radius: 4px;
-  font-size: 18px;
-  font-weight: bold;
+.ol-control.ol-full-screen button,
+.ol-control.ol-full-screen button .fa {
+  color: #fff;
 }
 </style>
