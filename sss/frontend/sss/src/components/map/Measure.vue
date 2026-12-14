@@ -32,6 +32,8 @@ import { getDistance, getArea } from 'ol/sphere';
 
 import { transform } from 'ol/proj';
 
+import { unByKey } from 'ol/Observable.js';
+
 const DEGREES_TO_RADIANS = Math.PI / 180;
 const RADIANS_TO_DEGREES = 180 / Math.PI;
 
@@ -42,7 +44,66 @@ const DIRECTIONS = {
     Math.floor((360 / 16) * 100) / 100,
     ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
   ],
-  // Keep existing 16 and 32 definitions unchanged.
+  16: [
+    360 / 16,
+    Math.floor((360 / 32) * 100) / 100,
+    [
+      'N',
+      'NNE',
+      'NE',
+      'ENE',
+      'E',
+      'ESE',
+      'SE',
+      'SSE',
+      'S',
+      'SSW',
+      'SW',
+      'WSW',
+      'W',
+      'WNW',
+      'NW',
+      'NNW',
+    ],
+  ],
+  32: [
+    360 / 32,
+    Math.floor((360 / 64) * 100) / 100,
+    [
+      'N',
+      'NbE',
+      'NNE',
+      'NEbN',
+      'NE',
+      'NEbE',
+      'ENE',
+      'EbN',
+      'E',
+      'EbS',
+      'ESE',
+      'SEbE',
+      'SE',
+      'SEbS',
+      'SSE',
+      'SbE',
+      'S',
+      'SbW',
+      'SSW',
+      'SWbS',
+      'SW',
+      'SWbW',
+      'WSW',
+      'WbS',
+      'W',
+      'WbN',
+      'WNW',
+      'NWbW',
+      'NW',
+      'NWbN',
+      'NNW',
+      'NbW',
+    ],
+  ],
 };
 
 import { useActiveStore } from '@/stores/active';
@@ -50,8 +111,6 @@ import { useSettingsStore } from '@/stores/settings';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useLoadingStore } from '@/stores/loading';
 import { useMapStore } from '@/stores/map';
-import { useCatalogueStore } from '@/stores/catalogue';
-import { useFeatureDetailStore } from '@/stores/featureDetail';
 import { useMeasureStore } from '@/stores/measure';
 
 /**
@@ -86,16 +145,9 @@ export default {
       measureLayers: [],
       features: null,
       drawingFeature: null,
-      createTooltipElementFunction: null,
-      measureFunction: null,
       clearFeatureMeasurementFunction: null,
-      createTooltipFunction: null,
       remeasureFeatureFunction: null,
-      endMeasureFunction: null,
-      removeTooltipElementFunction: null,
       featureChangedFunction: null,
-      removeTooltipFunction: null,
-      showTooltipFunction: null,
       changeOpacityHandlerFunction: null,
       geometryChangeHandler: null,
       overlay: null,
@@ -110,26 +162,14 @@ export default {
       lengthUnit: (store) => store.settings.lengthUnit,
       measureFeature: (store) => store.settings.measureFeature,
     }),
-    settings() {
-      return useSettingsStore();
-    },
     loading() {
       return useLoadingStore();
-    },
-    mapReady() {
-      return useMapStore().ready;
     },
     map() {
       return useMapStore().component;
     },
     active() {
       return useActiveStore().component;
-    },
-    featuredetail() {
-      return useFeatureDetailStore()?.component;
-    },
-    catalogue() {
-      return useCatalogueStore();
     },
     annotationsReady() {
       return useAnnotationsStore().ready;
@@ -157,33 +197,8 @@ export default {
     showClear() {
       return this.measureType !== '' && this.features.getLength();
     },
-    isMeasureLength() {
-      return this.measureType === 'MeasureLength';
-    },
-    isMeasureArea() {
-      return this.measureType === 'MeasureArea';
-    },
-    isMeasureBearing() {
-      return this.measureType === 'MeasureBearing';
-    },
   },
   watch: {
-    mapReady: {
-      immediate: true,
-      handler(ready) {
-        if (ready) {
-          this.initialiseMeasureMapEvents();
-        }
-      },
-    },
-    annotationsReady: {
-      immediate: true,
-      handler(ready) {
-        if (ready) {
-          this.initialiseMeasureToolEvents();
-        }
-      },
-    },
     measureReady: {
       immediate: true,
       handler(ready) {
@@ -341,15 +356,28 @@ export default {
         style: vm.style,
       });
 
-      const drawendHandler = function (ev) {
-        vm.endMeasure(ev.feature);
+      const cleanupDrawing = () => {
+        console.log('cleanupDrawing called');
+
+        if (vm.geometryChangeHandler) {
+          unByKey(vm.geometryChangeHandler);
+          vm.geometryChangeHandler = null;
+        }
+
         vm.drawingFeature = null;
       };
+
+      const drawendHandler = (ev) => {
+        vm.endMeasure(ev.feature);
+        cleanupDrawing();
+      };
+
       measureLengthInter.on(
         'drawstart',
         vm.startMeasureFunc(true, false, false),
       );
       measureLengthInter.on('drawend', drawendHandler);
+      measureLengthInter.on('drawabort', cleanupDrawing);
 
       const measureLength = {
         name: 'MeasureLength',
@@ -379,6 +407,7 @@ export default {
         vm.startMeasureFunc(false, false, true),
       );
       measureBearingInter.on('drawend', drawendHandler);
+      measureBearingInter.on('drawabort', cleanupDrawing);
 
       const measureBearing = {
         name: 'MeasureBearing',
@@ -401,6 +430,7 @@ export default {
       });
       measureAreaInter.on('drawstart', vm.startMeasureFunc(true, true, false));
       measureAreaInter.on('drawend', drawendHandler);
+      measureAreaInter.on('drawabort', cleanupDrawing);
 
       const measureArea = {
         name: 'MeasureArea',
@@ -525,8 +555,6 @@ export default {
         vm.removeTooltip(ev.feature, true);
         ev.feature.unset('measurement', true);
       };
-
-      vm.annotations.tools.push(measureArea);
     },
     initialiseMeasureMapEvents() {
       const vm = this;
@@ -673,12 +701,14 @@ export default {
       const [layerId, features, measureEnabled, listeners] = resolvedLayer;
 
       if (!enable) {
-        if (listeners.features_remove) {
-          delete listeners.features_remove;
+        if (listeners.featuresRemove) {
+          unByKey(listeners.featuresRemove);
+          delete listeners.featuresRemove;
         }
 
-        if (listeners.features_add) {
-          delete listeners.features_add;
+        if (listeners.featuresAdd) {
+          unByKey(listeners.featuresAdd);
+          delete listeners.featuresAdd;
         }
 
         this.showTooltip(features, false);
@@ -686,7 +716,7 @@ export default {
       }
 
       // Register feature removal listener.
-      listeners.features_remove ||= features.on('remove', (ev) => {
+      listeners.featuresRemove ||= features.on('remove', (ev) => {
         const feature = ev.element;
 
         if (feature.tooltip) {
@@ -695,7 +725,7 @@ export default {
       });
 
       // Register feature addition listener.
-      listeners.features_add ||= features.on('add', (ev) => {
+      listeners.featuresAdd ||= features.on('add', (ev) => {
         if (!this.map.getMapLayer(layerId)) {
           return;
         }
@@ -877,10 +907,11 @@ export default {
     },
     startMeasureFunc(measureLength, measureArea, measureBearing) {
       return (evt) => {
-        this.drawingFeature = evt.feature;
+        const { feature } = evt;
+        this.drawingFeature = feature;
 
         this.createTooltip(
-          this.drawingFeature,
+          feature,
           null,
           measureLength,
           measureArea,
@@ -888,19 +919,22 @@ export default {
           true,
         );
 
-        this.geometryChangeHandler = this.drawingFeature
-          .getGeometry()
-          .on('change', () => {
-            this.measuring(
-              this.drawingFeature,
-              null,
-              measureLength,
-              measureArea,
-              measureBearing,
-              'drawing',
-              true,
-            );
-          });
+        if (this.geometryChangeHandler) {
+          unByKey(this.geometryChangeHandler);
+          this.geometryChangeHandler = null;
+        }
+
+        this.geometryChangeHandler = feature.getGeometry().on('change', () => {
+          this.measuring(
+            feature,
+            null,
+            measureLength,
+            measureArea,
+            measureBearing,
+            'drawing',
+            true,
+          );
+        });
       };
     },
     measureGeometry(
@@ -936,7 +970,7 @@ export default {
 
             currentMeasurement.length = length;
           } else {
-            ({ length } = currentMeasurement.length);
+            ({ length } = currentMeasurement);
           }
 
           if (measureLength) {
@@ -951,7 +985,7 @@ export default {
             area = this.getArea(geom);
             currentMeasurement.area = area;
           } else {
-            ({ area } = currentMeasurement.area);
+            ({ area } = currentMeasurement);
           }
 
           tooltipElement.find('.area').html(this.formatArea(area));
@@ -978,7 +1012,7 @@ export default {
 
             currentMeasurement.bearing = bearing;
           } else {
-            ({ bearing } = currentMeasurement.bearing);
+            ({ bearing } = currentMeasurement);
           }
 
           tooltipElement.find('.bearing').html(bearing);
@@ -1096,7 +1130,7 @@ export default {
               : {},
         );
         measurement = measurement[indexes.at(-1)];
-        this.measureFunction(
+        this.measureGeometry(
           feature,
           geom,
           this.getMeasurementObject(feature.tooltipElement, indexes),
@@ -1112,7 +1146,7 @@ export default {
         (feature.get('measurement') !== undefined &&
           feature.get('measurement') !== null)
       ) {
-        const measurement = this.measureFunction(
+        const measurement = this.measureGeometry(
           feature,
           getMeasureGeometry
             ? getMeasureGeometry.call(feature)
@@ -1155,17 +1189,13 @@ export default {
       }
 
       if (Array.isArray(tooltip)) {
-        let processed = true;
-
-        tooltip.forEach((item) => {
-          const result = this.showTooltipOverlay(item, show);
-
-          if (result === false) {
-            processed = false;
+        for (const item of tooltip) {
+          if (this.showTooltipOverlay(item, show) === false) {
+            return false;
           }
-        });
+        }
 
-        return processed;
+        return true;
       }
 
       if (show) {
@@ -1199,23 +1229,16 @@ export default {
 
       this.showTooltipOverlay(feature.tooltip, show);
     },
-    getMeasurementObject(
-      obj,
-      indexes,
-      createIfEmpty,
-      end = indexes.length - 1,
-    ) {
-      if (obj === null) {
+    getMeasurementObject(obj, indexes, createIfEmpty, end) {
+      if (obj === null || obj === undefined) {
         return null;
       }
 
-      if (end < 0) {
-        return obj;
-      }
+      const lastIndex = end ?? indexes.length - 1;
 
       let current = obj;
 
-      for (let i = 0; i <= end; i++) {
+      for (let i = 0; i <= lastIndex; i++) {
         const index = indexes[i];
 
         if (!current[index] && createIfEmpty) {
@@ -1385,7 +1408,10 @@ export default {
 
       let tooltipElement = null;
 
-      if (feature.tooltipElement === null) {
+      if (
+        feature.tooltipElement === null ||
+        feature.tooltipElement === undefined
+      ) {
         if (shouldMeasureFeature) {
           tooltipElement = this.createTooltipElement(
             getMeasureGeometry
@@ -1430,7 +1456,7 @@ export default {
         return;
       }
 
-      if (feature.tooltip === null) {
+      if (feature.tooltip === null || feature.tooltip === undefined) {
         if (shouldMeasureFeature && feature.tooltipElement) {
           feature.tooltip = this.createTooltipOverlay(feature.tooltipElement);
         }
@@ -1556,7 +1582,11 @@ export default {
       return length;
     },
     getTotalLength(geom) {
-      if (geom instanceof Polygon || geom instanceof LineString) {
+      if (geom instanceof Polygon) {
+        return this.getLength(geom.getLinearRing(0).getCoordinates());
+      }
+
+      if (geom instanceof LineString) {
         return this.getLength(geom.getCoordinates());
       }
 
@@ -1565,7 +1595,7 @@ export default {
           .getPolygons()
           .reduce(
             (total, polygon) =>
-              total + this.getLength(polygon.getCoordinates()),
+              total + this.getLength(polygon.getLinearRing(0).getCoordinates()),
             0,
           );
       }
@@ -1623,7 +1653,7 @@ export default {
           DIRECTIONS[key][1]
             ? 0
             : 1)) %
-        mode;
+        key;
       return DIRECTIONS[key][2][directionIndex];
     },
     formatLength(length, unit = this.lengthUnit) {
