@@ -263,7 +263,6 @@ import { useSettingsStore } from '@/stores/settings';
 import { useStateStore } from '@/stores/state';
 import { useMapStore } from '@/stores/map';
 import { useUserStore } from '@/stores/user';
-import { useInfoStore } from '@/stores/info';
 import { useExportStore } from '@/stores/export';
 import { useAnnotationsStore } from '@/stores/annotations';
 import { useSystemSettingStore } from '@/stores/systemSetting';
@@ -275,7 +274,6 @@ export default {
   data() {
     return {
       aboutSvg,
-      settingStatus: null,
       configuredUndoLimit: 0,
       mapElementsInitialised: false,
       env,
@@ -285,17 +283,9 @@ export default {
     appInfo() {
       return appInfo;
     },
-
-    // Maps stores to `this`
     ...mapWritableState(useSettingsStore, ['settings']),
     ...mapState(useUserStore, ['whoami']),
-    ...mapState(useMapStore, { mapReady: 'ready' }),
     ...mapState(useStateStore, ['showHints']),
-
-    // Store references for sub-components/tools
-    infoStore() {
-      return useInfoStore();
-    },
     exportComponent() {
       return useExportStore().component;
     },
