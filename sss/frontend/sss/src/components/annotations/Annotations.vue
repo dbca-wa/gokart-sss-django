@@ -230,12 +230,17 @@
 <script>
 // TODO: This component requires a full variable scope check (const/let/var) and refactoring to ES6 syntax.
 // It is currently using a mix of ES5 and ES6 syntax, which can lead to confusion and potential bugs.
+import { markRaw } from 'vue';
+
+import { mapState } from 'pinia';
+
 import { debounce } from 'lodash-es';
 
 import {
   importSpatialFileTypes,
   importSpatialFileTypeDesc,
 } from '@/config/appData';
+import { DPMM } from '@/config/appData';
 
 import EventType from 'ol/events/EventType';
 
@@ -259,6 +264,8 @@ import DragBox from 'ol/interaction/DragBox';
 import Select from 'ol/interaction/Select';
 import Interaction from 'ol/interaction/Interaction';
 import Modify from 'ol/interaction/Modify';
+
+import BaseEvent from 'ol/events/Event.js';
 
 import Style from 'ol/style/Style';
 import Icon from 'ol/style/Icon';
@@ -292,6 +299,8 @@ import {
   lineString,
 } from '@turf/turf';
 
+import { featureCollection } from '@turf/helpers';
+
 import gkDrawinglogs from './DrawingLogs.vue';
 
 const noteOffset = 0;
@@ -320,18 +329,107 @@ import { useMeasureStore } from '@/stores/measure';
 import { useStateStore } from '@/stores/state';
 import { useSearchStore } from '@/stores/search';
 import { useCatalogueStore } from '@/stores/catalogue';
+import { useLayoutStore } from '@/stores/layout.js';
+import { useUserStore } from '@/stores/user.js';
+
+const NOTE = {
+  style: 'general',
+  text: 'Sector: \nChannel: \nCommander: ',
+  colour: '#000000',
+};
+
+const COLOURS = [
+  ['red', '#cc0000'],
+  ['orange', '#f57900'],
+  ['yellow', '#edd400'],
+  ['green', '#73d216'],
+  ['blue', '#3465a4'],
+  ['violet', '#75507b'],
+  ['brown', '#8f5902'],
+  ['grey', '#555753'],
+  ['black', '#000000'],
+];
+
+const POINT_SHAPES = [
+  // point image url, point title, [border colur,filling colour]
+  [
+    symbols['../../assets/symbols/points/circle.svg'],
+    'Circle',
+    [null, '#000000'],
+  ],
+  [
+    symbols['../../assets/symbols/points/square.svg'],
+    'Square',
+    [null, '#000000'],
+  ],
+  [
+    symbols['../../assets/symbols/points/triangle.svg'],
+    'Triangle',
+    [null, '#000000'],
+  ],
+  [symbols['../../assets/symbols/points/star.svg'], 'Star', [null, '#000000']],
+  [symbols['../../assets/symbols/points/plus.svg'], 'Plus', [null, '#000000']],
+  [
+    symbols['../../assets/symbols/points/minus.svg'],
+    'Minus',
+    [null, '#000000'],
+  ],
+  [
+    symbols['../../assets/symbols/points/Fire_Advice.svg'],
+    'FireAdvice',
+    ['#000000', '#000000'],
+  ],
+];
+
+/**
+ * @typedef {Interaction & {
+ * events?: Record<string, boolean>
+ * }} CustomInteraction
+ */
+
+/**
+ * @typedef {Feature & {
+ *   geometryRevision?: number
+ * }} CustomFeature
+ */
+
+/**
+ * @typedef {Draw & {
+ *   events?: Record<string, boolean>,
+ *   drawing?: boolean,
+ *   setMulti?: (multi: boolean) => void
+ * }} CustomDraw
+ */
+
+/**
+ * @typedef {Select & {
+ *   setMulti?: (multi: boolean) => void
+ * }} CustomSelect
+ */
+
+/**
+ * @typedef {DragBox & {
+ *   setMulti?: (multi: boolean) => void
+ * }} CustomDragBox
+ */
+
+/**
+ * @typedef {Object} PrintStatus
+ * @property {number} dpmm
+ * @property {import('ol/interaction/Interaction').default[]} interactions
+ * @property {string[]} controls
+ * @property {number} jobs
+ * @property {Object} oldLayout
+ * @property {Object} layout
+ * @property {Object} overviewMap
+ * @property {Date | null} startTime
+ * @property {Date | null} endTime
+ */
 
 export default {
   store: {
-    dpmm: 'dpmm',
-    drawingSequence: 'drawingSequence',
     whoami: 'whoami',
-    activeMenu: 'activeMenu',
-    activeSubmenu: 'activeSubmenu',
     hints: 'hints',
-    screenHeight: 'layout.screenHeight',
-    hintsHeight: 'layout.hintsHeight',
-    leftPanelHeadHeight: 'layout.leftPanelHeadHeight',
   },
   components: { gkDrawinglogs },
   setup() {
@@ -354,81 +452,62 @@ export default {
       tool: {},
       tools: [],
       annotationTools: [],
-      features: new Collection(),
+      features: markRaw(new Collection()),
       selectedFeatures: new Collection(),
       // array of layers that are selectable
       selectable: [],
       featureOverlay: {},
       annotationsfile: '',
-      note: {
-        style: 'general',
-        text: 'Sector: \nChannel: \nCommander: ',
-        colour: '#000000',
-      },
+      note: NOTE,
       notes: {},
       size: 2,
       colour: '#000000',
-      colours: [
-        ['red', '#cc0000'],
-        ['orange', '#f57900'],
-        ['yellow', '#edd400'],
-        ['green', '#73d216'],
-        ['blue', '#3465a4'],
-        ['violet', '#75507b'],
-        ['brown', '#8f5902'],
-        ['grey', '#555753'],
-        ['black', '#000000'],
-      ],
+      colours: COLOURS,
       advanced: false,
       tints: {},
-      pointShapes: [
-        // point image url, point title, [border colur,filling colour]
-        [
-          symbols['../../assets/symbols/points/circle.svg'],
-          'Circle',
-          [null, '#000000'],
-        ],
-        [
-          symbols['../../assets/symbols/points/square.svg'],
-          'Square',
-          [null, '#000000'],
-        ],
-        [
-          symbols['../../assets/symbols/points/triangle.svg'],
-          'Triangle',
-          [null, '#000000'],
-        ],
-        [
-          symbols['../../assets/symbols/points/star.svg'],
-          'Star',
-          [null, '#000000'],
-        ],
-        [
-          symbols['../../assets/symbols/points/plus.svg'],
-          'Plus',
-          [null, '#000000'],
-        ],
-        [
-          symbols['../../assets/symbols/points/minus.svg'],
-          'Minus',
-          [null, '#000000'],
-        ],
-        [
-          symbols['../../assets/symbols/points/Fire_Advice.svg'],
-          'FireAdvice',
-          ['#000000', '#000000'],
-        ],
-      ],
+      pointShapes: POINT_SHAPES,
       shape: null,
       toolRevision: 1,
       currentToolValue: {},
       toolStatus: {},
+      printStatus: /** @type {PrintStatus} */ ({
+        oldLayout: {},
+        layout: {},
+        overviewMap: {},
+        jobs: 0,
+        dpmm: 0,
+        interactions: [],
+        controls: [],
+        startTime: null,
+        endTime: null,
+      }),
       pointShapesMap: {},
       annotationStatus: null,
       debouncedRotateAll: null,
+      cachedSelectedFeatures: {},
+      featuresForSelection: null,
+      listenerForSelection: null,
+      sourceForSelection: null,
+      isGeometryInPolygonFunction: null,
+      styleForSelection: null,
+      overlayForSelection: null,
+      deleteSelectedFunction: null,
+      selecting: false,
     };
   },
   computed: {
+    ...mapState(useLayoutStore, [
+      'screenHeight',
+      'leftPanelHeadHeight',
+      'hintsHeight',
+    ]),
+    ...mapState(useStateStore, [
+      'activeMenu',
+      'activeSubmenu',
+      'drawingSequence',
+      'annotations',
+    ]),
+    ...mapState(useUserStore, ['whoami']),
     mapReady() {
       return useMapStore().ready;
     },
@@ -444,7 +523,7 @@ export default {
     mapAndCatalogueReady() {
       return this.mapReady && this.catalogueReady;
     },
-    export() {
+    exportComponent() {
       return useExportStore().component;
     },
     active() {
@@ -640,7 +719,7 @@ export default {
     },
     getSelectedFeatures(menu, submenu) {
       const key = submenu ? `${menu}.${submenu}` : menu;
-      let selectedFeatures = this._cachedSelectedFeatures?.[key];
+      let selectedFeatures = this.cachedSelectedFeatures?.[key];
 
       if (selectedFeatures) {
         return selectedFeatures;
@@ -650,8 +729,8 @@ export default {
 
       selectedFeatures = new Collection();
 
-      this._cachedSelectedFeatures = this._cachedSelectedFeatures || {};
-      this._cachedSelectedFeatures[key] = selectedFeatures;
+      this.cachedSelectedFeatures = this.cachedSelectedFeatures || {};
+      this.cachedSelectedFeatures[key] = selectedFeatures;
 
       // add/remove selected property
       selectedFeatures.on('add', (ev) => {
@@ -689,35 +768,44 @@ export default {
       });
     },
     importAnnotations() {
-      if (this.$refs.annotationsfile.files.length === 0) {
+      const annotationsFileRef = this.$refs.annotationsfile;
+
+      if (!(annotationsFileRef instanceof HTMLInputElement)) {
+        throw new TypeError(
+          'Expected annotationsFileRef to be an HTMLInputElement',
+        );
+      }
+
+      if (!annotationsFileRef.files?.length) {
         return;
       }
       const vm = this;
-      const [file] = this.$refs.annotationsfile.files;
+      const [file] = annotationsFileRef.files;
 
-      this.$refs.annotationsfile.value = null;
-      this.export.importVector(file, (features, fileFormat) => {
+      annotationsFileRef.value = '';
+      this.exportComponent.importVector(file, (features, fileFormat) => {
         const ignoredFeatures = [];
         let f = null;
         if (fileFormat === 'gpx') {
           //gpx file
           for (let i = features.length - 1; i >= 0; i--) {
             const feature = features[i];
-            if (feature.getGeometry() instanceof Point) {
+            const geometry = feature.getGeometry();
+            if (geometry instanceof Point) {
               //feature.set('toolName','Spot Fire')
               ignoredFeatures.push(feature);
               features.splice(i, 1);
-            } else if (feature.getGeometry() instanceof LineString) {
+            } else if (geometry instanceof LineString) {
               vm.map.clearFeatureProperties(feature);
-              const coordinates = feature.getGeometry().getCoordinates();
+              const coordinates = geometry.getCoordinates();
               coordinates.push(coordinates[0]);
               feature.setGeometry(new Polygon([coordinates]));
               feature.set('toolName', 'Fire Boundary');
-            } else if (feature.getGeometry() instanceof MultiLineString) {
+            } else if (geometry instanceof MultiLineString) {
               //convert each linstring in MultiLineString as a fire boundary
               vm.map.clearFeatureProperties(feature);
               features.splice(i, 1);
-              const geom = feature.getGeometry();
+              const geom = geometry;
               let coordinates = null;
               $.each(geom.getLineStrings(), (index, linestring) => {
                 f = feature.clone();
@@ -736,48 +824,47 @@ export default {
           //geo json file
           for (let i = features.length - 1; i >= 0; i--) {
             const feature = features[i];
+            const geometry = feature.getGeometry();
             if (!vm.getTool(feature.get('toolName'))) {
               // external feature.
-              if (feature.getGeometry() instanceof Point) {
+              if (geometry instanceof Point) {
                 vm.map.clearFeatureProperties(feature);
                 feature.set('toolName', 'Custom Point', true);
-                feature.set('shape', vm.annotations.pointShapes[0][1], true);
+                feature.set('shape', vm.pointShapes[0][1], true);
                 feature.set('colour', '#000000', true);
-              } else if (feature.getGeometry() instanceof LineString) {
+              } else if (geometry instanceof LineString) {
                 vm.map.clearFeatureProperties(feature);
                 feature.set('toolName', 'Custom Line', true);
                 feature.set('size', 2, true);
                 feature.set('colour', '#000000', true);
-              } else if (feature.getGeometry() instanceof Polygon) {
+              } else if (geometry instanceof Polygon) {
                 vm.map.clearFeatureProperties(feature);
                 feature.set('toolName', 'Custom Area', true);
                 feature.set('size', 2, true);
                 feature.set('colour', '#000000', true);
               } else if (
-                feature.getGeometry() instanceof MultiPoint ||
-                feature.getGeometry() instanceof MultiLineString ||
-                feature.getGeometry() instanceof MultiPolygon ||
-                feature.getGeometry() instanceof GeometryCollection
+                geometry instanceof MultiPoint ||
+                geometry instanceof MultiLineString ||
+                geometry instanceof MultiPolygon ||
+                geometry instanceof GeometryCollection
               ) {
                 //remove the MultiPoint feature
                 features.splice(i, 1);
                 //split the gemoetry collection into mutiple features
                 let geometries = null;
-                if (feature.getGeometry() instanceof MultiPoint) {
-                  geometries = feature.getGeometry().getPoints();
-                } else if (feature.getGeometry() instanceof MultiLineString) {
-                  geometries = feature.getGeometry().getLineStrings();
-                } else if (feature.getGeometry() instanceof MultiPolygon) {
-                  geometries = feature.getGeometry().getPolygons();
-                } else if (
-                  feature.getGeometry() instanceof GeometryCollection
-                ) {
-                  geometries = feature.getGeometry().getGeometries();
+                if (geometry instanceof MultiPoint) {
+                  geometries = geometry.getPoints();
+                } else if (geometry instanceof MultiLineString) {
+                  geometries = geometry.getLineStrings();
+                } else if (geometry instanceof MultiPolygon) {
+                  geometries = geometry.getPolygons();
+                } else if (geometry instanceof GeometryCollection) {
+                  geometries = geometry.getGeometries();
                 }
 
                 //split MultiPoint to multiple point feature
-                $.each(geometries, (index, geometry) => {
-                  f = new Feature({ geometry });
+                $.each(geometries, (_, individualGeometry) => {
+                  f = new Feature({ individualGeometry });
                   features.splice(i, 0, f);
                   i += 1;
                 });
@@ -806,11 +893,15 @@ export default {
       });
     },
     downloadAnnotations(fmt) {
-      this.export.exportVector(this.features.getArray(), 'annotations', fmt);
+      this.exportComponent.exportVector(
+        this.features.getArray(),
+        'annotations',
+        fmt,
+      );
     },
     getPerpendicular(coords) {
       // find the nearest Polygon or lineString in the annotations layer
-      const nearestFeature = this.annotations.featureOverlay
+      const nearestFeature = this.featureOverlay
         .getSource()
         .getClosestFeatureToCoordinate(coords, (feat) => {
           const geom = feat.getGeometry();
@@ -859,8 +950,8 @@ export default {
         pixelTolerance: options?.pixelTolerance ?? 16,
       });
 
-      inter.on('addtomap', function () {
-        this.setActive(true);
+      inter.addEventListener('addtomap', () => {
+        inter.setActive(true);
       });
 
       return inter;
@@ -868,14 +959,17 @@ export default {
     linestringDrawFactory(options) {
       const vm = this;
       return function (tool) {
-        const draw = new Draw(
-          $.extend(
-            {
-              type: 'LineString',
-              features: (tool && tool.features) || vm.features,
-            },
-            (options && options.drawOptions) || {},
-          ),
+        /** @type {CustomDraw} */
+        const draw = /** @type {CustomDraw} */ (
+          new Draw(
+            $.extend(
+              {
+                type: 'LineString',
+                features: (tool && tool.features) || vm.features,
+              },
+              (options && options.drawOptions) || {},
+            ),
+          )
         );
         draw.on('drawend', (ev) => {
           // set parameters
@@ -887,8 +981,8 @@ export default {
           ev.feature.set('createTime', Date.now());
         });
 
-        draw.on('addtomap', function () {
-          this.setActive(true);
+        draw.addEventListener('addtomap', () => {
+          draw.setActive(true);
         });
 
         draw.events = (options && options.events) || {};
@@ -898,7 +992,8 @@ export default {
     polygonDrawFactory(options) {
       const vm = this;
       return function (tool) {
-        const draw = new Draw(
+        /** @type {CustomDraw} */
+        const draw = /** @type {CustomDraw} */ new Draw(
           $.extend(
             {
               type: 'Polygon',
@@ -915,9 +1010,9 @@ export default {
         }
 
         draw.drawing = false;
-        draw.on('addtomap', function () {
-          this.setActive(true);
-          this.drawing = false;
+        draw.addEventListener('addtomap', () => {
+          draw.setActive(true);
+          draw.drawing = false;
         });
 
         draw.on('drawstart', function (ev) {
@@ -976,8 +1071,8 @@ export default {
         );
 
         // map.addInteraction(draw);
-        draw.on('addtomap', function () {
-          this.setActive(true);
+        draw.addEventListener('addtomap', () => {
+          draw.setActive(true);
         });
 
         draw.on('drawend', (ev) => {
@@ -990,7 +1085,13 @@ export default {
           //ev.feature.set('shape',vm.shape)
           ev.feature.set('createTime', Date.now());
           if (tool.perpendicular) {
-            const coords = ev.feature.getGeometry().getCoordinates();
+            const geometry = ev.feature.getGeometry();
+
+            if (!(geometry instanceof Point)) {
+              return;
+            }
+
+            const coords = geometry.getCoordinates();
             ev.feature.set('rotation', vm.getPerpendicular(coords));
           }
         });
@@ -1022,8 +1123,8 @@ export default {
           };
         })();
 
-        translateInter.on('addtomap', function () {
-          this.setActive(true);
+        translateInter.addEventListener('addtomap', () => {
+          translateInter.setActive(true);
         });
 
         translateInter.on('translating', function () {
@@ -1057,9 +1158,17 @@ export default {
             $.each(ev.features.getArray(), (index, f) => {
               const featureTool = vm.getTool(f.get('toolName'));
               if (featureTool?.perpendicular) {
+                const geometry = f.getGeometry();
+
+                if (!(geometry instanceof Point)) {
+                  throw new TypeError(
+                    'Expected Point geometry for perpendicular rotation',
+                  );
+                }
+
                 f.set(
                   'rotation',
-                  vm.getPerpendicular(f.getGeometry().getCoordinates()),
+                  vm.getPerpendicular(geometry.getCoordinates()),
                 );
               }
             });
@@ -1070,13 +1179,13 @@ export default {
     },
     polygonSelectInterFactory(options) {
       const vm = this;
-      if (!vm._features4Selection) {
-        vm._features4Selection = new Collection();
-        vm._listener4Selection = null;
-        vm._source4Selection = new VectorSource({
-          features: vm._features4Selection,
+      if (!vm.featuresForSelection) {
+        vm.featuresForSelection = new Collection();
+        vm.listenerForSelection = null;
+        vm.sourceForSelection = new VectorSource({
+          features: vm.featuresForSelection,
         });
-        vm._style4Selection = new Style({
+        vm.styleForSelection = new Style({
           fill: new Fill({
             color: 'rgba(0,0,0, 0.25)',
           }),
@@ -1086,50 +1195,52 @@ export default {
             width: 2,
           }),
         });
-        vm._overlay4Selection = new VectorLayer({
-          source: vm._source4Selection,
-          style: vm._style4Selection,
+        vm.overlayForSelection = new VectorLayer({
+          source: vm.sourceForSelection,
+          style: vm.styleForSelection,
         });
-        vm._isGeometryInPolygon = function (geometry, turfPolygon) {
+        vm.isGeometryInPolygonFunction = function (geometry, turfPolygon) {
           let isSelected = false;
           if (geometry instanceof GeometryCollection) {
             $.each(geometry.getGeometries(), (index, geom) => {
-              if (vm._isGeometryInPolygon(geom, turfPolygon)) {
+              if (vm.isGeometryInPolygonFunction(geom, turfPolygon)) {
                 isSelected = true;
                 return false;
               }
             });
           } else if (geometry instanceof MultiPolygon) {
             $.each(geometry.getPolygons(), (index, geom) => {
-              if (vm._isGeometryInPolygon(geom, turfPolygon)) {
+              if (vm.isGeometryInPolygonFunction(geom, turfPolygon)) {
                 isSelected = true;
                 return false;
               }
             });
           } else if (geometry instanceof MultiLineString) {
             $.each(geometry.getLineStrings(), (index, geom) => {
-              if (vm._isGeometryInPolygon(geom, turfPolygon)) {
+              if (vm.isGeometryInPolygonFunction(geom, turfPolygon)) {
                 isSelected = true;
                 return false;
               }
             });
           } else if (geometry instanceof MultiPoint) {
             $.each(geometry.getPoints(), (index, geom) => {
-              if (vm._isGeometryInPolygon(geom, turfPolygon)) {
+              if (vm.isGeometryInPolygonFunction(geom, turfPolygon)) {
                 isSelected = true;
                 return false;
               }
             });
           } else if (geometry instanceof Polygon) {
-            isSelected = intersect(
-              polygon(geometry.getCoordinates()),
-              turfPolygon,
-            );
+            isSelected =
+              intersect(
+                featureCollection([
+                  polygon(geometry.getCoordinates()),
+                  turfPolygon,
+                ]),
+              ) !== null;
           } else if (geometry instanceof LineString) {
-            isSelected = lineIntersect(
-              lineString(geometry.getCoordinates()),
-              turfPolygon,
-            );
+            isSelected =
+              lineIntersect(lineString(geometry.getCoordinates()), turfPolygon)
+                .features.length > 0;
           } else if (geometry instanceof Point) {
             isSelected = booleanPointInPolygon(
               point(geometry.getCoordinates()),
@@ -1143,50 +1254,63 @@ export default {
       }
       return function (tool) {
         const selectedFeatures_ = (tool && tool.selectedFeatures) || null;
-        const drawInter = new Draw({
-          source: vm._source4Selection,
-          type: 'Polygon',
-          style: vm._style4Selection,
-          stopClick: true,
-          minPoints: 3,
-          freehandCondition(mapBrowserEvent) {
-            //ctrl and shift key
-            const { originalEvent } = mapBrowserEvent;
-            const isMac = navigator.platform.toUpperCase().includes('MAC');
-            return (
-              (!vm.toolStatus['selectTool'] ||
-                vm.toolStatus['selectTool'] === this) &&
-              !originalEvent.altKey &&
-              (isMac ? originalEvent.metaKey : originalEvent.ctrlKey) &&
-              originalEvent.shiftKey
-            );
-          },
-          condition: platformModifierKeyOnly,
+        /** @type {CustomDraw} */
+        const drawInter = /** @type {CustomDraw} */ (
+          new Draw({
+            source: vm.sourceForSelection,
+            type: 'Polygon',
+            style: vm.styleForSelection,
+            stopClick: true,
+            minPoints: 3,
+            freehandCondition(mapBrowserEvent) {
+              //ctrl and shift key
+              const { originalEvent } = mapBrowserEvent;
+              const isMac = navigator.platform.toUpperCase().includes('MAC');
+              return (
+                (!vm.toolStatus['selectTool'] ||
+                  vm.toolStatus['selectTool'] === this) &&
+                !originalEvent.altKey &&
+                (isMac ? originalEvent.metaKey : originalEvent.ctrlKey) &&
+                originalEvent.shiftKey
+              );
+            },
+            condition: platformModifierKeyOnly,
+          })
+        );
+
+        // TODO: Confirm the replacement books below achieve functional testing parity
+        // drawInter.startDrawing_ = (function () {
+        //   const _func = drawInter.startDrawing_;
+        //   return function (event) {
+        //     vm.toolStatus['selectTool'] = this;
+        //     _func.call(this, event);
+        //   };
+        // })();
+
+        // drawInter.abortDrawing_ = (function () {
+        //   const _func = drawInter.abortDrawing_;
+        //   return function () {
+        //     const result = _func.call(this);
+        //     vm.toolStatus['selectTool'] = null;
+        //     return result;
+        //   };
+        // })();
+
+        drawInter.on('drawstart', () => {
+          vm.toolStatus['selectTool'] = drawInter;
         });
 
-        drawInter.startDrawing_ = (function () {
-          const _func = drawInter.startDrawing_;
-          return function (event) {
-            vm.toolStatus['selectTool'] = this;
-            _func.call(this, event);
-          };
-        })();
-
-        drawInter.abortDrawing_ = (function () {
-          const _func = drawInter.abortDrawing_;
-          return function () {
-            const result = _func.call(this);
-            vm.toolStatus['selectTool'] = null;
-            return result;
-          };
-        })();
+        drawInter.on('drawabort', () => {
+          vm.toolStatus['selectTool'] = drawInter;
+        });
 
         drawInter.on('drawend', function () {
-          vm._overlay4Selection.setMap(vm.map.olMap);
-          // if (vm._listener4Selection) {
-          //     vm._features4Selection.unByKey(vm._listener4Selection)
+          vm.toolStatus['selectTool'] = null;
+          vm.overlayForSelection.setMap(vm.map.olMap);
+          // if (vm.listenerForSelection) {
+          //     vm.featuresForSelection.unByKey(vm.listenerForSelection)
           // }
-          vm._listener4Selection = vm._features4Selection.on(
+          vm.listenerForSelection = vm.featuresForSelection.on(
             'add',
             function (ev) {
               const selectedFeatures = selectedFeatures_ || vm.selectedFeatures;
@@ -1211,7 +1335,7 @@ export default {
                         }
                         if (!feature.get('note')) {
                           if (
-                            !vm._isGeometryInPolygon(
+                            !vm.isGeometryInPolygonFunction(
                               feature.getGeometry(),
                               turfPolygon,
                             )
@@ -1246,7 +1370,7 @@ export default {
                           return true;
                         }
                         if (
-                          !vm._isGeometryInPolygon(
+                          !vm.isGeometryInPolygonFunction(
                             feature.getGeometry(),
                             turfPolygon,
                           )
@@ -1266,23 +1390,25 @@ export default {
                   options.listeners.selected(selectedFeatures);
                 }
                 setTimeout(() => {
-                  vm._features4Selection.clear();
+                  vm.featuresForSelection.clear();
                 }, 100);
               } catch {
                 setTimeout(() => {
-                  vm._features4Selection.clear();
+                  vm.featuresForSelection.clear();
                 }, 10);
               }
             },
           );
           this.setActive(true);
         });
-        drawInter.on('removefrommap', () => {
-          vm._overlay4Selection.setMap(null);
-          if (vm._listener4Selection) {
-            vm._features4Selection.unByKey(vm._listener4Selection);
+        drawInter.addEventListener('removefrommap', () => {
+          vm.overlayForSelection.setMap(null);
+
+          if (vm.listenerForSelection) {
+            vm.featuresForSelection.unByKey(vm.listenerForSelection);
           }
         });
+
         drawInter.setMulti = function (multi) {
           this.multi_ = multi;
         };
@@ -1295,6 +1421,7 @@ export default {
       return function (tool) {
         const selectedFeatures_ = (tool && tool.selectedFeatures) || null;
         // allow dragbox selection of features
+        /** @type {CustomDragBox} */
         const dragSelectInter = new DragBox({
           condition(ev) {
             return (
@@ -1316,8 +1443,8 @@ export default {
           },
         });
         // modify selectedFeatures after dragging a box
-        dragSelectInter.on('addtomap', function () {
-          this.setActive(true);
+        dragSelectInter.addEventListener('addtomap', () => {
+          dragSelectInter.setActive(true);
         });
 
         dragSelectInter.on('boxend', function (event) {
@@ -1455,103 +1582,116 @@ export default {
       }
 
       const geom = this.getSelectedGeometry(f, indexes, indexes.length - 2);
-      if (geom) {
-        const deleteIndex = indexes.at(-1);
-        if (geom instanceof GeometryCollection) {
-          if (deleteIndex < geom.getGeometriesArray().length) {
-            geom.getGeometriesArray().splice(deleteIndex, 1);
-            geom.setGeometriesArray(geom.getGeometriesArray());
-            delete f['selectedIndex'];
-            interaction.dispatchEvent(
-              this.map.createEvent(interaction, 'deletefeaturegeometry', {
-                feature: f,
-                indexes,
-              }),
-            );
-            f.getGeometry().changed();
-          }
-        } else if (
-          geom instanceof MultiPolygon ||
-          geom instanceof MultiPoint ||
-          geom instanceof MultiLineString
-        ) {
+      if (!geom) {
+        return;
+      }
+
+      const deleteIndex = indexes.at(-1);
+
+      if (geom instanceof GeometryCollection) {
+        if (deleteIndex >= geom.getGeometriesArray().length) {
+          return null;
+        }
+
+        geom.getGeometriesArray().splice(deleteIndex, 1);
+        geom.setGeometriesArray(geom.getGeometriesArray());
+      } else if (
+        geom instanceof MultiPolygon ||
+        geom instanceof MultiPoint ||
+        geom instanceof MultiLineString
+      ) {
+        // Narrow the geometry before retrieving its coordinates.
+        if (geom instanceof MultiPolygon) {
           const coordinates = geom.getCoordinates();
-          if (deleteIndex < coordinates.length) {
-            coordinates.splice(deleteIndex, 1);
-            geom.setCoordinates(coordinates);
-            delete f['selectedIndex'];
-            interaction.dispatchEvent(
-              this.map.createEvent(interaction, 'deletefeaturegeometry', {
-                feature: f,
-                indexes,
-              }),
-            );
-            f.getGeometry().changed();
-          } else {
+          if (deleteIndex >= coordinates.length) {
             return null;
           }
+          coordinates.splice(deleteIndex, 1);
+          geom.setCoordinates(coordinates);
+        } else if (geom instanceof MultiPoint) {
+          const coordinates = geom.getCoordinates();
+          if (deleteIndex >= coordinates.length) {
+            return null;
+          }
+          coordinates.splice(deleteIndex, 1);
+          geom.setCoordinates(coordinates);
+        } else if (geom instanceof MultiLineString) {
+          const coordinates = geom.getCoordinates();
+          if (deleteIndex >= coordinates.length) {
+            return null;
+          }
+          coordinates.splice(deleteIndex, 1);
+          geom.setCoordinates(coordinates);
         }
+      } else {
+        return;
       }
+
+      delete f['selectedIndex'];
+
+      interaction.dispatchEvent(
+        this.map.createEvent(interaction, 'deletefeaturegeometry', {
+          feature: f,
+          indexes,
+        }),
+      );
+
+      f.getGeometry().changed();
     },
     getSelectedGeometryIndex(geom, mapBrowserEvent) {
-      const vm = this;
-      let indexes = null;
       if (geom instanceof GeometryCollection) {
-        $.each(geom.getGeometriesArray(), (index, g) => {
+        const geometries = geom.getGeometriesArray();
+
+        for (const [index, g] of geometries.entries()) {
           if (
             g instanceof MultiPoint ||
             g instanceof MultiLineString ||
             g instanceof MultiPolygon ||
             g instanceof GeometryCollection
           ) {
-            indexes = vm.getSelectedGeometryIndex(g, mapBrowserEvent);
+            const indexes = this.getSelectedGeometryIndex(g, mapBrowserEvent);
+
             if (indexes) {
-              indexes.splice(0, 0, index);
-              return false;
+              return [index, ...indexes];
             }
-          } else {
-            if (vm.isGeometrySelected(g, mapBrowserEvent)) {
-              indexes = [index];
-              return false;
-            }
+          } else if (this.isGeometrySelected(g, mapBrowserEvent)) {
+            return [index];
           }
-        });
-      } else if (geom instanceof MultiPolygon) {
-        $.each(geom.getPolygons(), (index, g) => {
-          if (vm.isGeometrySelected(g, mapBrowserEvent)) {
-            indexes = [index];
-            return false;
+        }
+      } else if (
+        geom instanceof MultiPolygon ||
+        geom instanceof MultiPoint ||
+        geom instanceof MultiLineString
+      ) {
+        const geometries =
+          geom instanceof MultiPolygon
+            ? geom.getPolygons()
+            : geom instanceof MultiPoint
+              ? geom.getPoints()
+              : geom.getLineStrings();
+
+        for (const [index, g] of geometries.entries()) {
+          if (this.isGeometrySelected(g, mapBrowserEvent)) {
+            return [index];
           }
-        });
-      } else if (geom instanceof MultiPoint) {
-        $.each(geom.getPoints(), (index, g) => {
-          if (vm.isGeometrySelected(g, mapBrowserEvent)) {
-            indexes = [index];
-            return false;
-          }
-        });
-      } else if (geom instanceof MultiLineString) {
-        $.each(geom.getLineStrings(), (index, g) => {
-          if (vm.isGeometrySelected(g, mapBrowserEvent)) {
-            indexes = [index];
-            return false;
-          }
-        });
+        }
       } else {
         return false;
       }
-      return indexes;
+
+      return null;
     },
     selectInterFactory(options) {
       const vm = this;
       return function () {
         const { selectedFeatures } = vm;
         // allow selecting multiple features by clicking
+        /** @type {CustomSelect} */
         const selectInter = new Select({
           layers(layer) {
             return vm.selectable.includes(layer);
           },
-          features: selectedFeatures,
+          features: /** @type {Collection<Feature>} */ (selectedFeatures),
           condition:
             (options && options.condition) ||
             function (ev) {
@@ -1565,8 +1705,8 @@ export default {
             },
         });
 
-        selectInter.on('addtomap', function () {
-          this.setActive(true);
+        selectInter.addEventListener('addtomap', () => {
+          selectInter.setActive(true);
         });
 
         selectInter.on('select', (ev) => {
@@ -1635,8 +1775,8 @@ export default {
     keyboardInterFactory(options) {
       const vm = this;
       // OpenLayers3 hook for keyboard input
-      vm._deleteSelected =
-        vm._deleteSelected ||
+      vm.deleteSelectedFunction =
+        vm.deleteSelectedFunction ||
         function (features, selectedFeatures) {
           if (vm.tool.selectMode === 'feature') {
             selectedFeatures.forEach((feature) => {
@@ -1651,67 +1791,69 @@ export default {
         };
 
       return function (tool) {
-        const keyboardInter = new Interaction({
-          handleEvent(mapBrowserEvent) {
-            let stopEvent = false;
-            const keyEvent = mapBrowserEvent.originalEvent;
+        const keyboardInter = /** @type {CustomInteraction} */ (
+          new Interaction({
+            handleEvent(mapBrowserEvent) {
+              if (
+                mapBrowserEvent.type !== EventType.KEYDOWN ||
+                !(mapBrowserEvent.originalEvent instanceof KeyboardEvent)
+              ) {
+                return true;
+              }
 
-            if (mapBrowserEvent.type === EventType.KEYDOWN) {
-              switch (keyEvent.keyCode) {
-                case 65: // a
-                  if (
-                    !options ||
-                    options.selectEnabled === undefined ||
-                    options.selectEnabled
-                  ) {
-                    if (keyEvent.ctrlKey) {
-                      vm.selectAll(
-                        (tool && tool.features) || vm.features,
-                        (tool && tool.selectedFeatures) || vm.selectedFeatures,
-                      );
-                      stopEvent = true;
-                    }
+              const keyEvent = mapBrowserEvent.originalEvent;
+              const features = tool?.features || vm.features;
+              const selectedFeatures =
+                tool?.selectedFeatures || vm.selectedFeatures;
+
+              let stopEvent = false;
+
+              switch (keyEvent.key) {
+                case 'a':
+                case 'A':
+                  if (options?.selectEnabled !== false && keyEvent.ctrlKey) {
+                    vm.selectAll(features, selectedFeatures);
+                    stopEvent = true;
                   }
                   break;
-                case 46: // Delete
-                  if (
-                    !options ||
-                    options.deleteEnabled === undefined ||
-                    options.deleteEnabled
-                  ) {
-                    if (options && options.deleteSelected) {
+
+                case 'Delete':
+                  if (options?.deleteEnabled !== false) {
+                    if (options?.deleteSelected) {
                       options.deleteSelected.call(
                         keyboardInter,
-                        (tool && tool.features) || vm.features,
-                        (tool && tool.selectedFeatures) || vm.selectedFeatures,
+                        features,
+                        selectedFeatures,
                       );
                     } else {
-                      vm._deleteSelected.call(
+                      vm.deleteSelectedFunction.call(
                         keyboardInter,
-                        (tool && tool.features) || vm.features,
-                        (tool && tool.selectedFeatures) || vm.selectedFeatures,
+                        features,
+                        selectedFeatures,
                       );
                     }
                     stopEvent = true;
                   }
                   break;
+
                 default:
                   break;
               }
-            }
-            if (stopEvent) {
-              keyEvent.preventDefault();
-            }
 
-            return !stopEvent;
-          },
+              if (stopEvent) {
+                keyEvent.preventDefault();
+              }
+
+              return !stopEvent;
+            },
+          })
+        );
+
+        keyboardInter.addEventListener('addtomap', () => {
+          keyboardInter.setActive(true);
         });
 
-        keyboardInter.on('addtomap', function () {
-          this.setActive(true);
-        });
-
-        keyboardInter.events = (options && options.events) || {};
+        keyboardInter.events = options?.events || {};
 
         return keyboardInter;
       };
@@ -1724,22 +1866,25 @@ export default {
           features: tool?.features || vm.features,
         });
 
-        modifyInter.on('addtomap', function () {
-          this.setActive(true);
+        modifyInter.addEventListener('addtomap', () => {
+          modifyInter.setActive(true);
         });
 
         modifyInter.on('modifystart', (ev) => {
           ev.features.forEach((feature) => {
-            //console.log("Modifystart : " + feature.get('label') + "\t" + feature.getGeometry().getRevision())
-            feature.geometryRevision = feature.getGeometry().getRevision();
+            const customFeature = /** @type {CustomFeature} */ (feature);
+            customFeature.geometryRevision = feature
+              .getGeometry()
+              .getRevision();
           });
         });
         modifyInter.on('modifyend', (ev) => {
           const modifiedFeatures = new Collection(
             ev.features.getArray().filter((feature) => {
-              //console.log("Modifyend : " + feature.get('label') + "\t" + feature.geometryRevision + "\t" + feature.getGeometry().getRevision())
+              const customFeature = /** @type {CustomFeature} */ (feature);
               return (
-                feature.geometryRevision !== feature.getGeometry().getRevision()
+                customFeature.geometryRevision !==
+                feature.getGeometry().getRevision()
               );
             }),
           );
@@ -1759,22 +1904,36 @@ export default {
             $.each(modifiedFeatures.getArray(), (index, f) => {
               const featureTool = vm.getTool(f.get('toolName'));
               if (featureTool.perpendicular) {
+                const geometry = f.getGeometry();
+
+                if (!(geometry instanceof Point)) {
+                  throw new TypeError(
+                    'Expected Point geometry for perpendicular rotation',
+                  );
+                }
+
                 f.set(
                   'rotation',
-                  vm.getPerpendicular(f.getGeometry().getCoordinates()),
+                  vm.getPerpendicular(geometry.getCoordinates()),
                 );
               }
             });
           }
-          const event = {
-            type: 'featuresmodified',
+          const event = new BaseEvent('featuresmodified');
+
+          Object.assign(event, {
             features: modifiedFeatures,
             originalEvent: ev,
-          };
+          });
+
           modifyInter.dispatchEvent(event);
         });
-        modifyInter.on('featuresmodified', (ev) => {
-          ev.features.forEach((f) => {
+        modifyInter.addEventListener('featuresmodified', (ev) => {
+          const { features } = /** @type {BaseEvent & {
+            features: Collection<Feature>
+          }} */ (ev);
+
+          features.forEach((f) => {
             if (f.get('toolName')) {
               const featureTool = vm.getTool(f.get('toolName'));
               if (featureTool?.typeIcon) {
@@ -1923,7 +2082,7 @@ export default {
         selectedTool.onSet(this.tool);
       }
 
-      this.setHints(selectedTool.comments);
+      useStateStore().setHints(selectedTool.comments);
     },
     selectAll(features, selectedFeatures) {
       const availableFeatures = features || this.features;
@@ -1949,7 +2108,13 @@ export default {
         ({ note } = this);
       }
       const previousColour = note.colour;
-      note.text = this.$refs.notecontent.value;
+      const noteContent = this.$refs.notecontent;
+      if (!(noteContent instanceof HTMLTextAreaElement)) {
+        throw new TypeError(
+          'Expected noteContent to be an instance of HTMLInputElement',
+        );
+      }
+      note.text = noteContent.value;
       note.colour = this.colour;
       this.drawNote(note, save);
       if (
@@ -1969,6 +2134,10 @@ export default {
 
       const vm = this;
       const noteCanvas = this.$refs.textpreview;
+
+      if (!(noteCanvas instanceof HTMLCanvasElement)) {
+        throw new TypeError('Expected noteCanvas to be an HTMLCanvasElement');
+      }
 
       const ctx = noteCanvas.getContext('2d');
 
@@ -2253,7 +2422,6 @@ export default {
                   scale: 0.5,
                   rotation: rot,
                   rotateWithView: true,
-                  snapToPixel: true,
                 }),
               });
             } finally {
@@ -2287,7 +2455,6 @@ export default {
                     scale: 0.5,
                     rotation: rot,
                     rotateWithView: true,
-                    snapToPixel: true,
                   }),
                 }),
               ];
@@ -2513,7 +2680,6 @@ export default {
                       src,
                       rotation: item.getImage().getRotation(),
                       rotateWithView: item.getImage().getRotateWithView(),
-                      // snapToPixel: item.getImage().getSnapToPixel()
                     }),
                   }),
                 );
@@ -2585,20 +2751,20 @@ export default {
               ? tool['typeIconDims'][0]
               : 48;
             pointsMetadata['scale'] = vm.map.getScale();
-            const perimeterInPixes = parseInt(
+            const perimeterInPixels = Math.trunc(
               (metadata['perimeter'] / (pointsMetadata['scale'] * 1000)) *
                 1000 *
-                vm.dpmm,
+                DPMM,
             );
-            if (perimeterInPixes < iconSize) {
+            if (perimeterInPixels < iconSize) {
               pointsMetadata['symbolSize'] = 1;
               pointsMetadata['symbolPercentage'] = 0.5;
-            } else if (perimeterInPixes < iconSize * 2) {
+            } else if (perimeterInPixels < iconSize * 2) {
               pointsMetadata['symbolSize'] = 2;
               pointsMetadata['symbolPercentage'] = metadata['closed'] ? 0.5 : 1;
             } else {
-              pointsMetadata['symbolSize'] = parseInt(
-                perimeterInPixes / (iconSize * 2),
+              pointsMetadata['symbolSize'] = Math.trunc(
+                perimeterInPixels / (iconSize * 2),
               ); //each symbol occupy 2 times symbol size
               pointsMetadata['symbolPercentage'] =
                 1 / pointsMetadata['symbolSize'];
@@ -2629,7 +2795,6 @@ export default {
                   src,
                   rotation: metadata['segments'][segmentIndex]['rotation'],
                   rotateWithView: true,
-                  snapToPixel: true,
                 }),
               }),
             );
@@ -2650,7 +2815,6 @@ export default {
                       src,
                       rotation: currentSegmentMetadata['rotation'],
                       rotateWithView: true,
-                      snapToPixel: true,
                     }),
                   }),
                 );
@@ -2697,11 +2861,9 @@ export default {
       });
 
       this.featureOverlay = new VectorLayer({
-        format: new GeoJSON(),
         source: new VectorSource({
           features: this.features,
         }),
-        //source: featureSource
       });
 
       this.featureOverlay.set('id', 'annotations');
@@ -2856,6 +3018,8 @@ export default {
           f.getGeometry().defaultGetExtent =
             f.getGeometry().defaultGetExtent || f.getGeometry().getExtent;
           f.getGeometry().getExtent = function () {
+            // TODO for functional testing: Investigate whether Text Note selection should use
+            // getNoteExtent() instead of the geometry's default extent.
             if (vm.selecting) {
               return vm.getNoteExtent(f);
             } else {
@@ -2900,7 +3064,9 @@ export default {
             //  console.log(vm.features);
             return vm.pointShapesMap[feature.get('shape')][0];
           } else {
-            return ('../../assets/symbols/fire/custom_point.svg', '');
+            // TODO: This was always returning ''. Double check during functional testing
+            // return ('../../assets/symbols/fire/custom_point.svg', '');
+            return '../../assets/symbols/fire/custom_point.svg';
           }
         },
         interactions: [this.pointDrawFactory()],
@@ -2930,7 +3096,6 @@ export default {
                   scale: 0.5,
                   rotation: rot,
                   rotateWithView: true,
-                  snapToPixel: true,
                 }),
               });
             },
