@@ -65,5 +65,16 @@ export const useStateStore = defineStore('state', {
     resetState() {
       this.$reset();
     },
+
+    setHints(hints) {
+      this.hints = hints ?? null;
+      this.showHints = false;
+
+      const module = this.activeSubmenu || this.activeMenu;
+
+      if (module && this[module]) {
+        this.hints = hints;
+      }
+    },
   },
 });
