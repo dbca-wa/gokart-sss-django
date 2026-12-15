@@ -88,7 +88,6 @@ export default {
       legendLayers: [],
       filteredLegendLayers: null,
       hiddenLayers: {},
-      position: 'right-top',
       panelCoordinates: null,
       legendsPanel: null,
       /** @type {(() => void) | null} */
