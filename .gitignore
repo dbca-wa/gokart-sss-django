@@ -34,3 +34,5 @@ Thumbs.db
 
 # Vue build output
 sss/static/sss_vue/
+
+**/src/config/env.js
