@@ -19,7 +19,7 @@ export const useMapStore = defineStore('map', {
       this.error = error;
     },
     setMap(olMap) {
-      this.olMap = markRaw(olMap);
+      this.olMap = olMap;
       this.olMapReady = true;
     },
   },
