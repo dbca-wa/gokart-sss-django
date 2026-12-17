@@ -126,6 +126,7 @@ RUN npm cache clean --force
 USER root
 RUN rm -rf /tmp/*
 RUN apt-get clean
+RUN npm cache clean --force
 USER oim
 EXPOSE 8080
 HEALTHCHECK --interval=1m --timeout=5s --start-period=10s --retries=3 CMD ["wget", "-q", "-O", "-", "http://localhost:8080/"]
