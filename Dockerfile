@@ -119,6 +119,9 @@ RUN chmod 777 /app/tmp/
 # RUN /tmp/package_cleanup_2604.sh
 # USER oim
 
+# Clean up
+RUN uv cache prune
+RUN npm cache clean --force
 
 USER root
 RUN rm -rf /tmp/*
